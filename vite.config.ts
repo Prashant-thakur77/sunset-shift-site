@@ -1,0 +1,46 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { defineConfig, type Plugin } from "vite";
+import type { SiteData } from "./src/data/model.ts";
+import { home } from "./src/render/home.ts";
+import { footer, header } from "./src/render/site.ts";
+
+const PAGES: Record<string, string> = {
+  main: "index.html",
+};
+
+const RENDER: Record<string, (data: SiteData) => string> = { home };
+
+function loadData(): SiteData {
+  return JSON.parse(readFileSync(resolve("src/data/generated/site-data.json"), "utf8")) as SiteData;
+}
+
+/** Fills `<!--@header /path/-->`, `<!--@footer-->` and `<!--@render name-->` with build-time markup. */
+function render(): Plugin {
+  return {
+    name: "sunset-render",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        const data = loadData();
+        return html
+          .replace(/<!--@header (\S+)-->/, (_m, path: string) => header(path))
+          .replace("<!--@footer-->", () => footer(data))
+          .replace(/<!--@render (\w+)-->/, (_m, name: string) => {
+            const fn = RENDER[name];
+            if (fn === undefined) throw new Error(`no renderer named ${name}`);
+            return fn(data);
+          });
+      },
+    },
+  };
+}
+
+export default defineConfig({
+  plugins: [render()],
+  build: {
+    rollupOptions: {
+      input: Object.fromEntries(Object.entries(PAGES).map(([k, v]) => [k, resolve(v)])),
+    },
+  },
+});

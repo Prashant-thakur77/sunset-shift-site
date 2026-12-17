@@ -1,0 +1,179 @@
+import type {
+  Finding,
+  JournalEntry,
+  LogLine,
+  ModuleState,
+  Night,
+  NightModule,
+  TirionUse,
+} from "../src/data/model.ts";
+
+const HEADING = /^## \[#(\d+)\]\((\S+)\) (.+)$/;
+
+function tokens(value: string, unit: string): number {
+  const n = Number.parseFloat(value);
+  return Math.round(unit === "M" ? n * 1_000_000 : unit === "K" ? n * 1_000 : n);
+}
+
+/** Reads the numbers of a "Tirion: ..." line. Returns null when the line has no cost. */
+export function parseTirion(line: string): { use: TirionUse; note: string } | null {
+  const runs = /(\d+) runs?/.exec(line);
+  const sessions = /in (\d+) sessions?/.exec(line);
+  const input = /([\d.]+)([MK]?) input/.exec(line);
+  const output = /([\d.]+)([MK]?) output/.exec(line);
+  const usd = /\$([\d.]+)\./.exec(line);
+  if (runs === null || usd === null) return null;
+  const end = line.indexOf(usd[0]) + usd[0].length;
+  return {
+    use: {
+      runs: Number(runs[1]),
+      sessions: sessions === null ? null : Number(sessions[1]),
+      inputTokens: input === null ? 0 : tokens(input[1] ?? "0", input[2] ?? ""),
+      outputTokens: output === null ? 0 : tokens(output[1] ?? "0", output[2] ?? ""),
+      usd: Number(usd[1]),
+    },
+    note: line.slice(end).trim(),
+  };
+}
+
+function cells(row: string): string[] {
+  return row
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((c) => c.trim());
+}
+
+/** Parses `docs/build-journal.md`: one entry per `## [#n](url) Title` section. */
+export function parseJournal(text: string): JournalEntry[] {
+  const entries: JournalEntry[] = [];
+  let current: JournalEntry | null = null;
+  for (const line of text.split("\n")) {
+    const head = HEADING.exec(line);
+    if (head !== null) {
+      current = {
+        pr: Number(head[1]),
+        url: head[2] ?? "",
+        title: head[3] ?? "",
+        findings: [],
+        coverage: null,
+        gateFailed: false,
+        tirion: null,
+        note: "",
+      };
+      entries.push(current);
+      continue;
+    }
+    if (current === null) continue;
+    if (line.startsWith("|") && !line.startsWith("| ---") && !line.startsWith("| Source")) {
+      const [source = "", finding = "", result = ""] = cells(line);
+      const f: Finding = { source, finding, result };
+      current.findings.push(f);
+      const cov = /^Gate passed, ([\d.]+)% coverage/.exec(finding);
+      if (cov !== null && source.startsWith("SonarQube")) current.coverage = Number(cov[1]);
+      if (source.startsWith("SonarQube") && finding.startsWith("Gate failed"))
+        current.gateFailed = true;
+    } else if (line.startsWith("Tirion:")) {
+      const parsed = parseTirion(line);
+      if (parsed !== null) {
+        current.tirion = parsed.use;
+        current.note = parsed.note;
+      }
+    }
+  }
+  return entries;
+}
+
+const END_STATES: Record<string, ModuleState> = {
+  module_merged: "merged",
+  module_refused: "refused",
+  module_parked: "parked",
+  module_skipped: "skipped",
+};
+
+interface RawEvent {
+  ts?: unknown;
+  agent?: unknown;
+  kind?: unknown;
+  repo?: unknown;
+  module?: unknown;
+  data?: unknown;
+}
+
+const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
+
+function field(data: unknown, key: string): unknown {
+  return typeof data === "object" && data !== null
+    ? (data as Record<string, unknown>)[key]
+    : undefined;
+}
+
+/** Builds one night from its `events.jsonl`. Lines that are not JSON objects are skipped. */
+export function parseNight(epoch: string, jsonl: string, logLimit = 400): Night | null {
+  const modules = new Map<string, NightModule>();
+  const log: LogLine[] = [];
+  let clockOut: string | null = null;
+  let sunrise: string | null = null;
+  let spentUsd: number | null = null;
+  for (const raw of jsonl.split("\n")) {
+    if (raw.trim() === "") continue;
+    let event: RawEvent;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (typeof parsed !== "object" || parsed === null) continue;
+      event = parsed as RawEvent;
+    } catch {
+      continue;
+    }
+    const ts = str(event.ts);
+    const kind = str(event.kind);
+    if (ts === null || kind === null) continue;
+    clockOut ??= ts;
+    const repo = str(event.repo);
+    const module = str(event.module);
+    if (kind === "controller.night_ended") sunrise = ts;
+    if (kind === "controller.heartbeat") {
+      const spent = field(event.data, "spentUsd");
+      if (typeof spent === "number") spentUsd = spent;
+    }
+    if (repo !== null && module !== null) {
+      const key = `${repo}/${module}`;
+      const entry = modules.get(key) ?? {
+        repo,
+        module,
+        state: "queued",
+        reason: null,
+        pullRequest: null,
+      };
+      if (kind === "module_started") entry.state = "running";
+      const end = END_STATES[kind];
+      if (end !== undefined) {
+        entry.state = end;
+        entry.reason = str(field(event.data, "reason"));
+        entry.pullRequest = str(field(event.data, "pullRequest")) ?? entry.pullRequest;
+      }
+      modules.set(key, entry);
+    }
+    if (log.length < logLimit && kind !== "controller.heartbeat") {
+      log.push({
+        ts,
+        agent: str(event.agent) ?? "",
+        kind,
+        where: repo !== null && module !== null ? `${repo}/${module}` : "",
+      });
+    }
+  }
+  if (clockOut === null) return null;
+  const list = [...modules.values()];
+  const counts: Record<ModuleState, number> = {
+    merged: 0,
+    refused: 0,
+    parked: 0,
+    skipped: 0,
+    running: 0,
+    queued: 0,
+  };
+  for (const m of list) counts[m.state] += 1;
+  return { epoch, clockOut, sunrise, modules: list, counts, spentUsd, log };
+}

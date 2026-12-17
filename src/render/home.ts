@@ -1,0 +1,175 @@
+import { LEADS, leverMarkup } from "../art/lever.ts";
+import { stamp } from "../art/stamp.ts";
+import { esc } from "../art/svg.ts";
+import { board, type Section } from "../art/track.ts";
+import type { SiteData } from "../data/model.ts";
+import { buildFacts } from "./facts.ts";
+
+export const STATIONS = [
+  {
+    name: "Scout",
+    does: "Reads the repository: modules, build files, tests, the runtime it is stuck on.",
+  },
+  {
+    name: "Dispatcher",
+    does: "Plans tonight: which modules, in what order, within the budget and the time left.",
+  },
+  {
+    name: "Characterizer",
+    does: "Records how the old code behaves before anything changes, so the new code can be held to it.",
+  },
+  { name: "Codemod", does: "Applies the known recipes first. Mechanical changes need no model." },
+  {
+    name: "Migrator",
+    does: "Hands what is left to Tirion, one module at a time. A second agent challenges the patch.",
+  },
+  {
+    name: "Gatekeeper",
+    does: "Opens the pull request and waits on the gates. Merges only when every one agrees.",
+  },
+  {
+    name: "Clerk",
+    does: "Writes the sunrise report: what merged, what was refused and why, what it cost.",
+  },
+] as const;
+
+export const GATE_ROWS = [
+  {
+    code: "SQ",
+    name: "SonarQube quality gate",
+    line: "Coverage and issues on the new code. The gate itself can never be changed by the crew.",
+  },
+  {
+    code: "GT",
+    name: "Gitar review",
+    line: "An independent review of every pull request. Blocking findings stop the merge.",
+  },
+  {
+    code: "OR",
+    name: "Frozen oracle",
+    line: "The original tests, frozen. A patch that edits or weakens them is refused.",
+  },
+  {
+    code: "BH",
+    name: "Behaviour checks",
+    line: "Recorded inputs replayed against old and new code. Different answers, no merge.",
+  },
+  {
+    code: "RG",
+    name: "Release gate",
+    line: "A build of the whole repository on the target runtime, after the module lands.",
+  },
+  {
+    code: "AP",
+    name: "A person",
+    line: "Risky changes wait for a human yes in chat. The crew never decides those alone.",
+  },
+] as const;
+
+function readout(data: SiteData): string {
+  const n = data.night;
+  if (n === null)
+    return `<p class="readout label" data-readout><span>No night logged yet</span><span>Java 8 → 17 · 21</span><span>Spring Boot 2 → 3</span><span>JUnit 4 → 5</span></p>`;
+  return `<p class="readout label" data-readout><span>Night ${esc(n.epoch)}</span><span>Clocked out ${esc(n.clockOut.slice(11, 16))}</span><span>${n.modules.length} modules</span><span class="s-merged">${n.counts.merged} merged</span><span class="s-refused">${n.counts.refused} refused</span><span class="s-parked">${n.counts.parked} parked</span></p>`;
+}
+
+function heroBoard(data: SiteData): string {
+  const n = data.night;
+  const sections: Section[] =
+    n === null
+      ? STATIONS.map((s, i) => ({
+          id: String(i + 1).padStart(2, "0"),
+          label: s.name.toLowerCase(),
+          state: "queued",
+        }))
+      : n.modules
+          .slice(0, 10)
+          .map((m, i) => ({ id: String(i + 1).padStart(2, "0"), label: m.module, state: m.state }));
+  const caption =
+    n === null
+      ? "The board lights from a real night's log. None has run yet, so every section is dark."
+      : `Night ${n.epoch}, as logged. Green merged, red refused, yellow parked.`;
+  return `<figure class="hero-art">${board(sections, 720, { cls: "board-d" })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m" })}<figcaption class="label">${esc(caption)}</figcaption></figure>`;
+}
+
+export function home(data: SiteData): string {
+  const f = buildFacts(data);
+  const stations = STATIONS.map(
+    (s, i) =>
+      `<li class="station" data-reveal><span class="st-n label">${String(i + 1).padStart(2, "0")}</span><span class="st-lamp" aria-hidden="true"></span><h3 class="h3">${s.name}</h3><p>${s.does}</p></li>`,
+  ).join("");
+  const gates = GATE_ROWS.map(
+    (g, i) =>
+      `<li class="row" data-reveal><span class="label">Lever ${String(i + 1).padStart(2, "0")} / 06</span><span class="row-code plate-t">${g.code}</span><h3 class="h3">${g.name}</h3><p class="quiet">${g.line}</p></li>`,
+  ).join("");
+  const leads = LEADS.map(
+    (l) => `<div><dt class="plate-t">${l.code} · ${l.name}</dt><dd>${l.says}</dd></div>`,
+  ).join("");
+  return `<main id="main">
+<section class="hero">
+  <div class="wrap hero-grid">
+    ${readout(data)}
+    <h1 class="hero-t" data-split><span class="ln">Clock out at sunset.</span> <span class="ln">Wake up migrated.</span></h1>
+    <div class="hero-sub">
+      <p class="lead" data-intro>An overnight crew moves your code off end-of-life runtimes, one module at a time. It merges only what every check accepts. Everything else it refuses, and writes down why.</p>
+      <div class="hero-cta" data-intro>
+        <a class="btn primary" href="/watch/">Watch a night <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn" href="/run/">Run it on your repo</a>
+      </div>
+    </div>
+    ${heroBoard(data)}
+  </div>
+  <div class="wrap"><p class="hero-foot label" data-intro><span>Built on Omega</span><span>Migrations written by Tirion</span><span>Checked by SonarQube and Gitar</span></p></div>
+</section>
+
+<section class="section" id="say-no" aria-labelledby="say-no-h">
+  <div class="wrap">
+    <div class="shead"><span class="label">Section 01 · The interlock</span></div>
+    <div class="split">
+      <div>
+        <h2 class="h1" id="say-no-h" data-split>It is built to say no.</h2>
+        <p class="lead">In a signal box, a lever cannot move until the levers it depends on have moved first. The plate above it names them. Sunset Shift merges the same way. Try it.</p>
+        <dl class="leads-dl">${leads}</dl>
+      </div>
+      ${leverMarkup("home-lever")}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="route" aria-labelledby="route-h">
+  <div class="wrap">
+    <div class="shead"><span class="label">Section 02 · One night</span></div>
+    <h2 class="h1" id="route-h" data-split>Seven stations, every module.</h2>
+    <ol class="route">${stations}</ol>
+    <p><a class="btn" href="/night/">How a night runs <span class="arrow" aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+
+<section class="section" id="gates" aria-labelledby="gates-h">
+  <div class="wrap">
+    <div class="shead"><span class="label">Section 03 · The gates</span></div>
+    <h2 class="h1" id="gates-h" data-split>Six checks between a patch and main.</h2>
+    <ul class="rows">${gates}</ul>
+    <p><a class="btn" href="/gates/">Every gate, with a real refusal <span class="arrow" aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+
+<section class="section sunrise" data-ground-switch="dawn" aria-labelledby="sun-h">
+  <div class="wrap">
+    <div class="shead"><span class="label">Section 04 · Sunrise</span></div>
+    <h2 class="h1" id="sun-h" data-split>Built the same way it works.</h2>
+    <p class="lead">The crew was built pull request by pull request, and each one had to pass the same SonarQube gate and Gitar review it now runs against your code. These numbers are read from the build journal.</p>
+    <dl class="facts">
+      <div data-reveal><dt class="label">Pull requests merged through the gate</dt><dd class="num">${f.prs}</dd></div>
+      <div data-reveal><dt class="label">Times the gate refused our own code first</dt><dd class="num">${f.gateFailed}</dd></div>
+      <div data-reveal><dt class="label">Lowest coverage on new code at merge</dt><dd class="num">${f.minCov === null ? "–" : `${f.minCov.toFixed(1)}%`}</dd></div>
+      <div data-reveal><dt class="label">Review and gate findings fixed</dt><dd class="num">${f.fixed}</dd></div>
+      <div data-reveal><dt class="label">Tirion cost to build it</dt><dd class="num">$${f.usd.toFixed(2)}</dd></div>
+    </dl>
+    <div class="stamps" aria-hidden="true">${stamp("MERGED", `${f.prs} pull requests`)}${stamp("REFUSED", `${f.gateFailed} times, until fixed`)}</div>
+    <p class="label">Source: docs/build-journal.md · read ${esc(data.generatedAt.slice(0, 10))}</p>
+    <p><a class="btn" href="/proof/">The benchmark and its negative result <span class="arrow" aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+</main>`;
+}
