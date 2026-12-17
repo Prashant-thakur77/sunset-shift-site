@@ -219,6 +219,47 @@ cp .env.example .env   # fill in the values</code></pre>
 }
 
 /* ---------- How it was built ---------- */
+/** One bar per pull request, oldest first: SonarQube coverage on new code against the 80% gate. */
+function coverageStrip(journal: readonly JournalEntry[]): string {
+  const rows = [...journal].sort((a, b) => a.pr - b.pr);
+  if (!rows.some((e) => e.coverage !== null)) return "";
+  const w = 720;
+  const h = 170;
+  const top = 18;
+  const base = 130;
+  const lo = 60;
+  const y = (v: number) => base - ((Math.max(v, lo) - lo) / (100 - lo)) * (base - top);
+  const step = (w - 40) / rows.length;
+  const bw = Math.min(26, step * 0.6);
+  const bars = rows
+    .map((e, i) => {
+      const x = 40 + i * step + (step - bw) / 2;
+      const by = e.coverage === null ? base : y(e.coverage);
+      const bar =
+        e.coverage === null
+          ? `<rect x="${x.toFixed(1)}" y="${(base - 14).toFixed(1)}" width="${bw.toFixed(1)}" height="14" fill="none" stroke="var(--line-strong)" stroke-dasharray="2 2"/>`
+          : `<rect x="${x.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${(base - by).toFixed(1)}" fill="var(--amber)"/>`;
+      const capY = e.coverage === null ? base - 23 : by - 9;
+      const cap = e.gateFailed
+        ? `<rect x="${(x - 2).toFixed(1)}" y="${capY.toFixed(1)}" width="${(bw + 4).toFixed(1)}" height="5" fill="var(--refused)"/>`
+        : "";
+      return `<g>${bar}${cap}<text x="${(x + bw / 2).toFixed(1)}" y="${base + 18}" text-anchor="middle" class="cs-t">${e.pr}</text></g>`;
+    })
+    .join("");
+  const gate = y(80);
+  const min = Math.min(...rows.map((e) => e.coverage ?? 100));
+  const stated = rows.filter((e) => e.coverage !== null).length;
+  return `<figure class="cov-strip">
+  <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Coverage on new code at merge for ${stated} of ${rows.length} pull requests, lowest ${min.toFixed(1)}%, against the 80% gate">
+    <line x1="34" x2="${w}" y1="${gate.toFixed(1)}" y2="${gate.toFixed(1)}" stroke="var(--text)" stroke-dasharray="4 4" stroke-width="1"/>
+    <text x="0" y="${(gate + 4).toFixed(1)}" class="cs-t">80%</text>
+    <text x="0" y="${(top + 4).toFixed(1)}" class="cs-t">100%</text>
+    ${bars}
+  </svg>
+  <figcaption class="label">Coverage on new code at merge, by pull request. The dashed line is the SonarQube gate. A red cap means the gate refused that pull request first; an empty box means its journal entry does not state the figure.</figcaption>
+</figure>`;
+}
+
 export function built(data: SiteData): string {
   const f = buildFacts(data);
   const entries = data.journal
@@ -230,21 +271,36 @@ export function built(data: SiteData): string {
             `<tr><th scope="row">${esc(x.source)}</th><td data-col="Finding">${prose(x.finding)}</td><td data-col="Result">${prose(x.result)}</td></tr>`,
         )
         .join("");
-      return `<article class="entry" data-reveal>
-  <div class="entry-meta label"><span>#${e.pr}</span>${e.coverage === null ? "" : `<span>${e.coverage.toFixed(1)}% coverage</span>`}${e.gateFailed ? '<span class="s-refused">Gate failed first</span>' : ""}${e.tirion === null ? "" : `<span>Tirion $${e.tirion.usd.toFixed(2)} · ${e.tirion.runs} runs</span>`}</div>
-  <h2 class="h3"><a class="link" href="${esc(e.url)}">${esc(e.title)}</a></h2>
-  ${rows === "" ? "" : `<div class="tbl"><table><thead><tr><th scope="col">Source</th><th scope="col">Finding</th><th scope="col">Result</th></tr></thead><tbody>${rows}</tbody></table></div>`}
-  ${e.note === "" ? "" : `<p class="quiet">${prose(e.note)}</p>`}
-</article>`;
+      const flag = e.gateFailed
+        ? `<span class="chip s-refused">Refused first</span>`
+        : `<span class="chip s-merged">Merged</span>`;
+      const meta = [
+        e.coverage === null ? "" : `<span>${e.coverage.toFixed(1)}%</span>`,
+        e.tirion === null ? "" : `<span>$${e.tirion.usd.toFixed(2)}</span>`,
+        `<span>${e.findings.length} ${e.findings.length === 1 ? "finding" : "findings"}</span>`,
+      ].join("");
+      const table =
+        rows === ""
+          ? ""
+          : `<div class="tbl"><table><thead><tr><th scope="col">Source</th><th scope="col">Finding</th><th scope="col">Result</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      const note =
+        e.note === ""
+          ? ""
+          : `<p class="quiet">${e.tirion === null ? "" : `Tirion: ${e.tirion.runs} runs. `}${prose(e.note)}</p>`;
+      return `<details class="entry">
+  <summary><span class="entry-no num">#${e.pr}</span><span class="entry-title">${esc(e.title)}</span><span class="entry-meta label">${meta}</span>${flag}</summary>
+  <div class="entry-body">${table}${note}<a class="link label" href="${esc(e.url)}">Open pull request #${e.pr}</a></div>
+</details>`;
     })
     .join("");
   return `<main id="main">
-${pageHead("How it was built", "Built the same way it works.", `Every change to the crew was written by Tirion and merged only after the SonarQube gate and a Gitar review. ${f.prs} pull requests so far, newest first, with what the checks found and what it cost.`)}
+${pageHead("How it was built", "Built the same way it works.", `Every change to the crew was written by Tirion and merged only after the SonarQube gate and a Gitar review. ${f.prs} pull requests so far, newest first. Open one to see what the checks found and how it was fixed.`)}
 <section class="section"><div class="wrap">
+  ${coverageStrip(data.journal)}
   <div class="prose">
     <p><strong>What we don't know yet.</strong> Whether the crew does better than one Tirion run on repositories it has never seen. The benchmark on the Proof page answers that, and its worst measure will be published either way.</p>
   </div>
-  ${entries}
+  <div class="entries">${entries}</div>
 </div></section>
 </main>`;
 }

@@ -58,10 +58,15 @@ export function board(
 </g>`,
     );
   });
+  // Gate lamps show green only once something has passed them; until then they are unlit.
+  const passed = sections.some((s) => s.state === "merged");
+  const gateLamp = passed
+    ? `fill="var(--merged)"`
+    : `fill="var(--inset)" stroke="var(--quiet)" stroke-width="1.5"`;
   const gates = GATES.map((g, i) => {
     const x = firstGate + i * gateGap;
     return `<g class="gate"><line x1="${x}" y1="${mainY - 34}" x2="${x}" y2="${mainY - 8}" stroke="var(--text)" stroke-width="2"/>
-  <circle class="gate-lamp" cx="${x}" cy="${mainY - 42}" r="8" fill="var(--merged)"/>
+  <circle class="gate-lamp" cx="${x}" cy="${mainY - 42}" r="8" ${gateLamp}/>
   <text x="${x}" y="${mainY + 34 + (fs - 12)}" text-anchor="middle" font-family="var(--mono)" font-size="${fs}" fill="var(--quiet)">${g}</text></g>`;
   }).join("");
   return `<svg class="board ${opts.cls ?? ""}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Track board: ${sections.length} modules on their way into main past four gates">

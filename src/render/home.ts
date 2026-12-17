@@ -69,7 +69,7 @@ export const GATE_ROWS = [
 function readout(data: SiteData): string {
   const n = data.night;
   if (n === null)
-    return `<p class="readout label" data-readout><span>No night logged yet</span><span>Java 8 → 17 · 21</span><span>Spring Boot 2 → 3</span><span>JUnit 4 → 5</span></p>`;
+    return `<p class="readout label" data-readout><span>Java 8 → 17 · 21</span><span>Spring Boot 2 → 3</span><span>JUnit 4 → 5</span><span class="quiet">First night not logged yet</span></p>`;
   return `<p class="readout label" data-readout><span>Night ${esc(n.epoch)}</span><span>Clocked out ${esc(n.clockOut.slice(11, 16))}</span><span>${n.modules.length} modules</span><span class="s-merged">${n.counts.merged} merged</span><span class="s-refused">${n.counts.refused} refused</span><span class="s-parked">${n.counts.parked} parked</span></p>`;
 }
 
@@ -113,7 +113,11 @@ export function home(data: SiteData): string {
     <div class="hero-sub">
       <p class="lead" data-intro>An overnight crew moves your code off end-of-life runtimes, one module at a time. It merges only what every check accepts. Everything else it refuses, and writes down why.</p>
       <div class="hero-cta" data-intro>
-        <a class="btn primary" href="/watch/">Watch a night <span class="arrow" aria-hidden="true">→</span></a>
+        ${
+          data.night === null
+            ? `<a class="btn primary" href="#say-no">Pull the lever <span class="arrow" aria-hidden="true">↓</span></a>`
+            : `<a class="btn primary" href="/watch/">Watch a night <span class="arrow" aria-hidden="true">→</span></a>`
+        }
         <a class="btn" href="/run/">Run it on your repo</a>
       </div>
     </div>

@@ -165,9 +165,9 @@
 @media (min-width: 1000px) {
   .hero-grid {
     grid-template-columns: 5fr 7fr;
-    grid-template-areas: "read art" "sub art" "head head";
+    grid-template-areas: "read read" "head head" "sub art";
     column-gap: var(--s8);
-    row-gap: var(--s6);
+    row-gap: var(--s5);
   }
   .readout {
     grid-area: read;
@@ -175,13 +175,15 @@
   }
   .hero-sub {
     grid-area: sub;
+    align-self: start;
+    align-content: start;
   }
   .hero-art {
     grid-area: art;
   }
   .hero-t {
     grid-area: head;
-    font-size: clamp(52px, 10.6vw, 176px);
+    font-size: clamp(52px, 8.2vw, 140px);
   }
 }
 .ln {
@@ -207,12 +209,13 @@
 /* Split layout */
 .split {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s8);
   align-items: center;
 }
 @media (min-width: 1000px) {
   .split {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 .split .h1 {
@@ -243,6 +246,7 @@
   background: var(--surface);
 }
 .il-plate {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: var(--s3);
@@ -271,7 +275,7 @@
   padding: 0 12px;
   border: 0;
   border-radius: 3px;
-  background: var(--plate-red);
+  background: var(--inlay);
   color: var(--plate);
   font-size: 16px;
   cursor: pointer;
@@ -432,8 +436,11 @@
 }
 @media (min-width: 900px) {
   .row {
-    grid-template-columns: 160px 72px 1fr 1.4fr;
+    grid-template-columns: 160px minmax(220px, 1fr) 1.6fr;
     align-items: baseline;
+  }
+  .row:has(.row-code) {
+    grid-template-columns: 160px 72px minmax(200px, 1fr) 1.4fr;
   }
 }
 
@@ -752,16 +759,94 @@ pre.code code {
 }
 
 /* Journal */
+.entries {
+  margin-top: var(--s7);
+  border-bottom: 1px solid var(--line);
+}
 .entry {
-  padding: var(--s7) 0;
   border-top: 1px solid var(--line);
+}
+.entry summary {
   display: grid;
-  gap: var(--s4);
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  grid-template-areas: "no title chip" "no meta meta";
+  gap: 4px var(--s4);
+  align-items: baseline;
+  padding: var(--s5) 0;
+  cursor: pointer;
+  list-style: none;
+}
+.entry summary::-webkit-details-marker {
+  display: none;
+}
+.entry summary:hover .entry-title,
+.entry[open] .entry-title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.entry-no {
+  grid-area: no;
+  font-size: 18px;
+  color: var(--quiet);
+}
+.entry-title {
+  grid-area: title;
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.25;
 }
 .entry-meta {
+  grid-area: meta;
   display: flex;
   flex-wrap: wrap;
   gap: 6px 20px;
+}
+.entry .chip {
+  grid-area: chip;
+}
+.chip {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.entry-body {
+  display: grid;
+  gap: var(--s4);
+  padding: 0 0 var(--s6);
+}
+@media (min-width: 900px) {
+  .entry summary {
+    grid-template-columns: 64px minmax(0, 1fr) auto auto;
+    grid-template-areas: "no title meta chip";
+  }
+  .entry-body {
+    padding-left: calc(64px + var(--s4));
+  }
+}
+.cov-strip {
+  margin: 0 0 var(--s7);
+}
+.cov-strip svg {
+  width: 100%;
+  height: auto;
+  max-width: 900px;
+  display: block;
+}
+.cs-t {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--quiet);
+}
+.cov-strip figcaption {
+  margin-top: var(--s3);
+  text-transform: none;
+  letter-spacing: 0;
+  max-width: 70ch;
 }
 .tbl {
   overflow-x: auto;
@@ -864,4 +949,51 @@ pre.code code {
   font-size: 10px;
   font-weight: 700;
   fill: var(--inlay);
+}
+
+.il-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  rotate: -7deg;
+  padding: 6px 16px;
+  border: 4px solid var(--plate-red);
+  border-radius: 4px;
+  color: var(--plate-red);
+  background: color-mix(in srgb, var(--plate) 70%, transparent);
+  font-size: clamp(26px, 3.2vw, 40px);
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.il-reset[data-off] {
+  visibility: hidden;
+}
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    140% 75% at 50% 118%,
+    color-mix(in srgb, var(--sun) 58%, transparent),
+    color-mix(in srgb, var(--plate-red) 20%, transparent) 45%,
+    transparent 75%
+  );
+}
+[data-ground="dawn"] .sky {
+  opacity: 0 !important;
+}
+
+@media (min-width: 1000px) {
+  .bigclock {
+    flex-wrap: nowrap;
+  }
+  .bigclock .num {
+    font-size: clamp(64px, 10.5vw, 176px);
+  }
 }

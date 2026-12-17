@@ -202,17 +202,34 @@ mm.add("(prefers-reduced-motion: no-preference)", () => {
   }
 });
 
-/* The ground turns from night to dawn paper at sunrise, and back. */
+/* The ground turns from night to dawn paper at sunrise and stays dawn to the footer. Before it,
+   a low sun glow rises with the scroll so the change is a sunrise, not a switch. */
 for (const s of document.querySelectorAll<HTMLElement>("[data-ground-switch]")) {
   ScrollTrigger.create({
     trigger: s,
     start: "top 55%",
-    end: "bottom 45%",
-    onToggle: (self) => {
-      if (self.isActive) document.body.dataset.ground = s.dataset.groundSwitch ?? "night";
-      else delete document.body.dataset.ground;
+    onEnter: () => {
+      document.body.dataset.ground = s.dataset.groundSwitch ?? "night";
+    },
+    onLeaveBack: () => {
+      delete document.body.dataset.ground;
     },
   });
+  if (!reduced) {
+    const sky = document.createElement("div");
+    sky.className = "sky";
+    sky.setAttribute("aria-hidden", "true");
+    document.body.prepend(sky);
+    gsap.fromTo(
+      sky,
+      { opacity: 0 },
+      {
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: { trigger: s, start: "top 220%", end: "top 55%", scrub: 0.6 },
+      },
+    );
+  }
 }
 
 for (const el of document.querySelectorAll<HTMLElement>(".interlock")) wireLever(el);

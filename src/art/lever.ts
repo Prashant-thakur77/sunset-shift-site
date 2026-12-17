@@ -31,6 +31,7 @@ export function leverMarkup(id: string): string {
   ).join("");
   return `<div class="interlock" id="${id}">
   <div class="il-plate">
+    <span class="il-stamp plate-t" aria-hidden="true">Refused</span>
     <span class="il-title plate-t">Merge → Main</span>
     <span class="il-leads" role="group" aria-label="Leads that must be reversed first">${leads}</span>
   </div>
@@ -42,7 +43,7 @@ export function leverMarkup(id: string): string {
     <div class="il-signal" aria-hidden="true"><span class="il-lamp"></span><span class="label">Signal</span></div>
   </div>
   <p class="il-status label" id="${id}-status" role="status" aria-live="polite">Lever normal. Reverse the four leads, or pull now and see it refuse.</p>
-  <button type="button" class="il-reset label" hidden>Put the lever back</button>
+  <button type="button" class="il-reset label" data-off>Put the lever back</button>
 </div>`;
 }
 
@@ -101,6 +102,7 @@ export function wireLever(
   const status = root.querySelector<HTMLElement>(".il-status");
   const reset = root.querySelector<HTMLButtonElement>(".il-reset");
   const catchBlock = root.querySelector<SVGGElement>(".il-catch");
+  const refusedStamp = root.querySelector<HTMLElement>(".il-stamp");
   const leads = [...root.querySelectorAll<HTMLButtonElement>(".il-lead")];
   if (arm === null || lever === null || status === null || reset === null) return () => {};
   let thrown = false;
@@ -136,9 +138,18 @@ export function wireLever(
         gsap
           .timeline()
           .to(catchBlock, { y: -5, duration: 0.08, ease: "power2.out" })
-          .to(arm, { rotation: REST + 2.4, duration: 0.09, ease: "power2.out" })
+          .to(arm, { rotation: REST + 4, duration: 0.08, ease: "power2.out" })
           .to(arm, { rotation: REST, duration: 0.16, ease: "power3.out" })
           .to(catchBlock, { y: 0, duration: 0.12, ease: "power3.in" }, "<");
+        if (refusedStamp !== null)
+          gsap
+            .timeline()
+            .fromTo(
+              refusedStamp,
+              { opacity: 0, scale: 1.5 },
+              { opacity: 1, scale: 1, duration: 0.12, ease: "power4.in" },
+            )
+            .to(refusedStamp, { opacity: 0, duration: 0.3, ease: "power2.in" }, "+=0.9");
         gsap.fromTo(
           left,
           { opacity: 1 },
@@ -159,7 +170,7 @@ export function wireLever(
         .to(catchBlock, { y: -6, duration: 0.08, ease: "power2.out" })
         .to(arm, { rotation: THROWN, duration: 0.22, ease: "back.out(1.2)" })
         .to(catchBlock, { y: 0, duration: 0.1, ease: "power3.in" }, "-=0.04");
-    reset.hidden = false;
+    reset.removeAttribute("data-off");
   };
   const onReset = () => {
     thrown = false;
@@ -167,7 +178,7 @@ export function wireLever(
     for (const b of leads) setLead(b, false);
     gsap.to(arm, { rotation: REST, duration: reduced() ? 0 : 0.32, ease: "power3.inOut" });
     status.textContent = "Lever normal. Reverse the four leads, or pull now and see it refuse.";
-    reset.hidden = true;
+    reset.setAttribute("data-off", "");
     lever.focus();
   };
   for (const b of leads) b.addEventListener("click", onLead);
