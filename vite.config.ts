@@ -54,6 +54,7 @@ function render(): Plugin {
 }
 
 export default defineConfig({
+  appType: "mpa",
   plugins: [render()],
   build: {
     rollupOptions: {

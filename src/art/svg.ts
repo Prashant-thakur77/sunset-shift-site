@@ -7,3 +7,8 @@ export function esc(value: string): string {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 }
+
+/** Escapes journal text and sets `backtick` spans as inline code. */
+export function prose(value: string): string {
+  return esc(value).replace(/`([^`]+)`/g, "<code>$1</code>");
+}

@@ -1,6 +1,6 @@
 import { leverMarkup } from "../art/lever.ts";
 import { stamp } from "../art/stamp.ts";
-import { esc } from "../art/svg.ts";
+import { esc, prose } from "../art/svg.ts";
 import { board, type Section } from "../art/track.ts";
 import type { JournalEntry, SiteData } from "../data/model.ts";
 import { buildFacts } from "./facts.ts";
@@ -87,7 +87,7 @@ function refusalFor(code: string, journal: JournalEntry[]): string {
           : null;
   if (hit === null)
     return `<p class="refusal quiet">No refusal of this kind has been logged yet. When a real night produces one, it appears here.</p>`;
-  return `<div class="refusal">${stamp("REFUSED", `pull request #${hit.e.pr}`)}<p><strong>${esc(hit.f.source)}:</strong> ${esc(hit.f.finding)}</p><p class="quiet">What happened next: ${esc(hit.f.result || "see the journal")}</p><a class="link label" href="${esc(hit.e.url)}">Pull request #${hit.e.pr} · ${esc(hit.e.title)}</a></div>`;
+  return `<div class="refusal">${stamp("REFUSED", `pull request #${hit.e.pr}`)}<p><strong>${esc(hit.f.source)}:</strong> ${prose(hit.f.finding)}</p><p class="quiet">What happened next: ${prose(hit.f.result || "see the journal")}</p><a class="link label" href="${esc(hit.e.url)}">Pull request #${hit.e.pr} · ${esc(hit.e.title)}</a></div>`;
 }
 
 export function gates(data: SiteData): string {
@@ -227,14 +227,14 @@ export function built(data: SiteData): string {
       const rows = e.findings
         .map(
           (x) =>
-            `<tr><th scope="row">${esc(x.source)}</th><td>${esc(x.finding)}</td><td>${esc(x.result)}</td></tr>`,
+            `<tr><th scope="row">${esc(x.source)}</th><td data-col="Finding">${prose(x.finding)}</td><td data-col="Result">${prose(x.result)}</td></tr>`,
         )
         .join("");
       return `<article class="entry" data-reveal>
   <div class="entry-meta label"><span>#${e.pr}</span>${e.coverage === null ? "" : `<span>${e.coverage.toFixed(1)}% coverage</span>`}${e.gateFailed ? '<span class="s-refused">Gate failed first</span>' : ""}${e.tirion === null ? "" : `<span>Tirion $${e.tirion.usd.toFixed(2)} · ${e.tirion.runs} runs</span>`}</div>
   <h2 class="h3"><a class="link" href="${esc(e.url)}">${esc(e.title)}</a></h2>
   ${rows === "" ? "" : `<div class="tbl"><table><thead><tr><th scope="col">Source</th><th scope="col">Finding</th><th scope="col">Result</th></tr></thead><tbody>${rows}</tbody></table></div>`}
-  ${e.note === "" ? "" : `<p class="quiet">${esc(e.note)}</p>`}
+  ${e.note === "" ? "" : `<p class="quiet">${prose(e.note)}</p>`}
 </article>`;
     })
     .join("");
