@@ -62,7 +62,7 @@ export const GATE_ROWS = [
   {
     code: "AP",
     name: "A person",
-    line: "Risky changes wait for a human yes in chat. The crew never decides those alone.",
+    line: "The first merge, and any change the crew has not yet earned the right to merge alone, waits for a yes in chat.",
   },
 ] as const;
 

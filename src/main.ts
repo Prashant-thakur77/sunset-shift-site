@@ -2,6 +2,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { wireLever } from "./art/lever.ts";
+import { wireReplay } from "./replay.ts";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -215,3 +216,6 @@ for (const s of document.querySelectorAll<HTMLElement>("[data-ground-switch]")) 
 }
 
 for (const el of document.querySelectorAll<HTMLElement>(".interlock")) wireLever(el);
+
+const watchEl = document.querySelector<HTMLElement>(".watch");
+if (watchEl !== null) wireReplay(watchEl);

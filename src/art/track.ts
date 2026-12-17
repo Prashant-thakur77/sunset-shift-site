@@ -4,6 +4,8 @@ export interface Section {
   id: string;
   label: string;
   state: "merged" | "refused" | "parked" | "skipped" | "running" | "queued";
+  /** `repo/module`, so a replay can find the section a log line belongs to. */
+  key?: string;
 }
 
 const LAMP: Record<Section["state"], string> = {
@@ -49,7 +51,7 @@ export function board(
     const join = join0 + i * step;
     const dim = s.state === "queued" ? "var(--line-strong)" : "var(--text)";
     parts.push(
-      `<g class="sec" data-state="${s.state}">
+      `<g class="sec" data-state="${s.state}"${s.key === undefined ? "" : ` data-key="${esc(s.key)}"`}>
   <path class="rail" pathLength="1" d="M${left} ${y} H${join - 70} C${join - 20} ${y} ${join} ${mainY - 6} ${join + 50} ${mainY}" fill="none" stroke="${dim}" stroke-width="2.5" stroke-opacity="${s.state === "queued" ? 1 : 0.85}"/>
   <text x="${labelX}" y="${lampFirst ? y - r - 6 : y - 9}" font-family="var(--mono)" font-size="${fs}" fill="var(--quiet)">${esc(s.id)} ${esc(s.label)}</text>
   <circle class="lamp-c" cx="${lampX}" cy="${y}" r="${r}" fill="${LAMP[s.state]}" stroke="${s.state === "queued" ? "var(--quiet)" : "none"}" stroke-width="1.5"/>

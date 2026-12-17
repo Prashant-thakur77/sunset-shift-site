@@ -1,0 +1,263 @@
+import { leverMarkup } from "../art/lever.ts";
+import { stamp } from "../art/stamp.ts";
+import { esc } from "../art/svg.ts";
+import { board, type Section } from "../art/track.ts";
+import type { JournalEntry, SiteData } from "../data/model.ts";
+import { buildFacts } from "./facts.ts";
+import { GATE_ROWS, STATIONS } from "./home.ts";
+import { REPO_URL } from "./site.ts";
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+function pageHead(label: string, title: string, lead: string): string {
+  return `<section class="phead"><div class="wrap">
+  <p class="label" data-intro>${label}</p>
+  <h1 class="h1" data-split>${title}</h1>
+  <p class="lead" data-intro>${lead}</p>
+</div></section>`;
+}
+
+function sectionHead(label: string): string {
+  return `<div class="shead"><span class="label">${label}</span></div>`;
+}
+
+/* ---------- How a night runs ---------- */
+export function night(_data: SiteData): string {
+  const stations = STATIONS.map(
+    (s, i) =>
+      `<li class="row" data-reveal><span class="label">Station ${pad2(i + 1)} / 07</span><h3 class="h3">${s.name}</h3><p class="quiet">${s.does}</p></li>`,
+  ).join("");
+  return `<main id="main">
+${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The crew works inside a window you set, under a budget you set, one module at a time. When either runs out it stops cleanly and picks up the next night.")}
+<section class="section"><div class="wrap">
+  ${sectionHead("Section 01 · The clock")}
+  <div class="bigclock" aria-label="Default night window 22:00 to 05:00 UTC">
+    <span class="num">22<i></i>00</span><span class="bc-arrow" aria-hidden="true">→</span><span class="num">05<i></i>00</span>
+  </div>
+  <p class="label">Default window from config/nightly.json · UTC · change it to your own night</p>
+</div></section>
+<section class="section"><div class="wrap">
+  ${sectionHead("Section 02 · The stations")}
+  <h2 class="h2" data-split>Every module goes down the same line.</h2>
+  <ul class="rows">${stations}</ul>
+</div></section>
+<section class="section"><div class="wrap">
+  ${sectionHead("Section 03 · Limits")}
+  <h2 class="h2" data-split>It stops before you would.</h2>
+  <dl class="facts">
+    <div data-reveal><dt class="label">Modules a night, at most</dt><dd class="num">20</dd></div>
+    <div data-reveal><dt class="label">Attempts per module</dt><dd class="num">3</dd></div>
+    <div data-reveal><dt class="label">Soft stop, share of the cap</dt><dd class="num">80%</dd></div>
+    <div data-reveal><dt class="label">Nights a module is carried over</dt><dd class="num">3</dd></div>
+  </dl>
+  <div class="prose">
+    <p>Budget caps come from <code>config/budget.json</code> and the <code>NIGHT_BUDGET_USD</code> and <code>REPO_BUDGET_USD</code> variables. When both set a cap, the lower one wins. When neither does, the crew refuses to start. There is no default cap.</p>
+    <p>At 80% of the cap no new module starts. At 100% the module in flight stops at its next checkpoint. A module that runs out of attempts is parked with its reason and tried again on a later night, up to three nights, then retired.</p>
+    <p>The first merge into any repository waits for a person. After five clean passes the crew earns the right to merge that kind of change on its own, and loses it again at the first refusal.</p>
+  </div>
+</div></section>
+<section class="section"><div class="wrap">
+  ${sectionHead("Section 04 · Pulling the plug")}
+  <h2 class="h2" data-split>Kill it anywhere. It finishes the night.</h2>
+  <div class="prose">
+    <p>Every outside write (a pushed branch, a pull request, a chat message, an email) goes through one function that writes a journal entry first and asks the remote afterwards whether it happened. A restart never sends the same thing twice.</p>
+    <p>The test suite kills the night controller with <code>SIGKILL</code> at seven points and starts it again with the same night. Every module still ends exactly once and no write repeats. A supervisor restarts the crew at most five times in an hour, then stops and says so.</p>
+  </div>
+  <p><a class="btn" href="${REPO_URL}/blob/main/packages/crew/src/night.kill.test.ts">Read the kill test <span class="arrow" aria-hidden="true">→</span></a></p>
+</div></section>
+</main>`;
+}
+
+/* ---------- The gates ---------- */
+function refusalFor(code: string, journal: JournalEntry[]): string {
+  const pick = (test: (source: string, finding: string) => boolean) => {
+    for (const e of journal) {
+      const f = e.findings.find((x) => test(x.source, x.finding));
+      if (f !== undefined) return { e, f };
+    }
+    return null;
+  };
+  const hit =
+    code === "SQ"
+      ? pick((s, f) => s.startsWith("SonarQube") && f.startsWith("Gate failed"))
+      : code === "GT"
+        ? pick((s) => /^Gitar, (bug|security)/.test(s))
+        : code === "OR"
+          ? pick((s, f) => /frozen/i.test(f) && !s.startsWith("SonarQube"))
+          : null;
+  if (hit === null)
+    return `<p class="refusal quiet">No refusal of this kind has been logged yet. When a real night produces one, it appears here.</p>`;
+  return `<div class="refusal">${stamp("REFUSED", `pull request #${hit.e.pr}`)}<p><strong>${esc(hit.f.source)}:</strong> ${esc(hit.f.finding)}</p><p class="quiet">What happened next: ${esc(hit.f.result || "see the journal")}</p><a class="link label" href="${esc(hit.e.url)}">Pull request #${hit.e.pr} · ${esc(hit.e.title)}</a></div>`;
+}
+
+export function gates(data: SiteData): string {
+  const blocks = GATE_ROWS.map(
+    (g, i) => `<article class="gate-b" data-reveal>
+  <p class="label">Lever ${pad2(i + 1)} / 06</p>
+  <h2 class="h2"><span class="row-code plate-t">${g.code}</span> ${g.name}</h2>
+  <p class="lead">${g.line}</p>
+  ${refusalFor(g.code, data.journal)}
+</article>`,
+  ).join("");
+  return `<main id="main">
+${pageHead("The gates", "Nothing merges on one opinion.", "Six checks stand between a patch and main. None of them is the agent that wrote the patch, and none of them can be loosened by it.")}
+<section class="section"><div class="wrap split">
+  <div>${sectionHead("Section 01 · The interlock")}<h2 class="h2" data-split>Try to merge early.</h2><p class="lead">The lever will not move until every lead has been reversed. That is the whole idea.</p></div>
+  ${leverMarkup("gates-lever")}
+</div></section>
+<section class="section"><div class="wrap">${sectionHead("Section 02 · Each lever, with a real refusal")}${blocks}</div></section>
+<section class="section"><div class="wrap">
+  ${sectionHead("Section 03 · What a person still decides")}
+  <div class="prose">
+    <p>The first merge into any repository, and any kind of change the crew has not yet earned the right to merge on its own. It earns that after five clean passes and loses it at the first refusal. It asks in Slack or Discord, with the evidence, and waits. A press counts only if it comes from someone on the approver list.</p>
+  </div>
+</div></section>
+</main>`;
+}
+
+/* ---------- Proof (dawn) ---------- */
+export function proof(data: SiteData): string {
+  const f = buildFacts(data);
+  return `<main id="main">
+${pageHead("Proof", "Numbers, with where they came from.", "Every number on this page is read from a file in the repository when the site is built. If a number is not there yet, the page says so instead of guessing.")}
+<section class="section"><div class="wrap">
+  ${sectionHead("Section 01 · The benchmark")}
+  <h2 class="h2" data-split>30 repositories nobody picked by hand.</h2>
+  <div class="prose">
+    <p>The sample is drawn with a published seed from the Java 8 repositories of MigrationBench's selected set, leaving out any whose licence does not allow forking. Three arms run on the same checkouts, time limits and cost limits: the recipes alone, one Tirion run without the crew, and Sunset Shift. MigrationBench's own evaluator scores all three; the crew never grades itself.</p>
+  </div>
+  <div class="pending" data-reveal>${stamp("PARKED", "waiting for the run")}<p>The benchmark has not run yet. Its results, the interval over repositories and the measure where Sunset Shift does worst appear here when <code>results/</code> exists.</p></div>
+</div></section>
+<section class="section"><div class="wrap">
+  ${sectionHead("Section 02 · How it was built")}
+  <h2 class="h2" data-split>The gate refused us too.</h2>
+  <dl class="facts">
+    <div data-reveal><dt class="label">Pull requests merged through the gate</dt><dd class="num">${f.prs}</dd></div>
+    <div data-reveal><dt class="label">Times the gate refused our own code first</dt><dd class="num">${f.gateFailed}</dd></div>
+    <div data-reveal><dt class="label">Lowest coverage on new code at merge</dt><dd class="num">${f.minCov === null ? "–" : `${f.minCov.toFixed(1)}%`}</dd></div>
+    <div data-reveal><dt class="label">Tirion runs, failed ones included</dt><dd class="num">${f.runs}</dd></div>
+    <div data-reveal><dt class="label">Tirion cost to build it</dt><dd class="num">$${f.usd.toFixed(2)}</dd></div>
+  </dl>
+  <p class="label">Source: docs/build-journal.md · read ${esc(data.generatedAt.slice(0, 10))}</p>
+  <p><a class="btn" href="/built/">Every pull request <span class="arrow" aria-hidden="true">→</span></a></p>
+</div></section>
+</main>`;
+}
+
+/* ---------- Watch a night ---------- */
+export function watch(data: SiteData): string {
+  const n = data.night;
+  if (n === null)
+    return `<main id="main">
+${pageHead("Watch a night", "No night has run yet.", "This page replays a real night from its log: every module, every refusal, in order. The first real night has not been logged, so there is nothing to replay, and nothing here is staged.")}
+<section class="section"><div class="wrap">
+  ${sectionHead("What you will see")}
+  <ul class="rows">
+    <li class="row"><span class="label">Left</span><h3 class="h3">The board</h3><p class="quiet">Each module's section lights as the log reaches it: amber while it runs, then green, red or yellow.</p></li>
+    <li class="row"><span class="label">Right</span><h3 class="h3">The train register</h3><p class="quiet">The log lines themselves, with the time, the agent and what happened.</p></li>
+    <li class="row"><span class="label">Controls</span><h3 class="h3">Hold, step, run</h3><p class="quiet">Stop the night, step through it one event at a time, or let it run.</p></li>
+  </ul>
+</div></section>
+</main>`;
+  const sections: Section[] = n.modules.map((m, i) => ({
+    id: pad2(i + 1),
+    label: m.module,
+    state: m.state,
+    key: `${m.repo}/${m.module}`,
+  }));
+  const lines = n.log
+    .map(
+      (l, i) =>
+        `<li data-i="${i}" data-kind="${esc(l.kind)}" data-where="${esc(l.where)}"><span class="quiet">${esc(l.ts.slice(11, 19))}</span> <span>${esc(l.agent)}</span> <b class="${l.kind.startsWith("module_") ? `s-${esc(l.kind.slice(7))}` : ""}">${esc(l.kind)}</b> <span class="quiet">${esc(l.where)}</span></li>`,
+    )
+    .join("");
+  return `<main id="main">
+${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `Clocked out ${esc(n.clockOut.slice(11, 16))} UTC. ${n.counts.merged} merged, ${n.counts.refused} refused, ${n.counts.parked} parked. Replayed from runs/${esc(n.epoch)}/events.jsonl.`)}
+<section class="section watch"><div class="wrap watch-grid">
+  <div class="watch-board">${board(sections, 720, { cls: "board-d" })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m" })}
+    <div class="replay" role="group" aria-label="Replay"><button class="btn" type="button" data-replay="hold" aria-pressed="false">Hold</button><button class="btn" type="button" data-replay="step">Step</button><button class="btn primary" type="button" data-replay="run">Run</button></div>
+  </div>
+  <ol class="register mono" aria-label="Log of night ${esc(n.epoch)}">${lines}</ol>
+</div></section>
+</main>`;
+}
+
+/* ---------- Run it ---------- */
+export function run(_data: SiteData): string {
+  return `<main id="main">
+${pageHead("Run it", "Your repository, tonight.", "You need Node 22.18 or later, pnpm 12, JDK 8 and 17, a GitHub token for the repositories you list, a SonarQube Cloud project, Gitar on the repository, and an Anthropic API key for Tirion.")}
+<section class="section"><div class="wrap">
+  ${sectionHead("Section 01 · Install")}
+  <pre class="code"><code>git clone ${REPO_URL}
+cd sunset-shift
+pnpm install --frozen-lockfile
+cp .env.example .env   # fill in the values</code></pre>
+</div></section>
+<section class="section"><div class="wrap">
+  ${sectionHead("Section 02 · Tell it what to migrate")}
+  <p class="lead">List the repositories and packs in <code>config/roster.yml</code>.</p>
+  <pre class="code"><code>repos:
+  - repo: your-org/billing-service
+    packs: [java17, junit5]
+    skipModules: [legacy-reports]</code></pre>
+</div></section>
+<section class="section"><div class="wrap">
+  ${sectionHead("Section 03 · Set a cap, then clock out")}
+  <pre class="code"><code>NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night</code></pre>
+  <p>No cap, no night: the command refuses to start without one. <code>pnpm sunset status</code> shows where the night is; <code>pnpm dashboard</code> opens the live board on your machine.</p>
+</div></section>
+<section class="section"><div class="wrap">
+  ${sectionHead("Section 04 · What it will never do")}
+  <ul class="rows">
+    <li class="row"><span class="label">Never</span><h3 class="h3">Change the quality gate</h3><p class="quiet">The gate lives in SonarQube Cloud. The crew reads its verdict and has no way to set it.</p></li>
+    <li class="row"><span class="label">Never</span><h3 class="h3">Edit your frozen tests</h3><p class="quiet">The original tests are frozen before the first change. A patch that edits them is refused.</p></li>
+    <li class="row"><span class="label">Never</span><h3 class="h3">Spend past the cap</h3><p class="quiet">The lower of the two caps wins, and the night stops at it.</p></li>
+    <li class="row"><span class="label">Never</span><h3 class="h3">Merge without the leads</h3><p class="quiet">Every merge needs the gate, the review, the oracle and the behaviour checks.</p></li>
+  </ul>
+</div></section>
+</main>`;
+}
+
+/* ---------- How it was built ---------- */
+export function built(data: SiteData): string {
+  const f = buildFacts(data);
+  const entries = data.journal
+    .toReversed()
+    .map((e) => {
+      const rows = e.findings
+        .map(
+          (x) =>
+            `<tr><th scope="row">${esc(x.source)}</th><td>${esc(x.finding)}</td><td>${esc(x.result)}</td></tr>`,
+        )
+        .join("");
+      return `<article class="entry" data-reveal>
+  <div class="entry-meta label"><span>#${e.pr}</span>${e.coverage === null ? "" : `<span>${e.coverage.toFixed(1)}% coverage</span>`}${e.gateFailed ? '<span class="s-refused">Gate failed first</span>' : ""}${e.tirion === null ? "" : `<span>Tirion $${e.tirion.usd.toFixed(2)} · ${e.tirion.runs} runs</span>`}</div>
+  <h2 class="h3"><a class="link" href="${esc(e.url)}">${esc(e.title)}</a></h2>
+  ${rows === "" ? "" : `<div class="tbl"><table><thead><tr><th scope="col">Source</th><th scope="col">Finding</th><th scope="col">Result</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+  ${e.note === "" ? "" : `<p class="quiet">${esc(e.note)}</p>`}
+</article>`;
+    })
+    .join("");
+  return `<main id="main">
+${pageHead("How it was built", "Built the same way it works.", `Every change to the crew was written by Tirion and merged only after the SonarQube gate and a Gitar review. ${f.prs} pull requests so far, newest first, with what the checks found and what it cost.`)}
+<section class="section"><div class="wrap">
+  <div class="prose">
+    <p><strong>What we don't know yet.</strong> Whether the crew does better than one Tirion run on repositories it has never seen. The benchmark on the Proof page answers that, and its worst measure will be published either way.</p>
+  </div>
+  ${entries}
+</div></section>
+</main>`;
+}
+
+/* ---------- 404 ---------- */
+export function notFound(_data: SiteData): string {
+  return `<main id="main">
+<section class="phead nf"><div class="wrap">
+  <p class="label">404 · Section not on the board</p>
+  <h1 class="h1">This line goes nowhere.</h1>
+  <div class="bigclock held" aria-hidden="true"><span class="num">00<i></i>00</span></div>
+  <p class="lead">The page you asked for is not on the board. It may have been parked.</p>
+  <p class="hero-cta"><a class="btn primary" href="/">Back to the start <span class="arrow" aria-hidden="true">→</span></a><a class="btn" href="/watch/">Watch a night</a></p>
+</div></section>
+</main>`;
+}

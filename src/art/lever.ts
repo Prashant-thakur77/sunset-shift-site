@@ -97,7 +97,7 @@ export function wireLever(
     const left = pending();
     if (left.length > 0) {
       onSound?.("refuse");
-      status.textContent = `Refused. ${left.map((l) => l.dataset.lead).join(" and ")} not reversed, so the lever will not move.`;
+      status.textContent = `Refused. ${new Intl.ListFormat("en-GB").format(left.map((l) => l.dataset.lead ?? ""))} not reversed, so the lever will not move.`;
       root.classList.add("refusing");
       if (!reduced()) {
         gsap

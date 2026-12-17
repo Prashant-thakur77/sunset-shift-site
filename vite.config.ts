@@ -3,13 +3,30 @@ import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import type { SiteData } from "./src/data/model.ts";
 import { home } from "./src/render/home.ts";
+import { built, gates, night, notFound, proof, run, watch } from "./src/render/pages.ts";
 import { footer, header } from "./src/render/site.ts";
 
 const PAGES: Record<string, string> = {
   main: "index.html",
+  night: "night/index.html",
+  gates: "gates/index.html",
+  proof: "proof/index.html",
+  watch: "watch/index.html",
+  run: "run/index.html",
+  built: "built/index.html",
+  notFound: "404.html",
 };
 
-const RENDER: Record<string, (data: SiteData) => string> = { home };
+const RENDER: Record<string, (data: SiteData) => string> = {
+  home,
+  night,
+  gates,
+  proof,
+  watch,
+  run,
+  built,
+  notFound,
+};
 
 function loadData(): SiteData {
   return JSON.parse(readFileSync(resolve("src/data/generated/site-data.json"), "utf8")) as SiteData;
