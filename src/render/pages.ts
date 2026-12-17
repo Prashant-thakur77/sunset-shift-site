@@ -100,7 +100,7 @@ export function gates(data: SiteData): string {
 </article>`,
   ).join("");
   return `<main id="main">
-${pageHead("The gates", "Nothing merges on one opinion.", "Six checks stand between a patch and main. None of them is the agent that wrote the patch, and none of them can be loosened by it.")}
+${pageHead("The gates", "Nothing merges on one opinion.", "Five checks and a person stand between a patch and main. None of them is the agent that wrote the patch, and none of them can be loosened by it.")}
 <section class="section"><div class="wrap split">
   <div>${sectionHead("Section 01 · The interlock")}<h2 class="h2" data-split>Try to merge early.</h2><p class="lead">The lever will not move until every lead has been reversed. That is the whole idea.</p></div>
   ${leverMarkup("gates-lever")}

@@ -57,7 +57,7 @@ export const GATE_ROWS = [
   {
     code: "RG",
     name: "Release gate",
-    line: "A build of the whole repository on the target runtime, after the module lands.",
+    line: "For a patch the agent wrote, the tests run again on the target runtime at that exact commit.",
   },
   {
     code: "AP",
@@ -148,7 +148,7 @@ export function home(data: SiteData): string {
 <section class="section" id="gates" aria-labelledby="gates-h">
   <div class="wrap">
     <div class="shead"><span class="label">Section 03 · The gates</span></div>
-    <h2 class="h1" id="gates-h" data-split>Six checks between a patch and main.</h2>
+    <h2 class="h1" id="gates-h" data-split>Five checks and a person between a patch and main.</h2>
     <ul class="rows">${gates}</ul>
     <p><a class="btn" href="/gates/">Every gate, with a real refusal <span class="arrow" aria-hidden="true">→</span></a></p>
   </div>
