@@ -853,3 +853,15 @@ pre.code code {
     text-transform: uppercase;
   }
 }
+
+.il-nr {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--quiet);
+}
+.il-no {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--inlay);
+}

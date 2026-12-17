@@ -37,16 +37,7 @@ export function leverMarkup(id: string): string {
   <div class="il-frame">
     <button type="button" class="il-lever" aria-describedby="${id}-status">
       <span class="sr-only">Pull the merge lever</span>
-      <svg viewBox="0 0 240 220" aria-hidden="true">
-        <path d="M40 200 A110 110 0 0 1 200 200" fill="none" stroke="var(--line-strong)" stroke-width="14" stroke-linecap="round"/>
-        <path d="M40 200 A110 110 0 0 1 200 200" fill="none" stroke="var(--inset)" stroke-width="6" stroke-linecap="round"/>
-        <g class="il-arm" style="transform-origin:120px 204px">
-          <line x1="120" y1="204" x2="120" y2="58" stroke="var(--amber)" stroke-width="12" stroke-linecap="round"/>
-          <rect x="102" y="30" width="36" height="34" rx="5" fill="var(--amber)"/>
-          <rect x="108" y="66" width="24" height="10" rx="2" fill="var(--inlay)" opacity=".55"/>
-        </g>
-        <circle cx="120" cy="204" r="12" fill="var(--inlay)" stroke="var(--amber)" stroke-width="3"/>
-      </svg>
+      ${leverArt()}
     </button>
     <div class="il-signal" aria-hidden="true"><span class="il-lamp"></span><span class="label">Signal</span></div>
   </div>
@@ -59,6 +50,47 @@ const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matc
 const REST = -20;
 const THROWN = 20;
 
+const PIVOT = { x: 120, y: 204 };
+
+/** A point at radius `r` from the pivot, `deg` degrees clockwise from straight up. */
+function polar(r: number, deg: number): string {
+  const a = (deg * Math.PI) / 180;
+  return `${(PIVOT.x + r * Math.sin(a)).toFixed(1)} ${(PIVOT.y - r * Math.cos(a)).toFixed(1)}`;
+}
+
+/** The lever drawn like a signal-box frame: notched quadrant, catch handle, floor slot. */
+export function leverArt(): string {
+  const inner = 108;
+  const outer = 128;
+  const band = `M${polar(outer, -32)} A${outer} ${outer} 0 0 1 ${polar(outer, 32)} L${polar(inner, 32)} A${inner} ${inner} 0 0 0 ${polar(inner, -32)} Z`;
+  const notch = (deg: number) =>
+    `<rect x="-6" y="-7" width="12" height="14" rx="1.5" fill="var(--inset)" transform="translate(${polar(118, deg).replace(" ", ",")}) rotate(${deg})"/>`;
+  const mark = (deg: number, text: string) => {
+    const [x, y] = polar(118, deg).split(" ");
+    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="il-nr">${text}</text>`;
+  };
+  return `<svg viewBox="0 0 240 230" aria-hidden="true">
+        <path d="${band}" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        ${notch(REST)}${notch(THROWN)}
+        ${mark(-39, "N")}${mark(39, "R")}
+        <g class="il-arm">
+          <path d="M113 212 L127 212 L124.5 58 L115.5 58 Z" fill="var(--amber)"/>
+          <path d="M120 212 L127 212 L124.5 58 L120 58 Z" fill="var(--inlay)" opacity=".18"/>
+          <rect x="114.5" y="14" width="11" height="46" rx="5.5" fill="var(--plate)"/>
+          <rect x="117" y="18" width="3" height="36" rx="1.5" fill="#fff" opacity=".55"/>
+          <g class="il-catch">
+            <rect x="128" y="26" width="5" height="34" rx="2.5" fill="var(--amber)"/>
+            <path d="M130.5 60 L130.5 82" stroke="var(--amber)" stroke-width="2.5"/>
+            <rect x="112" y="81" width="16" height="11" rx="2" fill="var(--inlay)" stroke="var(--amber)" stroke-width="1.5"/>
+          </g>
+          <rect x="114" y="150" width="12" height="20" rx="1.5" fill="var(--plate)"/>
+          <text x="120" y="160.5" text-anchor="middle" dominant-baseline="middle" class="il-no">1</text>
+        </g>
+        <rect x="24" y="204" width="192" height="20" rx="3" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <rect x="70" y="209" width="100" height="6" rx="3" fill="var(--inset)"/>
+      </svg>`;
+}
+
 /** Attaches the interlock: the lever refuses until every lead is reversed. */
 export function wireLever(
   root: HTMLElement,
@@ -68,6 +100,7 @@ export function wireLever(
   const lever = root.querySelector<HTMLButtonElement>(".il-lever");
   const status = root.querySelector<HTMLElement>(".il-status");
   const reset = root.querySelector<HTMLButtonElement>(".il-reset");
+  const catchBlock = root.querySelector<SVGGElement>(".il-catch");
   const leads = [...root.querySelectorAll<HTMLButtonElement>(".il-lead")];
   if (arm === null || lever === null || status === null || reset === null) return () => {};
   let thrown = false;
@@ -102,8 +135,10 @@ export function wireLever(
       if (!reduced()) {
         gsap
           .timeline()
+          .to(catchBlock, { y: -5, duration: 0.08, ease: "power2.out" })
           .to(arm, { rotation: REST + 2.4, duration: 0.09, ease: "power2.out" })
-          .to(arm, { rotation: REST, duration: 0.16, ease: "power3.out" });
+          .to(arm, { rotation: REST, duration: 0.16, ease: "power3.out" })
+          .to(catchBlock, { y: 0, duration: 0.12, ease: "power3.in" }, "<");
         gsap.fromTo(
           left,
           { opacity: 1 },
@@ -118,7 +153,12 @@ export function wireLever(
     root.classList.add("clear");
     status.textContent = "Line clear. Every lead agreed, so the change merges into main.";
     if (reduced()) gsap.set(arm, { rotation: THROWN });
-    else gsap.to(arm, { rotation: THROWN, duration: 0.2, ease: "back.out(1.2)" });
+    else
+      gsap
+        .timeline()
+        .to(catchBlock, { y: -6, duration: 0.08, ease: "power2.out" })
+        .to(arm, { rotation: THROWN, duration: 0.22, ease: "back.out(1.2)" })
+        .to(catchBlock, { y: 0, duration: 0.1, ease: "power3.in" }, "-=0.04");
     reset.hidden = false;
   };
   const onReset = () => {
