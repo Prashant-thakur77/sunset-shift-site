@@ -1865,6 +1865,366 @@ pre.code[data-copy] {
 }
 
 @media (max-width: 699px) {
-  .cov-strip { overflow-x: auto; }
-  .cov-strip svg { min-width: 760px; }
+  .cov-strip {
+    overflow-x: auto;
+  }
+  .cov-strip svg {
+    min-width: 760px;
+  }
+}
+
+/* Sections with words on the left and the section's own instrument on the right */
+.sec-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s7);
+  align-items: start;
+}
+@media (min-width: 1000px) {
+  .sec-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--s9);
+  }
+  .sec-split > .prose,
+  .sec-split > div > .prose {
+    margin-top: 0;
+  }
+}
+
+/* The cap: one night's spend on a rail */
+.cap {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: var(--s6) var(--s5) var(--s5);
+  display: grid;
+  gap: var(--s5);
+}
+.cap-h {
+  margin: 0;
+}
+.cap-rail {
+  position: relative;
+  padding: 46px 0 52px;
+}
+.cap-track {
+  position: relative;
+  height: 34px;
+  border-top: 2px solid var(--line-strong);
+  border-bottom: 2px solid var(--line-strong);
+}
+.cap-seg {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  display: grid;
+  place-items: center;
+  margin-left: 1px;
+  transition:
+    background var(--t-fast) var(--e-ui),
+    box-shadow var(--t-fast) var(--e-ui);
+}
+.cap-n {
+  font: 500 11px / 1 var(--mono);
+  color: var(--quiet);
+}
+.cap-seg[data-state="merged"] {
+  background: color-mix(in oklab, var(--merged) 78%, transparent);
+  box-shadow: none;
+}
+.cap-seg[data-state="merged"] .cap-n,
+.cap-seg[data-state="running"] .cap-n,
+.cap-seg[data-state="parked"] .cap-n {
+  color: var(--inset);
+}
+.cap-seg[data-state="running"] {
+  background: var(--amber);
+  box-shadow: 0 0 18px color-mix(in oklab, var(--amber) 60%, transparent);
+}
+.cap-seg[data-state="parked"] {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--parked) 0 6px,
+    color-mix(in oklab, var(--parked) 55%, transparent) 6px 12px
+  );
+}
+.cap-hand {
+  position: absolute;
+  top: -14px;
+  bottom: -14px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+  pointer-events: none;
+}
+.cap-hand::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: -5px;
+  border: 6px solid transparent;
+  border-top-color: var(--text);
+}
+.cap-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+}
+.cap-mark svg {
+  position: absolute;
+  top: 2px;
+  left: -15px;
+  width: 30px;
+  max-width: none;
+  height: 40px;
+  fill: var(--quiet);
+}
+.cap-mark .label {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(calc(-100% - 6px));
+  font-size: 11.5px;
+}
+.cap-mark.soft .label {
+  bottom: 22px;
+}
+.cap-mark.cap100 .label {
+  bottom: 0;
+}
+.cap-mark::after {
+  content: "";
+  position: absolute;
+  top: 42px;
+  bottom: 0;
+  border-left: 1px dashed var(--line-strong);
+}
+.cap-mark .arm {
+  transform-box: view-box;
+  transform-origin: 15px 8.5px;
+  transform: rotate(-40deg);
+  fill: var(--merged);
+  transition:
+    transform var(--t-ui) var(--e-out),
+    fill var(--t-fast);
+}
+.cap-mark .lamp {
+  fill: var(--merged);
+}
+.cap.soft .cap-mark.soft .arm {
+  transform: rotate(0deg);
+  fill: var(--refused);
+}
+.cap.soft .cap-mark.soft .lamp {
+  fill: var(--refused);
+}
+.cap.capped .cap-mark.cap100 svg {
+  fill: var(--refused);
+}
+.cap-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  align-items: center;
+}
+.cap-ctl label {
+  flex-basis: 100%;
+}
+.cap-range {
+  flex: 1 1 220px;
+  min-height: 44px;
+  accent-color: var(--amber);
+  cursor: grab;
+}
+.cap-range:active {
+  cursor: grabbing;
+}
+.cap-say {
+  margin: 0;
+  min-height: 3.2em;
+  font-size: var(--fs-body);
+}
+.cap-queue {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cap-queue ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cap-q {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font: 500 11px / 1 var(--mono);
+  color: var(--quiet);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+.cap-q[data-state="held"] {
+  background: color-mix(in oklab, var(--parked) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--parked);
+  color: var(--text);
+}
+.cap-src {
+  margin: 0;
+  color: var(--quiet);
+}
+
+/* The soak against its control run */
+.soak {
+  margin: 0;
+  display: grid;
+  gap: var(--s6);
+  padding: var(--s6) var(--s5);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.k-row {
+  display: grid;
+  gap: var(--s3);
+}
+.k-row .label {
+  margin: 0;
+}
+.k-marks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.k-mark svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--quiet);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  fill: none;
+}
+.k-out {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.k-out .num {
+  font-size: var(--fs-num);
+}
+.k-row[data-tone="ok"] .k-out .num {
+  color: var(--merged);
+}
+.k-row[data-tone="bad"] .k-out .num {
+  color: var(--refused);
+}
+.k-lamps {
+  display: inline-flex;
+  gap: 6px;
+}
+.k-lamp {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--refused);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--refused) 70%, transparent);
+}
+.soak figcaption {
+  color: var(--quiet);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s4);
+}
+
+/* The benchmark grid: arms by repositories, dark until scored */
+.bench {
+  margin: 0;
+  display: grid;
+  gap: var(--s5);
+  padding: var(--s6) var(--s5);
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+}
+.bg-rows {
+  display: grid;
+  gap: var(--s5);
+}
+.bg-row .label {
+  margin: 0 0 var(--s2);
+}
+.bg-cells {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 5px;
+}
+.bg-cells li {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.06), transparent 60%);
+}
+.bench figcaption {
+  color: var(--quiet);
+}
+
+/* The register plate on the build page */
+.register {
+  background: var(--plate);
+  color: var(--inlay);
+  border-radius: 12px;
+  padding: var(--s6);
+  box-shadow:
+    inset 0 0 0 3px var(--plate),
+    inset 0 0 0 5px var(--inlay),
+    0 18px 40px rgb(0 0 0 / 0.35);
+  display: grid;
+  gap: var(--s4);
+}
+.register .label {
+  color: var(--inlay);
+  margin: 0;
+}
+.rg-big {
+  margin: 0;
+  display: grid;
+  gap: var(--s1);
+  border-bottom: 2px solid var(--inlay);
+  padding-bottom: var(--s4);
+}
+.rg-big .num {
+  font: 800 clamp(72px, 8vw, 120px) / 0.9 var(--font);
+  letter-spacing: -0.03em;
+}
+.register dl > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.register dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s4);
+}
+.register dd {
+  margin: var(--s1) 0 0;
+  font-size: var(--fs-num);
+}
+.register dt.label {
+  font-size: 11px;
 }

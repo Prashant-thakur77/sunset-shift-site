@@ -1,8 +1,10 @@
+import { capPlay } from "../art/cap.ts";
 import { blockInstrument, coverageGauge, lineToken, stationClock } from "../art/instruments.ts";
 import { leverMarkup } from "../art/lever.ts";
 import { plugStrip } from "../art/plug.ts";
 import { stamp } from "../art/stamp.ts";
 import { esc, prose } from "../art/svg.ts";
+import { benchGrid, registerPlate, soakTally } from "../art/tally.ts";
 import { board, type Section } from "../art/track.ts";
 import type { JournalEntry, SiteData } from "../data/model.ts";
 import { buildFacts } from "./facts.ts";
@@ -28,7 +30,7 @@ function sectionHead(label: string): string {
 }
 
 /* ---------- How a night runs ---------- */
-export function night(_data: SiteData): string {
+export function night(data: SiteData): string {
   const stations = STATIONS.map(
     (s, i) =>
       `<li class="st-stop" data-reveal><span class="st-plate"><span class="st-no">${pad2(i + 1)}</span>${s.name}</span><p class="quiet">${s.does}</p></li>`,
@@ -56,20 +58,28 @@ ${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The cre
     <div data-reveal><dt class="label">Soft stop, share of the cap</dt><dd class="num">80%</dd></div>
     <div data-reveal><dt class="label">Nights a module is carried over</dt><dd class="num">3</dd></div>
   </dl>
+  <div class="sec-split">
   <div class="prose">
     <p>Budget caps come from <code>config/budget.json</code> and the <code>NIGHT_BUDGET_USD</code> and <code>REPO_BUDGET_USD</code> variables. When both set a cap, the lower one wins. When neither does, the crew refuses to start. There is no default cap.</p>
     <p>At 80% of the cap no new module starts. At 100% the module in flight stops at its next checkpoint. A module that runs out of attempts is parked with its reason and tried again on a later night, up to three nights, then retired.</p>
     <p>The first merge into any repository waits for a person. After five clean passes the crew earns the right to merge that kind of change on its own, and loses it again at the first refusal.</p>
   </div>
+  ${capPlay()}
+  </div>
 </div></section>
 <section class="section"><div class="wrap">
   ${sectionHead("Section 04 · Pulling the plug")}
   <h2 class="h2" data-split>Kill it anywhere. It finishes the night.</h2>
+  <div class="sec-split">
+  <div>
   <div class="prose">
     <p>Every outside write (a pushed branch, a pull request, a chat message, an email) goes through one function that writes a journal entry first and asks the remote afterwards whether it happened. A restart never sends the same thing twice.</p>
     <p>The test suite kills the night controller with <code>SIGKILL</code> at seven points and starts it again with the same night. Every module still ends exactly once and no write repeats. A supervisor restarts the crew at most five times in an hour, then stops and says so.</p>
   </div>
   <p class="btns"><a class="btn primary" href="/watch/#plug">See one run of it <span class="arrow" aria-hidden="true">→</span></a> <a class="btn" href="${REPO_URL}/blob/main/packages/crew/src/night.kill.test.ts">Read the kill test <span class="arrow" aria-hidden="true">→</span></a></p>
+  </div>
+  ${soakTally(data.journal)}
+  </div>
 </div></section>
 </main>`;
 }
@@ -128,10 +138,15 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
 <section class="section"><div class="wrap">
   ${sectionHead("Section 01 · The benchmark")}
   <h2 class="h2" data-split>30 repositories nobody picked by hand.</h2>
+  <div class="sec-split">
+  <div>
   <div class="prose">
     <p>The sample is drawn with a published seed from the Java 8 repositories of MigrationBench's selected set, leaving out any whose licence does not allow forking. Three arms run on the same checkouts, time limits and cost limits: the recipes alone, one Tirion run without the crew, and Sunset Shift. MigrationBench's own evaluator scores all three; the crew never grades itself.</p>
   </div>
   <div class="pending" data-reveal>${stamp("PARKED", "waiting for the run")}<p>The benchmark has not run yet. Its results, the interval over repositories and the measure where Sunset Shift does worst appear here when <code>results/</code> exists.</p></div>
+  </div>
+  ${benchGrid(30)}
+  </div>
 </div></section>
 <section class="section"><div class="wrap">
   ${sectionHead("Section 02 · How it was built")}
@@ -301,7 +316,7 @@ export function built(data: SiteData): string {
     })
     .join("");
   return `<main id="main">
-${pageHead("How it was built", "Built the same way it works.", `Every change to the crew was written by Tirion and merged only after the SonarQube gate and a Gitar review. ${f.prs} pull requests so far, newest first. Open one to see what the checks found and how it was fixed.`)}
+${pageHead("How it was built", "Built the same way it works.", `Every change to the crew was written by Tirion and merged only after the SonarQube gate and a Gitar review. ${f.prs} pull requests so far, newest first. Open one to see what the checks found and how it was fixed.`, registerPlate(f))}
 <section class="section"><div class="wrap">
   ${coverageStrip(data.journal)}
   <div class="prose">

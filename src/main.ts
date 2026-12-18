@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { wireCap } from "./art/cap.ts";
 import { wireFlap } from "./art/flap.ts";
 import { wireBlock, wireGauge, wireStationClock, wireToken } from "./art/instruments.ts";
 import { wireLever } from "./art/lever.ts";
@@ -242,6 +243,7 @@ wireGauge();
 wireStationClock();
 wireToken();
 wirePlug(reduced);
+wireCap(reduced);
 wireFlap(reduced);
 
 /* Copy buttons on code blocks: the text of the block, as shown. */
