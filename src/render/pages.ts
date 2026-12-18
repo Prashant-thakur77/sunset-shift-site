@@ -96,11 +96,14 @@ function refusalFor(code: string, journal: JournalEntry[]): string {
 }
 
 export function gates(data: SiteData): string {
-  const missing: string[] = [];
+  const person = `<div class="refusal docket-ap"><p class="label">How the person is asked</p><p>The crew earns the right to merge a kind of change alone after five clean passes, and loses it at the first refusal. Until then it asks in Slack or Discord, with the evidence, and waits. A press counts only from someone on the approver list.</p><p class="quiet">On the lever above, that person is you: reverse the leads, then pull.</p></div>`;
   const blocks = GATE_ROWS.map((g, i) => {
-    const card = refusalFor(g.code, data.journal);
-    if (card === "") missing.push(g.name);
-    return `<article class="gate-b${card === "" ? "" : " has-card"}" data-reveal>
+    const card =
+      g.code === "AP"
+        ? person
+        : refusalFor(g.code, data.journal) ||
+          `<div class="docket" aria-label="No refusal logged yet"><span class="label">Refusal docket · ${g.code}</span><p>No refusal logged yet.</p><p class="quiet">The first time this lever holds a patch back on a real night, the pull request and the reason land here.</p></div>`;
+    return `<article class="gate-b has-card" id="${g.code.toLowerCase()}" data-lead-def="${g.code}" data-reveal>
   <div class="gate-t">
   <p class="label">Lever ${pad2(i + 1)} / 06</p>
   <h2 class="h2"><span class="row-code plate-t">${g.code}</span> ${g.name}</h2>
@@ -109,19 +112,11 @@ export function gates(data: SiteData): string {
   ${card}
 </article>`;
   }).join("");
-  const none =
-    missing.length === 0
-      ? ""
-      : `<p class="quiet gate-none">No refusal logged yet by ${missing.join(", ")}. When a real night produces one, it appears here.</p>`;
   return `<main id="main">
 ${pageHead("The gates", "Nothing merges on one opinion.", "Five checks and a person stand between a patch and main. None of them is the agent that wrote the patch, and none of them can be loosened by it. Try the lever: it will not move until every lead is reversed.", leverMarkup("gates-lever"))}
-<section class="section"><div class="wrap">${sectionHead("Each lever, with a real refusal")}${blocks}${none}</div></section>
-<section class="section"><div class="wrap">
-  ${sectionHead("What a person still decides")}
-  <div class="prose">
-    <p>The first merge into any repository, and any kind of change the crew has not yet earned the right to merge on its own. It earns that after five clean passes and loses it at the first refusal. It asks in Slack or Discord, with the evidence, and waits. A press counts only if it comes from someone on the approver list.</p>
-  </div>
-</div></section>
+<section class="section"><div class="wrap">${sectionHead("The six levers")}
+  <h2 class="h2" data-split>Each lever, and what it has refused.</h2>
+  ${blocks}</div></section>
 </main>`;
 }
 

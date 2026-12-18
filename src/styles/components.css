@@ -1768,3 +1768,68 @@ pre.code[data-copy] {
   right: auto;
   width: 25px;
 }
+
+/* ---------- Round 4 review fixes ---------- */
+.il-frame {
+  position: relative;
+}
+.interlock.refusing .il-lead[aria-pressed="false"] {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.lamp.s-idle {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--quiet);
+}
+.say-cmd {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--mono);
+}
+@media (min-width: 1000px) {
+  .route {
+    align-items: start;
+  }
+}
+.h2 + p,
+.h2 + .prose,
+.h2 + .plug,
+.h2 + dl,
+.h1 + p {
+  margin-top: var(--s6);
+}
+.gate-b.on .row-code {
+  background: var(--plate-green);
+  color: var(--plate);
+}
+.gate-b {
+  scroll-margin-top: 96px;
+}
+.docket {
+  border: 2px dashed var(--line-strong);
+  border-radius: 8px;
+  padding: var(--s5);
+  display: grid;
+  gap: var(--s3);
+  align-content: start;
+}
+.docket p {
+  margin: 0;
+}
+.docket p:first-of-type {
+  font-family: var(--mono);
+  font-size: 17px;
+}
+.docket-ap {
+  border-left: 4px solid var(--amber);
+}
+@media (max-width: 899px) {
+  .pl-stop:last-child::before {
+    width: 3px;
+    bottom: 50%;
+  }
+  pre.code.keep {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

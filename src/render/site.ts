@@ -34,7 +34,7 @@ export function header(current: string): string {
 <header class="hdr" data-hdr>
   <div class="wrap hdr-in">
     <a class="brand" href="/" aria-label="Sunset Shift, home">${mark("thrown", "")}<span class="plate-t">Sunset Shift</span></a>
-    <span class="clock label" data-clock aria-hidden="true"><span class="lamp s-running"></span><span data-clock-t>--:--:--</span></span>
+    <span class="clock label" data-clock aria-hidden="true"><span class="lamp s-idle"></span><span data-clock-t>--:--:--</span> UTC</span>
     <nav class="nav" aria-label="Main">${navLinks(current)}</nav>
     <button class="menu-btn label" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>Menu</button>
   </div>
@@ -70,8 +70,14 @@ export function footer(data: SiteData): string {
           tone: night.counts.refused > 0 ? "refused" : "merged",
         };
   const rows: FlapRow[] = [
-    { time: "22:00", dest: "Night shift", via: "Java 8 → 17", status: "On time", tone: "quiet" },
-    { time: "05:00", dest: "Sunrise report", via: "Your inbox", status: "On time", tone: "quiet" },
+    { time: "22:00", dest: "Night shift", via: "Java 8 → 17", status: "Scheduled", tone: "quiet" },
+    {
+      time: "05:00",
+      dest: "Sunrise report",
+      via: "Your inbox",
+      status: "Scheduled",
+      tone: "quiet",
+    },
     last,
     {
       time: "--:--",

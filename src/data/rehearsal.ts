@@ -26,8 +26,8 @@ export const REHEARSAL = {
     { step: "gatekeep", says: "Killed while opening the pull request", tone: "cut" },
     { step: "restart", says: "Same night started again", tone: "back" },
     { step: "reconcile", says: "Asked the remote: already open. Not sent again", tone: "ask" },
-    { step: "o/merged", says: "Merged once, receipt written", tone: "merged" },
-    { step: "o/parked", says: "Parked: its own tests were red", tone: "parked" },
-    { step: "o/refused", says: "Refused: 3 tests fewer", tone: "refused" },
+    { step: "o/merged · core", says: "Merged once, receipt written", tone: "merged" },
+    { step: "o/parked · core", says: "Parked: its own tests were red", tone: "parked" },
+    { step: "o/refused · core", says: "Refused: 3 tests fewer", tone: "refused" },
   ] satisfies RehearsalStop[],
 } as const;

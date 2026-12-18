@@ -326,8 +326,13 @@ export function wireToken(root: ParentNode = document): void {
       } catch {
         ok = false;
       }
-      if (say !== null)
-        say.textContent = ok ? `Token taken. Copied: ${cmd}` : `Copy this yourself: ${cmd}`;
+      if (say !== null) {
+        // The command keeps its own case: shell commands are case-sensitive.
+        const code = document.createElement("code");
+        code.className = "say-cmd";
+        code.textContent = cmd;
+        say.replaceChildren(ok ? "Token taken. Copied: " : "Copy this yourself: ", code);
+      }
       if (!reduced())
         gsap.fromTo(
           btn.querySelector("svg"),

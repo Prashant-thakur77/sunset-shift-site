@@ -69,11 +69,11 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && btn?.getAttribute("aria-expanded") === "true") setMenu(false);
 });
 
-/* Live clock: local time, the seconds move like a station clock (sweep, then wait). */
+/* Live clock: UTC, the time zone of the night window, the seconds move like a station clock (sweep, then wait). */
 const clock = document.querySelector<HTMLElement>("[data-clock-t]");
 if (clock !== null) {
   const tick = () => {
-    clock.textContent = new Date().toLocaleTimeString("en-GB", { hour12: false });
+    clock.textContent = new Date().toLocaleTimeString("en-GB", { hour12: false, timeZone: "UTC" });
   };
   tick();
   window.setInterval(tick, 1000);

@@ -21,6 +21,11 @@ export const LEADS = [
     name: "Behaviour checks",
     says: "The migrated code answers the recorded inputs the same way the old code did.",
   },
+  {
+    code: "RG",
+    name: "Release gate",
+    says: "For a patch the agent wrote, the tests run again on the target runtime at that exact commit.",
+  },
 ] as const;
 
 /** Markup of the interlocked merge lever. Behaviour is attached by `wireLever`. */
@@ -31,19 +36,19 @@ export function leverMarkup(id: string): string {
   ).join("");
   return `<div class="interlock" id="${id}">
   <div class="il-plate">
-    <span class="il-stamp plate-t" aria-hidden="true">Refused</span>
-    <span class="il-stamp ok plate-t" aria-hidden="true">Merged</span>
     <span class="il-title plate-t">Merge → Main</span>
     <span class="il-leads" role="group" aria-label="Leads that must be reversed first">${leads}</span>
   </div>
   <div class="il-frame">
+    <span class="il-stamp plate-t" aria-hidden="true">Refused</span>
+    <span class="il-stamp ok plate-t" aria-hidden="true">Merged</span>
     <button type="button" class="il-lever" aria-describedby="${id}-status">
       <span class="sr-only">Pull the merge lever</span>
       ${leverArt()}
     </button>
     <div class="il-signal" aria-hidden="true"><span class="il-lamp"></span><span class="label">Signal</span></div>
   </div>
-  <p class="il-status label" id="${id}-status" role="status" aria-live="polite">Lever normal. Reverse the four leads, or pull now and see it refuse.</p>
+  <p class="il-status label" id="${id}-status" role="status" aria-live="polite">Lever normal. Reverse the five leads, then pull: the person is you. Pull now and it refuses.</p>
   <button type="button" class="il-reset label" data-off>Put the lever back</button>
 </div>`;
 }
@@ -106,7 +111,7 @@ export function wireLever(
   const refusedStamp = root.querySelector<HTMLElement>(".il-stamp:not(.ok)");
   const mergedStamp = root.querySelector<HTMLElement>(".il-stamp.ok");
   // The lead definitions beside the lever, when the page has them, follow the plate.
-  const defs = root.closest("section")?.querySelectorAll<HTMLElement>("[data-lead-def]") ?? [];
+  const defs = (root.closest("main") ?? document).querySelectorAll<HTMLElement>("[data-lead-def]");
   const def = (code: string | undefined) =>
     [...defs].find((d) => d.dataset.leadDef === code) ?? null;
   const leads = [...root.querySelectorAll<HTMLButtonElement>(".il-lead")];
@@ -131,7 +136,7 @@ export function wireLever(
     const left = pending();
     status.textContent =
       left.length === 0
-        ? "All four leads reversed. The lever is free."
+        ? "All five leads reversed. The lever is free: your pull is the person\u2019s yes."
         : `Still normal: ${left.map((l) => l.dataset.lead).join(", ")}.`;
   };
   const onPull = () => {
@@ -142,11 +147,15 @@ export function wireLever(
       status.textContent = `Refused. ${new Intl.ListFormat("en-GB").format(left.map((l) => l.dataset.lead ?? ""))} not reversed, so the lever will not move.`;
       root.classList.add("refusing");
       if (!reduced()) {
+        // The arm starts to move, hits the locked catch and stops dead, then settles back.
         gsap
           .timeline()
-          .to(catchBlock, { y: -5, duration: 0.08, ease: "power2.out" })
-          .to(arm, { rotation: REST + 4, duration: 0.08, ease: "power2.out" })
-          .to(arm, { rotation: REST, duration: 0.16, ease: "power3.out" })
+          .to(catchBlock, { y: -5, duration: 0.06, ease: "power2.out" })
+          .to(arm, { rotation: REST + 9, duration: 0.07, ease: "power2.in" }, "<")
+          .to(root, { x: 3, duration: 0.03, ease: "none" })
+          .to(root, { x: -2, duration: 0.04, ease: "none" })
+          .to(root, { x: 0, duration: 0.05, ease: "none" })
+          .to(arm, { rotation: REST, duration: 0.18, ease: "power3.out" }, "+=0.05")
           .to(catchBlock, { y: 0, duration: 0.12, ease: "power3.in" }, "<");
         if (refusedStamp !== null)
           gsap
@@ -196,7 +205,8 @@ export function wireLever(
     for (const d of defs) d.classList.remove("merged");
     if (mergedStamp !== null) gsap.to(mergedStamp, { opacity: 0, duration: 0.2 });
     gsap.to(arm, { rotation: REST, duration: reduced() ? 0 : 0.32, ease: "power3.inOut" });
-    status.textContent = "Lever normal. Reverse the four leads, or pull now and see it refuse.";
+    status.textContent =
+      "Lever normal. Reverse the five leads, then pull: the person is you. Pull now and it refuses.";
     reset.setAttribute("data-off", "");
     lever.focus();
   };
