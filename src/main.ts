@@ -243,6 +243,12 @@ wireGauge();
 wireStationClock();
 wireToken();
 wirePlug(reduced);
+for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#say-no"]')) {
+  a.addEventListener("click", () => {
+    const lever = document.querySelector("#say-no .interlock");
+    window.setTimeout(() => lever?.dispatchEvent(new Event("lever-hint")), reduced ? 100 : 1100);
+  });
+}
 wireCap(reduced);
 wireFlap(reduced);
 

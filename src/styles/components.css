@@ -2325,3 +2325,7 @@ pre.code[data-copy] {
 .board {
   overflow: visible;
 }
+.interlock.hinting .il-lead[aria-pressed="false"] {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}

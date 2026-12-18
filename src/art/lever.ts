@@ -213,10 +213,24 @@ export function wireLever(
     reset.setAttribute("data-off", "");
     lever.focus();
   };
+  // Arriving from "Pull the lever": point at the five leads once, so the first thing to do is plain.
+  const onHint = () => {
+    if (thrown) return;
+    root.classList.add("hinting");
+    window.setTimeout(() => root.classList.remove("hinting"), 1600);
+    if (!reduced())
+      gsap.fromTo(
+        pending(),
+        { y: 0 },
+        { y: -7, duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1, stagger: 0.09 },
+      );
+  };
   for (const b of leads) b.addEventListener("click", onLead);
   lever.addEventListener("click", onPull);
   reset.addEventListener("click", onReset);
+  root.addEventListener("lever-hint", onHint);
   return () => {
+    root.removeEventListener("lever-hint", onHint);
     for (const b of leads) b.removeEventListener("click", onLead);
     lever.removeEventListener("click", onPull);
     reset.removeEventListener("click", onReset);
