@@ -66,7 +66,10 @@ export function wireFlap(reduced: boolean): void {
             const ch = DRUM[idx] ?? target;
             el.textContent = ch === " " ? "\u00a0" : ch;
             gsap.fromTo(el, { scaleY: 0.6 }, { scaleY: 1, duration: 0.06, ease: "power2.out" });
-            if (n >= steps) window.clearInterval(timer);
+            if (n >= steps) {
+              window.clearInterval(timer);
+              el.classList.add("s");
+            }
           }, 55);
         },
         (i % 44) * 12,
@@ -84,6 +87,7 @@ export function wireFlap(reduced: boolean): void {
     { threshold: 0.4 },
   );
   // The characters start blank and settle into place.
+  board.dataset.flipping = "";
   for (const el of chars) if ((el.dataset.ch ?? " ") !== " ") el.textContent = "\u00a0";
   io.observe(board);
 }

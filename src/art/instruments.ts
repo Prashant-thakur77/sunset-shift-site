@@ -55,7 +55,7 @@ export function blockInstrument(): string {
     const fill = ["var(--plate-red)", "var(--plate-green)", "var(--amber)"][i];
     const [lx, ly] = at(cx, cy, 82, s.deg);
     return `<path d="${band(cx, cy, 70, 96, s.deg - 21, s.deg + 21)}" fill="${fill}" opacity="0.9"/>
-    <text x="${f1(lx)}" y="${f1(ly + 4)}" class="bi-t" text-anchor="middle" transform="rotate(${s.deg} ${f1(lx)} ${f1(ly)})">${esc(s.key)}</text>`;
+    <text x="${f1(lx)}" y="${f1(ly + 4)}" class="bi-t${i === 2 ? " on-amber" : ""}" text-anchor="middle" transform="rotate(${s.deg} ${f1(lx)} ${f1(ly)})">${esc(s.key)}</text>`;
   }).join("");
   return `<div class="instr block-i" data-block>
   <svg viewBox="0 0 300 330" class="instr-svg" role="img" aria-label="Block instrument, needle at line blocked">
@@ -68,8 +68,8 @@ export function blockInstrument(): string {
       <path d="M${cx - 4} ${cy} L${cx} ${cy - 92} L${cx + 4} ${cy}Z" class="i-needle"/>
     </g>
     <circle cx="${cx}" cy="${cy}" r="9" class="i-hub"/>
-    <rect x="96" y="276" width="108" height="24" rx="4" class="i-plate"/>
-    <text x="150" y="292" class="bi-plate" text-anchor="middle" data-block-plate>LINE BLOCKED</text>
+    <rect x="70" y="274" width="160" height="28" rx="4" class="i-plate"/>
+    <text x="150" y="293" class="bi-plate" text-anchor="middle" data-block-plate>LINE BLOCKED</text>
   </svg>
   <button type="button" class="btn bell" data-bell><span class="bell-dot" aria-hidden="true"></span> Ring the bell</button>
   <p class="label instr-cap" role="status" aria-live="polite" data-block-say>${esc(BLOCK_STATES[0].says)}</p>

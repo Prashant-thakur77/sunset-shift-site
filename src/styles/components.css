@@ -314,10 +314,10 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--refused);
+  background: var(--surface);
   box-shadow:
     0 0 0 4px var(--inset),
-    0 0 18px color-mix(in srgb, var(--refused) 60%, transparent);
+    inset 0 0 0 2px var(--line-strong);
   transition:
     background-color var(--t-fast) var(--e-ui),
     box-shadow var(--t-fast) var(--e-ui);
@@ -556,13 +556,16 @@
   border-radius: 3px;
   transform-origin: 50% 50%;
 }
-.t-merged .fl {
+.flap:not([data-flipping]) .t-merged .fl,
+.t-merged .fl.s {
   color: #3fe0b6;
 }
-.t-parked .fl {
+.flap:not([data-flipping]) .t-parked .fl,
+.t-parked .fl.s {
   color: #e5c062;
 }
-.t-refused .fl {
+.flap:not([data-flipping]) .t-refused .fl,
+.t-refused .fl.s {
   color: #ff6b7d;
 }
 .ftr-cta {
@@ -1160,7 +1163,10 @@ pre.code code {
 }
 .bi-t {
   fill: var(--plate);
-  font-size: 9.5px;
+  font-size: 11px;
+}
+.bi-t.on-amber {
+  fill: var(--inlay);
 }
 .bi-name,
 .g-u,
@@ -1300,4 +1306,111 @@ pre.code code {
   .nav-a .n-s {
     display: inline;
   }
+}
+
+.interlock.refusing .il-lamp {
+  background: var(--refused);
+  box-shadow:
+    0 0 0 4px var(--inset),
+    0 0 18px color-mix(in srgb, var(--refused) 60%, transparent);
+}
+
+/* Headings keep a gap above the text they introduce */
+.h2:not(:last-child) {
+  margin-bottom: var(--s5);
+}
+
+/* Stats rows: numbers line up whatever the label length */
+.facts div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Gates: lever text on the left, the refusal it caused on the right */
+.gate-b + .gate-b {
+  margin-top: var(--s8);
+}
+@media (min-width: 900px) {
+  .gate-b.has-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s7);
+    align-items: start;
+  }
+}
+.gate-none {
+  margin-top: var(--s7);
+  max-width: 60ch;
+}
+
+/* Copy buttons on code blocks */
+pre.code[data-copy] {
+  position: relative;
+}
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-height: 32px;
+  padding: 4px 10px;
+  font: 600 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.copy-btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+@media (max-width: 699px) {
+  pre.code.keep {
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
+  }
+  pre.code[data-copy] code {
+    display: block;
+    padding-top: 28px;
+  }
+}
+
+/* Merged stamp, and the lead definitions that follow the plate */
+.il-stamp.ok {
+  border-color: var(--plate-green);
+  color: var(--plate-green);
+  rotate: 5deg;
+}
+.ld-lamp {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--quiet);
+  vertical-align: 0;
+  transition:
+    background-color var(--t-fast) var(--e-ui),
+    border-color var(--t-fast) var(--e-ui);
+}
+[data-lead-def].on .ld-lamp,
+[data-lead-def].merged .ld-lamp {
+  background: var(--merged);
+  border-color: var(--merged);
+}
+[data-lead-def].merged dt {
+  color: var(--merged);
+}
+@media (min-width: 900px) {
+  .phead.has-art:has(.interlock) .phead-g {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.phead-art:has(.interlock) {
+  width: min(100%, 560px);
+  align-self: center;
 }

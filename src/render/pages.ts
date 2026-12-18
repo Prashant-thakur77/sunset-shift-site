@@ -90,29 +90,33 @@ function refusalFor(code: string, journal: JournalEntry[]): string {
         : code === "OR"
           ? pick((s, f) => /frozen/i.test(f) && !s.startsWith("SonarQube"))
           : null;
-  if (hit === null)
-    return `<p class="refusal quiet">No refusal of this kind has been logged yet. When a real night produces one, it appears here.</p>`;
+  if (hit === null) return "";
   return `<div class="refusal">${stamp("REFUSED", `pull request #${hit.e.pr}`)}<p><strong>${esc(hit.f.source)}:</strong> ${prose(hit.f.finding)}</p><p class="quiet">What happened next: ${prose(hit.f.result || "see the journal")}</p><a class="link label" href="${esc(hit.e.url)}">Pull request #${hit.e.pr} · ${esc(hit.e.title)}</a></div>`;
 }
 
 export function gates(data: SiteData): string {
-  const blocks = GATE_ROWS.map(
-    (g, i) => `<article class="gate-b" data-reveal>
+  const missing: string[] = [];
+  const blocks = GATE_ROWS.map((g, i) => {
+    const card = refusalFor(g.code, data.journal);
+    if (card === "") missing.push(g.name);
+    return `<article class="gate-b${card === "" ? "" : " has-card"}" data-reveal>
+  <div class="gate-t">
   <p class="label">Lever ${pad2(i + 1)} / 06</p>
   <h2 class="h2"><span class="row-code plate-t">${g.code}</span> ${g.name}</h2>
   <p class="lead">${g.line}</p>
-  ${refusalFor(g.code, data.journal)}
-</article>`,
-  ).join("");
+  </div>
+  ${card}
+</article>`;
+  }).join("");
+  const none =
+    missing.length === 0
+      ? ""
+      : `<p class="quiet gate-none">No refusal logged yet by ${missing.join(", ")}. When a real night produces one, it appears here.</p>`;
   return `<main id="main">
-${pageHead("The gates", "Nothing merges on one opinion.", "Five checks and a person stand between a patch and main. None of them is the agent that wrote the patch, and none of them can be loosened by it.")}
-<section class="section"><div class="wrap split">
-  <div>${sectionHead("Section 01 · The interlock")}<h2 class="h2" data-split>Try to merge early.</h2><p class="lead">The lever will not move until every lead has been reversed. That is the whole idea.</p></div>
-  ${leverMarkup("gates-lever")}
-</div></section>
-<section class="section"><div class="wrap">${sectionHead("Section 02 · Each lever, with a real refusal")}${blocks}</div></section>
+${pageHead("The gates", "Nothing merges on one opinion.", "Five checks and a person stand between a patch and main. None of them is the agent that wrote the patch, and none of them can be loosened by it. Try the lever: it will not move until every lead is reversed.", leverMarkup("gates-lever"))}
+<section class="section"><div class="wrap">${sectionHead("Each lever, with a real refusal")}${blocks}${none}</div></section>
 <section class="section"><div class="wrap">
-  ${sectionHead("Section 03 · What a person still decides")}
+  ${sectionHead("What a person still decides")}
   <div class="prose">
     <p>The first merge into any repository, and any kind of change the crew has not yet earned the right to merge on its own. It earns that after five clean passes and loses it at the first refusal. It asks in Slack or Discord, with the evidence, and waits. A press counts only if it comes from someone on the approver list.</p>
   </div>
@@ -193,7 +197,7 @@ export function run(_data: SiteData): string {
 ${pageHead("Run it", "Your repository, tonight.", "You need Node 22.18 or later, pnpm 12, JDK 8 and 17, a GitHub token for the repositories you list, a SonarQube Cloud project, Gitar on the repository, and an Anthropic API key for Tirion.", lineToken("NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch $(date +%F)"))}
 <section class="section"><div class="wrap">
   ${sectionHead("Section 01 · Install")}
-  <pre class="code"><code>git clone ${REPO_URL}
+  <pre class="code" data-copy><code>git clone ${REPO_URL}
 cd sunset-shift
 pnpm install --frozen-lockfile
 cp .env.example .env   # fill in the values</code></pre>
@@ -201,14 +205,14 @@ cp .env.example .env   # fill in the values</code></pre>
 <section class="section"><div class="wrap">
   ${sectionHead("Section 02 · Tell it what to migrate")}
   <p class="lead">List the repositories and packs in <code>config/roster.yml</code>.</p>
-  <pre class="code"><code>repos:
+  <pre class="code keep" data-copy><code>repos:
   - repo: your-org/billing-service
     packs: [java17, junit5]
     skipModules: [legacy-reports]</code></pre>
 </div></section>
 <section class="section"><div class="wrap">
   ${sectionHead("Section 03 · Set a cap, then clock out")}
-  <pre class="code"><code>NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch $(date +%F)</code></pre>
+  <pre class="code" data-copy><code>NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch $(date +%F)</code></pre>
   <p>No cap, no night: the command refuses to start without one. <code>pnpm sunset status</code> shows where the night is; <code>pnpm dashboard</code> opens the live board on your machine.</p>
 </div></section>
 <section class="section"><div class="wrap">
@@ -268,7 +272,7 @@ function coverageStrip(journal: readonly JournalEntry[]): string {
 export function built(data: SiteData): string {
   const f = buildFacts(data);
   const entries = data.journal
-    .toReversed()
+    .toSorted((a, b) => b.pr - a.pr)
     .map((e) => {
       const rows = e.findings
         .map(
@@ -293,7 +297,7 @@ export function built(data: SiteData): string {
           ? ""
           : `<p class="quiet">${e.tirion === null ? "" : `Tirion: ${e.tirion.runs} runs. `}${prose(e.note)}</p>`;
       return `<details class="entry">
-  <summary><span class="entry-no num">#${e.pr}</span><span class="entry-title">${esc(e.title)}</span><span class="entry-meta label">${meta}</span>${flag}</summary>
+  <summary><span class="entry-no num">#${e.pr}</span><span class="entry-title">${prose(e.title)}</span><span class="entry-meta label">${meta}</span>${flag}</summary>
   <div class="entry-body">${table}${note}<a class="link label" href="${esc(e.url)}">Open pull request #${e.pr}</a></div>
 </details>`;
     })

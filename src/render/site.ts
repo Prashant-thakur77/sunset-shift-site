@@ -70,8 +70,8 @@ export function footer(data: SiteData): string {
           tone: night.counts.refused > 0 ? "refused" : "merged",
         };
   const rows: FlapRow[] = [
-    { time: "22:00", dest: "Night shift", via: "Java 8 → 17", status: "On time", tone: "merged" },
-    { time: "05:00", dest: "Sunrise report", via: "Your inbox", status: "On time", tone: "merged" },
+    { time: "22:00", dest: "Night shift", via: "Java 8 → 17", status: "On time", tone: "quiet" },
+    { time: "05:00", dest: "Sunrise report", via: "Your inbox", status: "On time", tone: "quiet" },
     last,
     {
       time: "--:--",

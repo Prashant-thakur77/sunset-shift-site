@@ -70,7 +70,7 @@
   --s9: 96px;
   --s10: 144px;
   --gutter: 16px;
-  --pad: clamp(64px, 10vw, 144px);
+  --pad: clamp(40px, 5vw, 72px);
   --max: 1600px;
   --header: 64px;
 

@@ -103,7 +103,8 @@ export function home(data: SiteData): string {
       `<li class="row" data-reveal><span class="label">Lever ${String(i + 1).padStart(2, "0")} / 06</span><span class="row-code plate-t">${g.code}</span><h3 class="h3">${g.name}</h3><p class="quiet">${g.line}</p></li>`,
   ).join("");
   const leads = LEADS.map(
-    (l) => `<div><dt class="plate-t">${l.code} · ${l.name}</dt><dd>${l.says}</dd></div>`,
+    (l) =>
+      `<div data-lead-def="${l.code}"><dt class="plate-t"><span class="ld-lamp" aria-hidden="true"></span>${l.code} · ${l.name}</dt><dd>${l.says}</dd></div>`,
   ).join("");
   return `<main id="main">
 <section class="hero">

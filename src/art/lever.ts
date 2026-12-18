@@ -32,6 +32,7 @@ export function leverMarkup(id: string): string {
   return `<div class="interlock" id="${id}">
   <div class="il-plate">
     <span class="il-stamp plate-t" aria-hidden="true">Refused</span>
+    <span class="il-stamp ok plate-t" aria-hidden="true">Merged</span>
     <span class="il-title plate-t">Merge → Main</span>
     <span class="il-leads" role="group" aria-label="Leads that must be reversed first">${leads}</span>
   </div>
@@ -102,7 +103,12 @@ export function wireLever(
   const status = root.querySelector<HTMLElement>(".il-status");
   const reset = root.querySelector<HTMLButtonElement>(".il-reset");
   const catchBlock = root.querySelector<SVGGElement>(".il-catch");
-  const refusedStamp = root.querySelector<HTMLElement>(".il-stamp");
+  const refusedStamp = root.querySelector<HTMLElement>(".il-stamp:not(.ok)");
+  const mergedStamp = root.querySelector<HTMLElement>(".il-stamp.ok");
+  // The lead definitions beside the lever, when the page has them, follow the plate.
+  const defs = root.closest("section")?.querySelectorAll<HTMLElement>("[data-lead-def]") ?? [];
+  const def = (code: string | undefined) =>
+    [...defs].find((d) => d.dataset.leadDef === code) ?? null;
   const leads = [...root.querySelectorAll<HTMLButtonElement>(".il-lead")];
   if (arm === null || lever === null || status === null || reset === null) return () => {};
   let thrown = false;
@@ -112,6 +118,7 @@ export function wireLever(
   const setLead = (b: HTMLButtonElement, on: boolean) => {
     const lead = LEADS.find((l) => l.code === b.dataset.lead);
     b.setAttribute("aria-pressed", String(on));
+    def(b.dataset.lead)?.classList.toggle("on", on);
     b.setAttribute(
       "aria-label",
       `${lead?.name ?? b.textContent}: ${on ? "reversed" : "normal"}. Press to ${on ? "put back" : "reverse"}.`,
@@ -171,11 +178,23 @@ export function wireLever(
         .to(arm, { rotation: THROWN, duration: 0.22, ease: "back.out(1.2)" })
         .to(catchBlock, { y: 0, duration: 0.1, ease: "power3.in" }, "-=0.04");
     reset.removeAttribute("data-off");
+    for (const d of defs) d.classList.add("merged");
+    if (mergedStamp !== null) {
+      if (reduced()) gsap.set(mergedStamp, { opacity: 1 });
+      else
+        gsap.fromTo(
+          mergedStamp,
+          { opacity: 0, scale: 1.5 },
+          { opacity: 1, scale: 1, duration: 0.14, delay: 0.3, ease: "power4.in" },
+        );
+    }
   };
   const onReset = () => {
     thrown = false;
     root.classList.remove("clear");
     for (const b of leads) setLead(b, false);
+    for (const d of defs) d.classList.remove("merged");
+    if (mergedStamp !== null) gsap.to(mergedStamp, { opacity: 0, duration: 0.2 });
     gsap.to(arm, { rotation: REST, duration: reduced() ? 0 : 0.32, ease: "power3.inOut" });
     status.textContent = "Lever normal. Reverse the four leads, or pull now and see it refuse.";
     reset.setAttribute("data-off", "");

@@ -241,5 +241,26 @@ wireStationClock();
 wireToken();
 wireFlap(reduced);
 
+/* Copy buttons on code blocks: the text of the block, as shown. */
+for (const pre of document.querySelectorAll<HTMLElement>("pre[data-copy]")) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "copy-btn";
+  b.textContent = "Copy";
+  b.addEventListener("click", async () => {
+    const text = pre.querySelector("code")?.textContent ?? "";
+    try {
+      await navigator.clipboard.writeText(text);
+      b.textContent = "Copied";
+    } catch {
+      b.textContent = "Select and copy";
+    }
+    window.setTimeout(() => {
+      b.textContent = "Copy";
+    }, 1600);
+  });
+  pre.append(b);
+}
+
 const watchEl = document.querySelector<HTMLElement>(".watch");
 if (watchEl !== null) wireReplay(watchEl);
