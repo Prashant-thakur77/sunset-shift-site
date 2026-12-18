@@ -231,10 +231,10 @@ cp .env.example .env   # fill in the values</code></pre>
 <section class="section"><div class="wrap">
   ${sectionHead("Section 04 · What it will never do")}
   <ul class="never">
-    <li class="nv-plate" data-reveal><span class="nv-band">Never</span><h3 class="h3">Change the quality gate</h3><p>The gate lives in SonarQube Cloud. The crew reads its verdict and has no way to set it.</p></li>
-    <li class="nv-plate" data-reveal><span class="nv-band">Never</span><h3 class="h3">Edit your frozen tests</h3><p>The original tests are frozen before the first change. A patch that edits them is refused.</p></li>
-    <li class="nv-plate" data-reveal><span class="nv-band">Never</span><h3 class="h3">Spend past the cap</h3><p>The lower of the two caps wins, and the night stops at it.</p></li>
-    <li class="nv-plate" data-reveal><span class="nv-band">Never</span><h3 class="h3">Merge without the leads</h3><p>Every merge needs the gate, the review, the oracle and the behaviour checks.</p></li>
+    <li class="nv-plate" data-reveal><span class="nv-co">Sunset Shift</span><h3 class="nv-h"><span>The crew will never</span> change the quality gate</h3><p>The gate lives in SonarQube Cloud. The crew reads its verdict and has no way to set it.</p><span class="nv-by">By order · the gate's owner, in SonarQube Cloud</span></li>
+    <li class="nv-plate" data-reveal><span class="nv-co">Sunset Shift</span><h3 class="nv-h"><span>The crew will never</span> edit your frozen tests</h3><p>The original tests are frozen before the first change. A patch that edits them is refused.</p><span class="nv-by">By order · packages/tools/src/guard/frozen-paths.ts</span></li>
+    <li class="nv-plate" data-reveal><span class="nv-co">Sunset Shift</span><h3 class="nv-h"><span>The crew will never</span> spend past the cap</h3><p>The lower of the two caps wins, and the night stops at it.</p><span class="nv-by">By order · packages/core/src/budget.ts</span></li>
+    <li class="nv-plate" data-reveal><span class="nv-co">Sunset Shift</span><h3 class="nv-h"><span>The crew will never</span> merge without the leads</h3><p>Every merge needs the gate, the review, the oracle and the behaviour checks.</p><span class="nv-by">By order · packages/crew/src/agents/gatekeeper.ts</span></li>
   </ul>
 </div></section>
 </main>`;

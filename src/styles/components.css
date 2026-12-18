@@ -1708,52 +1708,91 @@ pre.code[data-copy] {
 }
 .nv-plate {
   position: relative;
-  padding: 0 28px 26px;
-  border-radius: 10px;
-  background: var(--plate);
-  color: var(--inlay);
+  display: grid;
+  justify-items: center;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 10px;
+  padding: 26px 30px 22px;
+  border-radius: 14px;
+  text-align: center;
+  color: #e9e3d6;
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgb(255 255 255 / 0.07), transparent 60%), #23252f;
+  /* A cast notice: a raised rim, a sunk channel inside it, then the face. */
   box-shadow:
-    inset 0 0 0 3px var(--plate),
-    inset 0 0 0 5px var(--inlay);
+    inset 0 0 0 2px #3a3d4a,
+    inset 0 0 0 6px #23252f,
+    inset 0 0 0 8px #3a3d4a,
+    inset 0 2px 0 8px rgb(255 255 255 / 0.05),
+    0 10px 24px rgb(0 0 0 / 0.35);
 }
 .nv-plate::before,
 .nv-plate::after {
   content: "";
   position: absolute;
-  top: 12px;
-  width: 9px;
-  height: 9px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff 0 20%, #8d8a83 60%);
+  background: radial-gradient(circle at 35% 35%, #9a978f 0 25%, #4a4c56 70%);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.5);
 }
 .nv-plate::before {
-  left: 12px;
+  left: 14px;
 }
 .nv-plate::after {
-  right: 12px;
+  right: 14px;
 }
-.nv-band {
-  display: block;
-  margin: 0 -28px 20px;
-  padding: 10px 28px;
-  border-radius: 10px 10px 0 0;
-  background: var(--plate-red);
-  color: var(--plate);
+/* Raised letters: light catches the top edge, shadow sits under the bottom one. */
+.nv-co,
+.nv-h,
+.nv-by {
+  text-shadow:
+    0 -1px 0 rgb(255 255 255 / 0.18),
+    0 1px 0 rgb(0 0 0 / 0.7);
+}
+.nv-co {
   font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.14em;
+  font-size: 12.5px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  text-align: center;
+  color: #bdb6a8;
 }
-.nv-plate .h3 {
-  color: var(--inlay);
-  margin: 0 0 8px;
+.nv-h {
+  margin: 0;
+  font-family: var(--font);
+  font-weight: 800;
+  font-stretch: 70%;
+  text-transform: uppercase;
+  font-size: clamp(26px, 2.6vw, 38px);
+  line-height: 0.98;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.nv-h span {
+  display: block;
+  font-size: 0.5em;
+  letter-spacing: 0.08em;
+  color: var(--refused);
+  margin-bottom: 6px;
 }
 .nv-plate p {
   margin: 0;
-  color: #3b2d22;
+  max-width: 34ch;
+  color: #c9c2b4;
   font-size: 16px;
   line-height: 1.5;
+}
+.nv-by {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid #3a3d4a;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #a39c8e;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 699px) {
   .never {
