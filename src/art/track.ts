@@ -38,11 +38,16 @@ export function board(
   const gateGap = Math.max(46, fs * 2.6);
   const lastGate = width - 30;
   const firstGate = lastGate - 3 * gateGap;
-  const step = Math.min(14, 110 / rows);
-  const join0 = firstGate - 80 - rows * step;
   const r = Math.round(fs * 0.6);
   // Narrow boards put the lamp in front of the label; wide boards put it out on the rail.
   const lampFirst = fs > 16;
+  const step = Math.min(lampFirst ? 10 : 14, 110 / rows);
+  // On narrow boards the curves start only after the longest label, so no rail crosses a name.
+  const longest = Math.max(...sections.map((s) => `${s.id} ${s.label}`.length), 0);
+  const labelEnd = left + 2 * r + 10 + longest * fs * 0.62 + 40;
+  const join0 = lampFirst
+    ? Math.max(firstGate - 80 - rows * step, labelEnd + 70)
+    : firstGate - 80 - rows * step;
   const lampX = lampFirst ? left + r : Math.min(Math.round(fs * 21), join0 - 60);
   const labelX = lampFirst ? left + 2 * r + 10 : left;
   const parts: string[] = [];
