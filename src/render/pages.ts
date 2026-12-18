@@ -230,8 +230,8 @@ cp .env.example .env   # fill in the values</code></pre>
 function coverageStrip(journal: readonly JournalEntry[]): string {
   const rows = [...journal].sort((a, b) => a.pr - b.pr);
   if (!rows.some((e) => e.coverage !== null)) return "";
-  const w = 720;
-  const h = 170;
+  const w = 1200;
+  const h = 190;
   const top = 18;
   const base = 130;
   const lo = 60;
