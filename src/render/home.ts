@@ -1,8 +1,10 @@
 import { LEADS, leverMarkup } from "../art/lever.ts";
 import { stamp } from "../art/stamp.ts";
 import { esc } from "../art/svg.ts";
+import { registerPlate, soakTally } from "../art/tally.ts";
 import { board, type Section } from "../art/track.ts";
 import type { SiteData } from "../data/model.ts";
+import { REHEARSAL } from "../data/rehearsal.ts";
 import { buildFacts } from "./facts.ts";
 
 export const STATIONS = [
@@ -159,15 +161,36 @@ export function home(data: SiteData): string {
   </div>
 </section>
 
+<section class="section" id="plug" aria-labelledby="plug-h">
+  <div class="wrap">
+    <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>Pull the plug</span></div>
+    <h2 class="h1" id="plug-h" data-split>Kill it mid-write. Nothing goes out twice.</h2>
+    <div class="sec-split">
+      <div>
+        <p class="lead">Every outside write is journaled first, and after a restart the crew asks the remote before it sends anything again. Kill the night at any point: it carries on where it stopped.</p>
+        <pre class="code keep" data-copy><code>${esc(REHEARSAL.command)}</code></pre>
+        <p class="label">Runs on the built-in fixtures: no key, no network.</p>
+        <p><a class="btn primary" href="/watch/#plug">Watch one run of it <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+      ${soakTally(data.journal)}
+    </div>
+  </div>
+</section>
+
 <section class="section sunrise" data-ground-switch="dawn" aria-labelledby="sun-h">
   <div class="wrap">
     <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>Sunrise</span></div>
     <h2 class="h1" id="sun-h" data-split>Built the same way it works.</h2>
+    <div class="sec-split">
+    <div>
     <p class="lead">The crew was built pull request by pull request, and each one had to pass the same SonarQube gate and Gitar review it now runs against your code. These numbers are read from the build journal.</p>
     <div class="stamps">${stamp("MERGED", `${f.prs} pull requests`)}${stamp("REFUSED", `${f.gateFailed} times, until fixed`)}</div>
     <p class="ledger">${f.fixed} review and gate findings fixed before merge. Lowest coverage on new code at merge: ${f.minCov === null ? "not recorded" : `${f.minCov.toFixed(1)}%`}. Tirion's cost to build it: $${f.usd.toFixed(2)}.</p>
     <p class="label">Source: docs/build-journal.md · read ${esc(data.generatedAt.slice(0, 10))}</p>
     <p><a class="btn" href="/proof/">The benchmark and its negative result <span class="arrow" aria-hidden="true">→</span></a></p>
+    </div>
+    ${registerPlate(f)}
+    </div>
   </div>
 </section>
 </main>`;
