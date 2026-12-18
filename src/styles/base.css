@@ -232,7 +232,9 @@ pre {
 .skip {
   position: fixed;
   left: 12px;
-  top: -60px;
+  top: 0;
+  transform: translateY(-110%);
+  white-space: nowrap;
   z-index: 100;
   padding: 12px 16px;
   background: var(--amber);
@@ -243,6 +245,7 @@ pre {
 }
 .skip:focus {
   top: 12px;
+  transform: none;
 }
 
 /* Section head: hairline, index label, title. */

@@ -1072,6 +1072,7 @@ pre.code code {
 /* Page heads with an instrument on the right */
 .phead-g {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s7);
 }
 @media (min-width: 900px) {
@@ -1413,4 +1414,357 @@ pre.code[data-copy] {
 .phead-art:has(.interlock) {
   width: min(100%, 560px);
   align-self: center;
+}
+
+/* ---------- Pull the plug strip ---------- */
+.plug {
+  --pl-gap: 18px;
+  margin-top: 40px;
+}
+.pl-line {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.pl-stop {
+  position: relative;
+  padding: 34px 14px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.4s;
+}
+.pl-stop::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 11px;
+  height: 3px;
+  background: var(--text);
+  opacity: 0.85;
+}
+.pl-stop[data-tone="cut"]::before {
+  right: 50%;
+}
+.pl-stop[data-tone="cut"]::after {
+  content: "";
+  position: absolute;
+  left: 52%;
+  right: 0;
+  top: 4px;
+  height: 17px;
+  background: repeating-linear-gradient(115deg, var(--refused) 0 3px, transparent 3px 9px);
+  opacity: 0.9;
+}
+.pl-lamp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  z-index: 1;
+  border: 2px solid var(--ground);
+  background: var(--lamp, var(--text));
+  transition:
+    background 0.25s,
+    box-shadow 0.4s;
+}
+.pl-stop[data-tone="done"] {
+  --lamp: var(--text);
+}
+.pl-stop[data-tone="cut"] {
+  --lamp: var(--refused);
+}
+.pl-stop[data-tone="back"],
+.pl-stop[data-tone="ask"] {
+  --lamp: var(--amber);
+}
+.pl-stop[data-tone="merged"] {
+  --lamp: var(--merged);
+}
+.pl-stop[data-tone="parked"] {
+  --lamp: var(--parked);
+}
+.pl-stop[data-tone="refused"] {
+  --lamp: var(--refused);
+}
+.pl-step {
+  color: var(--text);
+}
+.pl-says {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+.plug.armed .pl-lamp {
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1.5px var(--quiet);
+}
+.plug.armed .pl-stop.lit .pl-lamp {
+  background: var(--lamp);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--lamp) 22%, transparent);
+}
+.plug.armed.playing .pl-stop:not(.lit) .pl-says {
+  opacity: 0.45;
+}
+.plug.dark .pl-line {
+  opacity: 0.18;
+  transition: opacity 0.15s;
+}
+.pl-line {
+  transition: opacity 0.5s;
+}
+.pl-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 44px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.pl-facts div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pl-facts dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 17px;
+}
+.pl-facts dd.ok {
+  color: var(--merged);
+  font-size: var(--fs-num);
+  line-height: 1;
+}
+.pl-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+.pl-act .pl-cmd {
+  margin: 0;
+  flex: 1 1 320px;
+}
+.pl-src {
+  margin-top: 14px;
+  max-width: 72ch;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+@media (max-width: 899px) {
+  .pl-line {
+    grid-template-columns: 1fr;
+  }
+  .pl-stop {
+    padding: 0 0 22px 44px;
+  }
+  .pl-stop::before {
+    left: 11px;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    height: auto;
+  }
+  .pl-stop[data-tone="cut"]::before {
+    bottom: 50%;
+    right: auto;
+  }
+  .pl-stop[data-tone="cut"]::after {
+    left: 4px;
+    right: auto;
+    width: 17px;
+    top: 55%;
+    height: auto;
+    bottom: 0;
+    background: repeating-linear-gradient(25deg, var(--refused) 0 3px, transparent 3px 9px);
+  }
+  .pl-stop:last-child::before {
+    bottom: 50%;
+  }
+  .pl-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- Station track (How a night runs) ---------- */
+.st-track {
+  list-style: none;
+  margin: 48px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0 14px;
+  position: relative;
+}
+.st-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 64px;
+  height: 5px;
+  background: var(--text);
+}
+.st-stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.st-plate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 10px 8px 8px;
+  border-radius: 6px;
+  background: var(--plate);
+  color: var(--inlay);
+  font-family: var(--font);
+  font-weight: 800;
+  font-stretch: 70%;
+  font-size: clamp(15px, 1.1vw, 18px);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  box-shadow:
+    inset 0 0 0 2px var(--plate),
+    inset 0 0 0 3.5px var(--inlay);
+}
+.st-no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--inlay);
+  color: var(--plate);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  font-stretch: 100%;
+}
+.st-stop::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: 46px;
+  width: 3px;
+  height: 18px;
+  background: var(--text);
+}
+.st-stop p {
+  margin: 18px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+@media (max-width: 1099px) {
+  .st-track {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .st-track::before {
+    left: 21px;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    height: auto;
+  }
+  .st-stop {
+    padding: 0 0 28px 0;
+    gap: 10px;
+  }
+  .st-stop::after {
+    display: none;
+  }
+  .st-plate {
+    align-self: flex-start;
+  }
+  .st-stop p {
+    margin: 0 0 0 52px;
+    max-width: 56ch;
+  }
+}
+
+/* ---------- Enamel plates for what it never does (Run it) ---------- */
+.never {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.nv-plate {
+  position: relative;
+  padding: 0 28px 26px;
+  border-radius: 10px;
+  background: var(--plate);
+  color: var(--inlay);
+  box-shadow:
+    inset 0 0 0 3px var(--plate),
+    inset 0 0 0 5px var(--inlay);
+}
+.nv-plate::before,
+.nv-plate::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0 20%, #8d8a83 60%);
+}
+.nv-plate::before {
+  left: 12px;
+}
+.nv-plate::after {
+  right: 12px;
+}
+.nv-band {
+  display: block;
+  margin: 0 -28px 20px;
+  padding: 10px 28px;
+  border-radius: 10px 10px 0 0;
+  background: var(--plate-red);
+  color: var(--plate);
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.nv-plate .h3 {
+  color: var(--inlay);
+  margin: 0 0 8px;
+}
+.nv-plate p {
+  margin: 0;
+  color: #3b2d22;
+  font-size: 16px;
+  line-height: 1.5;
+}
+@media (max-width: 699px) {
+  .never {
+    grid-template-columns: 1fr;
+  }
+}
+.h2 + .lead {
+  margin-top: var(--s6);
+}
+.pl-stop:last-child::before {
+  right: auto;
+  width: 25px;
 }

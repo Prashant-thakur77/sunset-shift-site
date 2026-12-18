@@ -4,6 +4,7 @@ import Lenis from "lenis";
 import { wireFlap } from "./art/flap.ts";
 import { wireBlock, wireGauge, wireStationClock, wireToken } from "./art/instruments.ts";
 import { wireLever } from "./art/lever.ts";
+import { wirePlug } from "./art/plug.ts";
 import { wireReplay } from "./replay.ts";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -239,6 +240,7 @@ wireBlock();
 wireGauge();
 wireStationClock();
 wireToken();
+wirePlug(reduced);
 wireFlap(reduced);
 
 /* Copy buttons on code blocks: the text of the block, as shown. */
