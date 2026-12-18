@@ -250,6 +250,17 @@ for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#say-no"]'
   });
 }
 wireCap(reduced);
+// The gate lamps come on one by one as the lever frame scrolls in; the person's lamp stays amber.
+const lvFrame = document.querySelector<HTMLElement>("[data-lv-frame]");
+if (lvFrame !== null && !reduced) {
+  lvFrame.classList.add("lv-dark");
+  ScrollTrigger.create({
+    trigger: lvFrame,
+    start: "top 75%",
+    once: true,
+    onEnter: () => lvFrame.classList.remove("lv-dark"),
+  });
+}
 wireFlap(reduced);
 
 /* Copy buttons on code blocks: the text of the block, as shown. */

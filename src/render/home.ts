@@ -100,10 +100,12 @@ export function home(data: SiteData): string {
     (s, i) =>
       `<li class="st-stop" data-reveal><h3 class="st-plate"><span class="st-no">${String(i + 1).padStart(2, "0")}</span>${s.name}</h3><p class="quiet">${s.does}</p></li>`,
   ).join("");
-  const gates = GATE_ROWS.map(
-    (g, i) =>
-      `<li class="row" data-reveal><span class="label">Lever ${String(i + 1).padStart(2, "0")} / 06</span><span class="row-code plate-t">${g.code}</span><h3 class="h3">${g.name}</h3><p class="quiet">${g.line}</p></li>`,
-  ).join("");
+  const gates = GATE_ROWS.map((g, i) => {
+    const person = g.code === "AP";
+    const lamp = person ? "lv-lamp is-wait" : "lv-lamp";
+    const state = person ? "waits for a yes" : "must show clear";
+    return `<li class="lv" data-reveal style="--i:${i}"><div class="lv-badge"><span class="lv-no">${i + 1}</span><span class="lv-code">${g.code}</span><span class="${lamp}" role="img" aria-label="Lamp: ${state}"></span></div><h3 class="lv-name">${g.name}</h3><p class="quiet">${g.line}</p></li>`;
+  }).join("");
   const leads = LEADS.map(
     (l) =>
       `<div data-lead-def="${l.code}"><dt class="plate-t"><span class="ld-lamp" aria-hidden="true"></span>${l.code} · ${l.name}</dt><dd>${l.says}</dd></div>`,
@@ -156,7 +158,8 @@ export function home(data: SiteData): string {
   <div class="wrap">
     <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>The gates</span></div>
     <h2 class="h1" id="gates-h" data-split>Five checks and a person between a patch and main.</h2>
-    <ul class="rows">${gates}</ul>
+    <ol class="lv-frame" data-lv-frame>${gates}</ol>
+    <p class="lv-key quiet"><span class="lv-k"><span class="lv-lamp" aria-hidden="true"></span> green: the check passed</span><span class="lv-k"><span class="lv-lamp is-wait" aria-hidden="true"></span> amber: waiting for a person</span><span class="lv-k">A merge needs all six.</span></p>
     <p><a class="btn" href="/gates/">Every gate, with a real refusal <span class="arrow" aria-hidden="true">→</span></a></p>
   </div>
 </section>
