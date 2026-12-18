@@ -2303,3 +2303,25 @@ pre.code[data-copy] {
     justify-items: start;
   }
 }
+/* The sun sets once into MAIN when the page opens */
+@media (prefers-reduced-motion: no-preference) {
+  .board .sun-disc {
+    animation: sun-set 2.6s var(--e-out) 0.3s both;
+  }
+  .board .sun {
+    animation: sun-glow 2.6s var(--e-out) 0.3s both;
+  }
+}
+@keyframes sun-set {
+  from {
+    transform: translateY(-34px);
+  }
+}
+@keyframes sun-glow {
+  from {
+    opacity: 0.4;
+  }
+}
+.board {
+  overflow: visible;
+}

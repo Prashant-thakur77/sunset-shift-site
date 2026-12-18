@@ -27,7 +27,7 @@ export const GATES = ["SQ", "GT", "OR", "BH", "RG"] as const;
 export function board(
   sections: Section[],
   width = 720,
-  opts: { fontSize?: number; rowH?: number; cls?: string } = {},
+  opts: { fontSize?: number; rowH?: number; cls?: string; sun?: boolean } = {},
 ): string {
   const fs = opts.fontSize ?? 12;
   const rows = Math.max(sections.length, 1);
@@ -89,7 +89,17 @@ export function board(
   <circle class="gate-lamp" cx="${x}" cy="${mainY - 42}" r="8" ${gateLamp}/>
   <text x="${x}" y="${mainY + 34 + (fs - 12)}" text-anchor="middle" font-family="var(--mono)" font-size="${fs}" fill="var(--quiet)">${g}</text></g>`;
   }).join("");
+  // The sun just under MAIN, behind the gate signals: the line is the horizon the night ends on.
+  const id = `sun-${opts.cls ?? "b"}`;
+  const sunX = (firstGate + lastGate) / 2;
+  const sunR = Math.min(78, (lastGate - firstGate) * 0.42);
+  const sun =
+    opts.sun === true
+      ? `<defs><radialGradient id="${id}-g" cx="0.5" cy="1" r="0.5"><stop offset="0" stop-color="var(--sun)" stop-opacity="0.55"/><stop offset="0.45" stop-color="var(--sun)" stop-opacity="0.16"/><stop offset="1" stop-color="var(--sun)" stop-opacity="0"/></radialGradient><clipPath id="${id}-c"><rect x="0" y="0" width="${width}" height="${mainY}"/></clipPath></defs>
+  <g class="sun" clip-path="url(#${id}-c)" aria-hidden="true"><rect x="${(sunX - sunR * 3.4).toFixed(1)}" y="${(mainY - sunR * 3.4).toFixed(1)}" width="${(sunR * 6.8).toFixed(1)}" height="${(sunR * 3.4).toFixed(1)}" fill="url(#${id}-g)"/><circle class="sun-disc" cx="${sunX.toFixed(1)}" cy="${(mainY + sunR * 0.38).toFixed(1)}" r="${sunR.toFixed(1)}" fill="var(--sun)"/></g>`
+      : "";
   return `<svg class="board ${opts.cls ?? ""}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Track board: ${sections.length} modules on their way into main past five gates">
+  ${sun}
   ${parts.join("")}
   <line class="rail main" pathLength="1" x1="${left}" y1="${mainY}" x2="${width - 8}" y2="${mainY}" stroke="var(--text)" stroke-width="5"/>
   <text x="${left}" y="${mainY + 34 + (fs - 12)}" font-family="var(--mono)" font-size="${fs}" fill="var(--text)">MAIN</text>

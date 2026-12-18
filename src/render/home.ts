@@ -91,7 +91,7 @@ function heroBoard(data: SiteData): string {
     n === null
       ? "The board lights from a real night's log. None has run yet, so every section is dark."
       : `Night ${n.epoch}, as logged. Green merged, red refused, yellow parked.`;
-  return `<figure class="hero-art">${board(sections, 720, { cls: "board-d" })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m" })}<figcaption class="label">${esc(caption)}</figcaption></figure>`;
+  return `<figure class="hero-art">${board(sections, 720, { cls: "board-d", sun: true })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m", sun: true })}<figcaption class="label">${esc(caption)}</figcaption></figure>`;
 }
 
 export function home(data: SiteData): string {
