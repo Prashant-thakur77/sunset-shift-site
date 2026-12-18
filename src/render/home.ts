@@ -175,7 +175,7 @@ export function home(data: SiteData): string {
         <p class="label">Runs on the built-in fixtures: no key, no network.</p>
         <p><a class="btn primary" href="/watch/#plug">Watch one run of it <span class="arrow" aria-hidden="true">→</span></a></p>
       </div>
-      ${soakTally(data.journal)}
+      ${soakTally(data.journal, data.soak, data.control)}
     </div>
   </div>
 </section>

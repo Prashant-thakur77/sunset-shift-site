@@ -46,6 +46,11 @@
   --plate-red: #b51d39;
   --plate-green: #0f7a5e;
   --sun: #f2a33c;
+  /* Tirion run strip: one colour per model family */
+  --m-sonnet: #f2a33c;
+  --m-opus: #f0efec;
+  --m-haiku: #7fb2ff;
+  --m-none: #a9a39a;
 
   --font: "Archivo", "Archivo Fallback", system-ui, sans-serif;
   --mono: "Martian Mono", "Mono Fallback", ui-monospace, monospace;

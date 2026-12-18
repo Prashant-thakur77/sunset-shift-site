@@ -55,9 +55,40 @@ export interface Night {
   log: LogLine[];
 }
 
+/** One headless Tirion run from `docs/tirion-runs.md`. */
+export interface TirionRun {
+  /** Finish time, UTC, `YYYY-MM-DD HH:MM`. */
+  finished: string;
+  /** The brief, such as `001` or `pr32b`. */
+  brief: string;
+  /** Empty when the run stopped before Tirion opened a session. */
+  session: string;
+  /** Null when Tirion reported no model (most early stops). */
+  model: string | null;
+  result: string;
+  /** Tirion's estimate for the whole session at the end of this run. */
+  sessionUsd: number;
+}
+
+/** One kill of the chaos soak or its control run, from `results/chaos*.csv`. */
+export interface ChaosKill {
+  n: number;
+  seed: number;
+  target: string;
+  step: string;
+  moment: string;
+  /** Seconds to the restarted crew's first event; null when it never restarted. */
+  recoverS: number | null;
+  repeated: number;
+  lost: number;
+}
+
 export interface SiteData {
   generatedAt: string;
   source: string;
   journal: JournalEntry[];
   night: Night | null;
+  runs: TirionRun[];
+  soak: ChaosKill[];
+  control: ChaosKill[];
 }

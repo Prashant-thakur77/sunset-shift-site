@@ -2,7 +2,7 @@
  * Small drawn tallies made from the build journal: the kill soak against its control run, the
  * benchmark's empty grid and the register plate on the build page.
  */
-import type { JournalEntry } from "../data/model.ts";
+import type { ChaosKill, JournalEntry } from "../data/model.ts";
 import { esc } from "./svg.ts";
 
 export interface SoakRun {
@@ -55,8 +55,66 @@ function killRow(label: string, run: SoakRun, tone: "ok" | "bad"): string {
 </div>`;
 }
 
-/** The soak as two rows of kill marks; a red mark is a kill after which a write went out twice. */
-export function soakTally(journal: readonly JournalEntry[]): string {
+const WHO: Record<string, string> = {
+  crew: "the whole crew",
+  agent: "one agent",
+  tirion: "the Tirion worker",
+};
+
+function killTitle(k: ChaosKill): string {
+  const step = k.step.split(":").at(-1) ?? k.step;
+  const back = k.recoverS === null ? "it did not restart" : `back in ${k.recoverS.toFixed(1)} s`;
+  const twice = k.repeated > 0 ? `, ${k.repeated} write sent twice` : "";
+  return `Kill ${k.n}: ${WHO[k.target] ?? k.target}, ${k.moment} a write in ${step}; ${back}${twice}`;
+}
+
+function csvRow(label: string, kills: readonly ChaosKill[], tone: "ok" | "bad"): string {
+  const repeated = kills.reduce((n, k) => n + k.repeated, 0);
+  const marks = kills
+    .map(
+      (k, i) =>
+        `<li class="k-mark${k.repeated > 0 ? " k-rep" : ""}" style="--i:${i}" title="${esc(killTitle(k))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 16 16M16 4 4 16"/></svg></li>`,
+    )
+    .join("");
+  const lamps = Array.from({ length: repeated }, () => `<i class="k-lamp"></i>`).join("");
+  return `<div class="k-row" data-tone="${tone}">
+  <p class="label">${label}</p>
+  <ol class="k-marks" aria-label="${kills.length} kills, ${repeated} writes sent twice">${marks}</ol>
+  <p class="k-out"><span class="k-lamps" aria-hidden="true">${lamps}</span><span class="num">${repeated}</span> ${repeated === 1 ? "write" : "writes"} sent twice</p>
+</div>`;
+}
+
+function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const v = values.toSorted((a, b) => a - b);
+  const mid = Math.floor(v.length / 2);
+  return v.length % 2 === 1 ? (v[mid] ?? null) : ((v[mid - 1] ?? 0) + (v[mid] ?? 0)) / 2;
+}
+
+/**
+ * The soak as two rows of kill marks; a red mark is a kill after which a write went out twice.
+ * Reads `results/chaos*.csv` when present, otherwise the newest journal entry with the figures.
+ */
+export function soakTally(
+  journal: readonly JournalEntry[],
+  soak: readonly ChaosKill[] = [],
+  control: readonly ChaosKill[] = [],
+): string {
+  if (soak.length > 0 && control.length > 0) {
+    const times = soak.flatMap((k) => (k.recoverS === null ? [] : [k.recoverS]));
+    const med = median(times);
+    const max = times.length === 0 ? null : Math.max(...times);
+    const seed = soak[0]?.seed;
+    const timing =
+      med === null || max === null
+        ? ""
+        : ` Back up in ${med.toFixed(1)} s at the median, ${max.toFixed(1)} s at worst.`;
+    return `<figure class="soak" data-reveal>
+  ${csvRow("With the journal and the reconcile step", soak, "ok")}
+  ${csvRow("Control run, reconcile turned off", control, "bad")}
+  <figcaption class="label">Each cross is one SIGKILL, from seed ${seed ?? "?"}: of the whole crew, one agent or the Tirion worker, before, during or after a write. Hover a cross for the details.${timing} From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>
+</figure>`;
+  }
   const s = readSoak(journal);
   if (s === null) return "";
   return `<figure class="soak" data-reveal>

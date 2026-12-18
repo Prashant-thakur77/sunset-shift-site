@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Night, SiteData } from "../src/data/model.ts";
-import { parseJournal, parseNight } from "./parse.ts";
+import { parseChaos, parseJournal, parseNight, parseRuns } from "./parse.ts";
 
 const REPO = "Prashant-thakur77/sunset-shift";
 const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
@@ -58,11 +58,14 @@ async function main(): Promise<void> {
     source: local === undefined ? `github.com/${REPO}` : "local checkout",
     journal: journalText === null ? [] : parseJournal(journalText),
     night,
+    runs: parseRuns((await read("docs/tirion-runs.md")) ?? ""),
+    soak: parseChaos((await read("results/chaos.csv")) ?? ""),
+    control: parseChaos((await read("results/chaos-control.csv")) ?? ""),
   };
   mkdirSync("src/data/generated", { recursive: true });
   writeFileSync("src/data/generated/site-data.json", `${JSON.stringify(data, null, 1)}\n`);
   console.log(
-    `site data: ${data.journal.length} journal entries, night ${night === null ? "none" : night.epoch}`,
+    `site data: ${data.journal.length} journal entries, ${data.runs.length} Tirion runs, ${data.soak.length} soak kills, night ${night === null ? "none" : night.epoch}`,
   );
 }
 

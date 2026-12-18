@@ -1,10 +1,12 @@
 import type {
+  ChaosKill,
   Finding,
   JournalEntry,
   LogLine,
   ModuleState,
   Night,
   NightModule,
+  TirionRun,
   TirionUse,
 } from "../src/data/model.ts";
 
@@ -176,4 +178,53 @@ export function parseNight(epoch: string, jsonl: string, logLimit = 400): Night 
   };
   for (const m of list) counts[m.state] += 1;
   return { epoch, clockOut, sunrise, modules: list, counts, spentUsd, log };
+}
+
+const RUN_ROW =
+  /^\| (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \| `([^`]+)` run \d+ \| .* \| `((?:sess_[0-9a-f]+)?)` \| ([^|]+?) \| ([^|]+?) \| \$(\d+(?:\.\d+)?) \|$/;
+
+/** Reads every run row of `docs/tirion-runs.md`, in file order. Other lines are skipped. */
+export function parseRuns(text: string): TirionRun[] {
+  const runs: TirionRun[] = [];
+  for (const line of text.split("\n")) {
+    const m = RUN_ROW.exec(line.trim());
+    if (m === null) continue;
+    const [, finished = "", brief = "", session = "", model = "", result = "", usd = "0"] = m;
+    runs.push({
+      finished,
+      brief,
+      session,
+      model: model === "not reported" ? null : model,
+      result,
+      sessionUsd: Number.parseFloat(usd),
+    });
+  }
+  return runs;
+}
+
+/** Reads `results/chaos.csv` or `results/chaos-control.csv`. Rows that do not parse are skipped. */
+export function parseChaos(text: string): ChaosKill[] {
+  const [header = "", ...rows] = text.trim().split("\n");
+  const cols = header.split(",");
+  const at = (name: string) => cols.indexOf(name);
+  const kills: ChaosKill[] = [];
+  for (const row of rows) {
+    const cells = row.split(",");
+    const get = (name: string) => cells[at(name)] ?? "";
+    const n = Number.parseInt(get("n"), 10);
+    const seed = Number.parseInt(get("seed"), 10);
+    if (Number.isNaN(n) || Number.isNaN(seed)) continue;
+    const recover = Number.parseFloat(get("recover_s"));
+    kills.push({
+      n,
+      seed,
+      target: get("target"),
+      step: get("step"),
+      moment: get("moment"),
+      recoverS: Number.isNaN(recover) ? null : recover,
+      repeated: Number.parseInt(get("repeated"), 10) || 0,
+      lost: Number.parseInt(get("lost"), 10) || 0,
+    });
+  }
+  return kills;
 }

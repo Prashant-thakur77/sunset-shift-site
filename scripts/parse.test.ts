@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseJournal, parseNight, parseTirion } from "./parse.ts";
+import { parseChaos, parseJournal, parseNight, parseRuns, parseTirion } from "./parse.ts";
 
 const JOURNAL = `# Build journal
 
@@ -84,5 +84,73 @@ describe("parseNight", () => {
 
   it("returns null for an empty log", () => {
     expect(parseNight("e1", "\n\n")).toBeNull();
+  });
+});
+
+describe("parseRuns", () => {
+  it("reads each run row and keeps an unreported model as null", () => {
+    const text = [
+      "# Tirion runs",
+      "| Finished (UTC) | Brief | What for | Session | Model | Result | Session cost |",
+      "| --- | --- | --- | --- | --- | --- | --- |",
+      "| 2026-12-16 22:48 | `001` run 1 | task `tasks/001` | `sess_672a9e0610d6417f` | not reported | permission_fail | $1.13 |",
+      "| 2026-12-17 08:33 | `pr21b` run 1 | fixes on [#21](https://x/pull/21) | `` | not reported | failure | $0.00 |",
+      "| 2026-12-18 20:11 | `pr32b` run 1 | fixes on [#32](https://x/pull/32) | `sess_6782421124bfd3ad` | claude-sonnet-5-5 | success | $0.16 |",
+    ].join("\n");
+    expect(parseRuns(text)).toEqual([
+      {
+        finished: "2026-12-16 22:48",
+        brief: "001",
+        session: "sess_672a9e0610d6417f",
+        model: null,
+        result: "permission_fail",
+        sessionUsd: 1.13,
+      },
+      {
+        finished: "2026-12-17 08:33",
+        brief: "pr21b",
+        session: "",
+        model: null,
+        result: "failure",
+        sessionUsd: 0,
+      },
+      {
+        finished: "2026-12-18 20:11",
+        brief: "pr32b",
+        session: "sess_6782421124bfd3ad",
+        model: "claude-sonnet-5-5",
+        result: "success",
+        sessionUsd: 0.16,
+      },
+    ]);
+  });
+});
+
+describe("parseChaos", () => {
+  it("reads kills by column name and an empty recovery as null", () => {
+    const text =
+      "n,seed,target,step,moment,recover_s,repeated,lost\n1,7,agent,o/merged:gatekeeper,during,4.1,1,0\n2,8,crew,o/x:codemod,before,,0,0\nbad\n";
+    expect(parseChaos(text)).toEqual([
+      {
+        n: 1,
+        seed: 7,
+        target: "agent",
+        step: "o/merged:gatekeeper",
+        moment: "during",
+        recoverS: 4.1,
+        repeated: 1,
+        lost: 0,
+      },
+      {
+        n: 2,
+        seed: 8,
+        target: "crew",
+        step: "o/x:codemod",
+        moment: "before",
+        recoverS: null,
+        repeated: 0,
+        lost: 0,
+      },
+    ]);
   });
 });

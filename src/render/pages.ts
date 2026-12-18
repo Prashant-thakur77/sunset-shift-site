@@ -4,6 +4,7 @@ import { leverMarkup } from "../art/lever.ts";
 import { plugStrip } from "../art/plug.ts";
 import { stamp } from "../art/stamp.ts";
 import { esc, prose } from "../art/svg.ts";
+import { runStrip } from "../art/runs.ts";
 import { benchGrid, registerPlate, soakTally } from "../art/tally.ts";
 import { board, type Section } from "../art/track.ts";
 import type { JournalEntry, SiteData } from "../data/model.ts";
@@ -78,7 +79,7 @@ ${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The cre
   </div>
   <p class="btns"><a class="btn primary" href="/watch/#plug">See one run of it <span class="arrow" aria-hidden="true">→</span></a> <a class="btn" href="${REPO_URL}/blob/main/packages/crew/src/night.kill.test.ts">Read the kill test <span class="arrow" aria-hidden="true">→</span></a></p>
   </div>
-  ${soakTally(data.journal)}
+  ${soakTally(data.journal, data.soak, data.control)}
   </div>
 </div></section>
 </main>`;
@@ -331,6 +332,7 @@ export function built(data: SiteData): string {
   return `<main id="main">
 ${pageHead("How it was built", "Built the same way it works.", `Every change to the crew was written by Tirion and merged only after the SonarQube gate and a Gitar review. ${f.prs} pull requests so far, newest first. Open one to see what the checks found and how it was fixed.`, registerPlate(f))}
 <section class="section"><div class="wrap">
+  ${runStrip(data.runs)}
   ${coverageStrip(data.journal)}
   <div class="prose">
     <p><strong>What we don't know yet.</strong> Whether the crew does better than one Tirion run on repositories it has never seen. The benchmark on the Proof page answers that, and its worst measure will be published either way.</p>

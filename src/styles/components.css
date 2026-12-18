@@ -2172,6 +2172,9 @@ pre.code[data-copy] {
 .k-row[data-tone="bad"] .k-out .num {
   color: var(--refused);
 }
+.k-mark.k-rep svg {
+  stroke: var(--refused);
+}
 .k-lamps {
   display: inline-flex;
   gap: 6px;
@@ -2507,5 +2510,97 @@ h3.st-plate {
 @media (prefers-reduced-motion: reduce) {
   .lv-lamp {
     transition: none;
+  }
+}
+
+/* Every Tirion run: bars by day, coloured by model, hollow when the run stopped early */
+.run-strip {
+  margin: 0 0 var(--s9);
+  display: grid;
+  gap: var(--s5);
+}
+.rs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s5);
+}
+.rs-big {
+  margin: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.rs-big .num {
+  font-size: var(--fs-h2);
+  line-height: 0.9;
+  color: var(--amber);
+}
+.rs-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  color: var(--quiet);
+}
+.rs-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.rs-legend .num {
+  font-size: inherit;
+  color: var(--text);
+}
+.rs-key {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.rs-key.hollow {
+  background: none;
+  border: 1.2px solid var(--quiet);
+}
+.rs-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rs-m {
+  display: none !important;
+}
+.rs-t {
+  font: 500 11px var(--mono);
+  fill: var(--quiet);
+}
+.rs-day {
+  fill: var(--text);
+}
+.rb {
+  transition: opacity 160ms ease-out;
+}
+.rs-art:hover .rb {
+  opacity: 0.45;
+}
+.rs-art .rb:hover {
+  opacity: 1;
+}
+.run-strip figcaption {
+  color: var(--quiet);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s4);
+}
+@media (max-width: 720px) {
+  .rs-d {
+    display: none !important;
+  }
+  .rs-m {
+    display: block !important;
+  }
+  .rs-t {
+    font-size: 12px;
   }
 }
