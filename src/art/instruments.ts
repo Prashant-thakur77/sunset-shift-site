@@ -206,10 +206,10 @@ export function stationClock(start: string, end: string, tz: string): string {
     <circle cx="${cx}" cy="${cy}" r="118" class="i-face"/>
     ${shade}
     ${marks.join("")}
-    <text x="${cx}" y="${cy - 30}" class="c-tz" text-anchor="middle">${esc(tz)}</text>
     <g class="c-hh"><rect x="${cx - 5}" y="${cy - 62}" width="10" height="74" rx="2" class="c-hand"/></g>
     <g class="c-mh"><rect x="${cx - 4}" y="${cy - 96}" width="8" height="108" rx="2" class="c-hand"/></g>
     <g class="c-sh"><line x1="${cx}" y1="${cy + 22}" x2="${cx}" y2="${cy - 84}" class="c-sec"/><circle cx="${cx}" cy="${cy - 84}" r="7" class="c-disc"/></g>
+    <text x="${cx}" y="${cy + 58}" class="c-tz c-halo" text-anchor="middle">${esc(tz)}</text>
     <circle cx="${cx}" cy="${cy}" r="6" class="i-hub"/>
   </svg>
   <p class="label instr-cap"><span class="c-key" aria-hidden="true"></span>Shaded: the night, ${esc(start)} to ${esc(end)} ${esc(tz)}.<br><span data-sclock-say></span></p>

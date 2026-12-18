@@ -39,13 +39,11 @@ export function board(
   const gateGap = Math.max(46, fs * 2.2);
   const lastGate = width - 30;
   const firstGate = lastGate - (GATES.length - 1) * gateGap;
-  const r = Math.round(fs * 0.6);
-  // Narrow boards put the lamp in front of the label; wide boards put it out on the rail.
+  const r = Math.round(fs * (fs > 16 ? 0.45 : 0.6));
+  // Narrow boards set each label above its rail; wide boards set it on the rail's line.
   const lampFirst = fs > 16;
   const longest = Math.max(...sections.map((s) => `${s.id} ${s.label}`.length), 0);
-  const labelEnd = lampFirst
-    ? left + 2 * r + 10 + longest * fs * 0.62 + 24
-    : left + longest * fs * 0.62 + 40;
+  const labelEnd = left + longest * fs * 0.74 + (lampFirst ? 24 : 40);
   // The ladder: one straight line from the top siding down to MAIN. 45 degrees where it fits.
   const y0 = top;
   const drop = mainY - y0;
@@ -53,17 +51,30 @@ export function board(
   const slope = Math.min(1, Math.max(0.12, (ladderEnd - labelEnd - 30) / drop));
   const ladderX = ladderEnd - drop * slope;
   const at = (y: number) => ladderX + (y - y0) * slope;
-  const lampX = lampFirst ? left + r : Math.round(Math.min(labelEnd + 10, ladderX - 30));
-  const labelX = lampFirst ? left + 2 * r + 10 : left;
+  // Narrow boards set the label above its rail, so the lamp can sit on the rail at the turnout.
+  const lampXFor = (y: number, text: string) =>
+    lampFirst
+      ? Math.round(Math.max(at(y) - 2 * r - 14, left + text.length * fs * 0.74 + r + 8))
+      : Math.round(Math.min(labelEnd + 10, ladderX - 30));
+  const labelX = left;
+  // Each siding turns into the ladder on a short curve, as a turnout is drawn.
+  const len = Math.hypot(slope, 1);
+  const bend = Math.min(26, rowH * 0.7);
+  const railPath = (y: number) => {
+    const cx = at(y);
+    const ex = cx + (bend * slope) / len;
+    const ey = y + bend / len;
+    return `M${left} ${y} H${(cx - bend).toFixed(1)} Q${cx.toFixed(1)} ${y} ${ex.toFixed(1)} ${ey.toFixed(1)} L${ladderEnd} ${mainY}`;
+  };
   const parts: string[] = [];
   sections.forEach((s, i) => {
     const y = top + i * rowH;
     const dim = s.state === "queued" ? "var(--line-strong)" : "var(--text)";
     parts.push(
       `<g class="sec" data-state="${s.state}"${s.key === undefined ? "" : ` data-key="${esc(s.key)}"`}>
-  <path class="rail" pathLength="1" d="M${left} ${y} H${at(y).toFixed(1)} L${ladderEnd} ${mainY}" fill="none" stroke="${dim}" stroke-width="2.5" stroke-opacity="${s.state === "queued" ? 1 : 0.85}"/>
-  <text x="${labelX}" y="${lampFirst ? y - r - 6 : y - 9}" font-family="var(--mono)" font-size="${fs}" fill="var(--quiet)">${esc(s.id)} ${esc(s.label)}</text>
-  <circle class="lamp-c" cx="${lampX}" cy="${y}" r="${r}" fill="${LAMP[s.state]}" stroke="${s.state === "queued" ? "var(--quiet)" : "none"}" stroke-width="1.5"/>
+  <path class="rail" pathLength="1" d="${railPath(y)}" fill="none" stroke="${dim}" stroke-width="2.5" stroke-opacity="${s.state === "queued" ? 1 : 0.85}"/>
+  <text x="${labelX}" y="${lampFirst ? y - r - 9 : y - 9}" font-family="var(--mono)" font-size="${fs}" fill="var(--quiet)">${esc(s.id)} ${esc(s.label)}</text>
+  <circle class="lamp-c" cx="${lampXFor(y, `${s.id} ${s.label}`)}" cy="${y}" r="${r}" fill="${LAMP[s.state]}" stroke="${s.state === "queued" ? "var(--quiet)" : "none"}" stroke-width="1.5"/>
 </g>`,
     );
   });

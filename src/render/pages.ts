@@ -242,10 +242,7 @@ cp .env.example .env   # fill in the values</code></pre>
 
 /* ---------- How it was built ---------- */
 /** One bar per pull request, oldest first: SonarQube coverage on new code against the 80% gate. */
-function coverageStrip(journal: readonly JournalEntry[]): string {
-  const rows = [...journal].sort((a, b) => a.pr - b.pr);
-  if (!rows.some((e) => e.coverage !== null)) return "";
-  const w = 1200;
+function stripSvg(rows: readonly JournalEntry[], w: number, every: number, cls: string): string {
   const h = 190;
   const top = 18;
   const base = 130;
@@ -265,19 +262,29 @@ function coverageStrip(journal: readonly JournalEntry[]): string {
       const cap = e.gateFailed
         ? `<rect x="${(x - 2).toFixed(1)}" y="${capY.toFixed(1)}" width="${(bw + 4).toFixed(1)}" height="5" fill="var(--refused)"/>`
         : "";
-      return `<g>${bar}${cap}<text x="${(x + bw / 2).toFixed(1)}" y="${base + 18}" text-anchor="middle" class="cs-t">${e.pr}</text></g>`;
+      const label =
+        i % every === 0
+          ? `<text x="${(x + bw / 2).toFixed(1)}" y="${base + 18}" text-anchor="middle" class="cs-t">${e.pr}</text>`
+          : "";
+      return `<g>${bar}${cap}${label}</g>`;
     })
     .join("");
   const gate = y(80);
   const min = Math.min(...rows.map((e) => e.coverage ?? 100));
   const stated = rows.filter((e) => e.coverage !== null).length;
-  return `<figure class="cov-strip">
-  <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Coverage on new code at merge for ${stated} of ${rows.length} pull requests, lowest ${min.toFixed(1)}%, against the 80% gate">
+  return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Coverage on new code at merge for ${stated} of ${rows.length} pull requests, lowest ${min.toFixed(1)}%, against the 80% gate">
     <line x1="34" x2="${w}" y1="${gate.toFixed(1)}" y2="${gate.toFixed(1)}" stroke="var(--text)" stroke-dasharray="4 4" stroke-width="1"/>
     <text x="0" y="${(gate + 4).toFixed(1)}" class="cs-t">80%</text>
     <text x="0" y="${(top + 4).toFixed(1)}" class="cs-t">100%</text>
     ${bars}
-  </svg>
+  </svg>`;
+}
+
+function coverageStrip(journal: readonly JournalEntry[]): string {
+  const rows = [...journal].sort((a, b) => a.pr - b.pr);
+  if (!rows.some((e) => e.coverage !== null)) return "";
+  return `<figure class="cov-strip">
+  ${stripSvg(rows, 1200, 1, "cs-d")}${stripSvg(rows, 400, 3, "cs-m")}
   <figcaption class="label">Coverage on new code at merge, by pull request. The dashed line is the SonarQube gate. A red cap means the gate refused that pull request first; an empty box means its journal entry does not state the figure.</figcaption>
 </figure>`;
 }
@@ -296,10 +303,16 @@ export function built(data: SiteData): string {
       const flag = e.gateFailed
         ? `<span class="chip s-refused">Refused first</span>`
         : `<span class="chip s-merged">Merged</span>`;
+      const fill =
+        e.coverage === null ? 0 : Math.max(0, Math.min(100, ((e.coverage - 60) / 40) * 100));
+      const cov =
+        e.coverage === null
+          ? `<span class="m-cov none" title="Coverage not stated in the journal">–</span>`
+          : `<span class="m-cov${e.gateFailed ? " refused" : ""}"><i aria-hidden="true"><b style="width:${fill.toFixed(1)}%"></b></i>${e.coverage.toFixed(1)}%</span>`;
       const meta = [
-        e.coverage === null ? "" : `<span>${e.coverage.toFixed(1)}%</span>`,
-        e.tirion === null ? "" : `<span>$${e.tirion.usd.toFixed(2)}</span>`,
-        `<span>${e.findings.length} ${e.findings.length === 1 ? "finding" : "findings"}</span>`,
+        cov,
+        `<span class="m-usd">${e.tirion === null ? "–" : `$${e.tirion.usd.toFixed(2)}`}</span>`,
+        `<span class="m-find">${e.findings.length} ${e.findings.length === 1 ? "finding" : "findings"}</span>`,
       ].join("");
       const table =
         rows === ""
@@ -310,7 +323,7 @@ export function built(data: SiteData): string {
           ? ""
           : `<p class="quiet">${e.tirion === null ? "" : `Tirion: ${e.tirion.runs} runs. `}${prose(e.note)}</p>`;
       return `<details class="entry">
-  <summary><span class="entry-no num">#${e.pr}</span><span class="entry-title">${prose(e.title)}</span><span class="entry-meta label">${meta}</span>${flag}</summary>
+  <summary><span class="entry-no num">#${e.pr}</span><span class="entry-title">${prose(e.title)}</span><span class="entry-meta">${meta}</span>${flag}</summary>
   <div class="entry-body">${table}${note}<a class="link label" href="${esc(e.url)}">Open pull request #${e.pr}</a></div>
 </details>`;
     })

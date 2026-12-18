@@ -1865,11 +1865,13 @@ pre.code[data-copy] {
 }
 
 @media (max-width: 699px) {
-  .cov-strip {
-    overflow-x: auto;
+  .cov-strip .cs-d {
+    display: none;
   }
-  .cov-strip svg {
-    min-width: 760px;
+}
+@media (min-width: 700px) {
+  .cov-strip .cs-m {
+    display: none;
   }
 }
 
@@ -2227,4 +2229,77 @@ pre.code[data-copy] {
 }
 .register dt.label {
   font-size: 11px;
+}
+
+/* ---------- Round 5 review fixes ---------- */
+@media (max-width: 599px) {
+  .il-plate {
+    padding: 16px 12px;
+  }
+  .il-leads {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .il-lead {
+    min-width: 48px;
+    padding: 0 8px;
+  }
+}
+/* The zone name sits on top of the hands, with a halo of the face colour so a hand never hides it. */
+.c-halo {
+  paint-order: stroke;
+  stroke: var(--plate);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+  opacity: 1;
+}
+
+/* Build rows: the numbers in fixed columns, with a small coverage bar against the 80% gate */
+.entry-meta {
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--quiet);
+  align-items: center;
+}
+.m-cov {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+.m-cov i {
+  position: relative;
+  width: 72px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.m-cov i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  border-left: 1px dashed var(--quiet);
+}
+.m-cov b {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--amber);
+}
+.m-cov.refused b {
+  background: var(--refused);
+}
+.m-cov.none {
+  color: var(--quiet);
+}
+@media (min-width: 900px) {
+  .entry-meta {
+    display: grid;
+    grid-template-columns: 150px 72px 120px;
+    white-space: nowrap;
+    gap: var(--s5);
+    justify-items: start;
+  }
 }
