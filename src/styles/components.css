@@ -1833,3 +1833,10 @@ pre.code[data-copy] {
     overflow-wrap: anywhere;
   }
 }
+
+.board .rail.main {
+  transition: stroke 0.6s;
+}
+.board .rail.main.clear {
+  stroke: var(--merged);
+}

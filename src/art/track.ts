@@ -17,10 +17,11 @@ const LAMP: Record<Section["state"], string> = {
   queued: "none",
 };
 
-export const GATES = ["SQ", "GT", "OR", "BH"] as const;
+export const GATES = ["SQ", "GT", "OR", "BH", "RG"] as const;
 
 /**
- * The board: each module is a numbered section that curves into MAIN past the four gate signals.
+ * The board: each module is a numbered siding that runs straight to a ladder, and the ladder drops into
+ * MAIN at 45 degrees (steeper on narrow boards) before the five gate signals, as a track diagram draws it.
  * Lines carry `pathLength=1` so they can be drawn in with a dash offset.
  */
 export function board(
@@ -35,29 +36,32 @@ export function board(
   const mainY = top + rows * rowH + 40;
   const height = mainY + 64 + (fs - 12);
   const left = 8;
-  const gateGap = Math.max(46, fs * 2.6);
+  const gateGap = Math.max(46, fs * 2.2);
   const lastGate = width - 30;
-  const firstGate = lastGate - 3 * gateGap;
+  const firstGate = lastGate - (GATES.length - 1) * gateGap;
   const r = Math.round(fs * 0.6);
   // Narrow boards put the lamp in front of the label; wide boards put it out on the rail.
   const lampFirst = fs > 16;
-  const step = Math.min(lampFirst ? 10 : 14, 110 / rows);
-  // On narrow boards the curves start only after the longest label, so no rail crosses a name.
   const longest = Math.max(...sections.map((s) => `${s.id} ${s.label}`.length), 0);
-  const labelEnd = left + 2 * r + 10 + longest * fs * 0.62 + 40;
-  const join0 = lampFirst
-    ? Math.max(firstGate - 80 - rows * step, labelEnd + 70)
-    : firstGate - 80 - rows * step;
-  const lampX = lampFirst ? left + r : Math.min(Math.round(fs * 21), join0 - 60);
+  const labelEnd = lampFirst
+    ? left + 2 * r + 10 + longest * fs * 0.62 + 24
+    : left + longest * fs * 0.62 + 40;
+  // The ladder: one straight line from the top siding down to MAIN. 45 degrees where it fits.
+  const y0 = top;
+  const drop = mainY - y0;
+  const ladderEnd = firstGate - 40;
+  const slope = Math.min(1, Math.max(0.12, (ladderEnd - labelEnd - 30) / drop));
+  const ladderX = ladderEnd - drop * slope;
+  const at = (y: number) => ladderX + (y - y0) * slope;
+  const lampX = lampFirst ? left + r : Math.round(Math.min(labelEnd + 10, ladderX - 30));
   const labelX = lampFirst ? left + 2 * r + 10 : left;
   const parts: string[] = [];
   sections.forEach((s, i) => {
     const y = top + i * rowH;
-    const join = join0 + i * step;
     const dim = s.state === "queued" ? "var(--line-strong)" : "var(--text)";
     parts.push(
       `<g class="sec" data-state="${s.state}"${s.key === undefined ? "" : ` data-key="${esc(s.key)}"`}>
-  <path class="rail" pathLength="1" d="M${left} ${y} H${join - 70} C${join - 20} ${y} ${join} ${mainY - 6} ${join + 50} ${mainY}" fill="none" stroke="${dim}" stroke-width="2.5" stroke-opacity="${s.state === "queued" ? 1 : 0.85}"/>
+  <path class="rail" pathLength="1" d="M${left} ${y} H${at(y).toFixed(1)} L${ladderEnd} ${mainY}" fill="none" stroke="${dim}" stroke-width="2.5" stroke-opacity="${s.state === "queued" ? 1 : 0.85}"/>
   <text x="${labelX}" y="${lampFirst ? y - r - 6 : y - 9}" font-family="var(--mono)" font-size="${fs}" fill="var(--quiet)">${esc(s.id)} ${esc(s.label)}</text>
   <circle class="lamp-c" cx="${lampX}" cy="${y}" r="${r}" fill="${LAMP[s.state]}" stroke="${s.state === "queued" ? "var(--quiet)" : "none"}" stroke-width="1.5"/>
 </g>`,
@@ -74,7 +78,7 @@ export function board(
   <circle class="gate-lamp" cx="${x}" cy="${mainY - 42}" r="8" ${gateLamp}/>
   <text x="${x}" y="${mainY + 34 + (fs - 12)}" text-anchor="middle" font-family="var(--mono)" font-size="${fs}" fill="var(--quiet)">${g}</text></g>`;
   }).join("");
-  return `<svg class="board ${opts.cls ?? ""}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Track board: ${sections.length} modules on their way into main past four gates">
+  return `<svg class="board ${opts.cls ?? ""}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Track board: ${sections.length} modules on their way into main past five gates">
   ${parts.join("")}
   <line class="rail main" pathLength="1" x1="${left}" y1="${mainY}" x2="${width - 8}" y2="${mainY}" stroke="var(--text)" stroke-width="5"/>
   <text x="${left}" y="${mainY + 34 + (fs - 12)}" font-family="var(--mono)" font-size="${fs}" fill="var(--text)">MAIN</text>

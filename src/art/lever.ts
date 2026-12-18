@@ -188,6 +188,8 @@ export function wireLever(
         .to(catchBlock, { y: 0, duration: 0.1, ease: "power3.in" }, "-=0.04");
     reset.removeAttribute("data-off");
     for (const d of defs) d.classList.add("merged");
+    // The board's MAIN line shows the merge too: the lever and the track are one frame.
+    for (const m of document.querySelectorAll(".board .rail.main")) m.classList.add("clear");
     if (mergedStamp !== null) {
       if (reduced()) gsap.set(mergedStamp, { opacity: 1 });
       else
@@ -203,6 +205,7 @@ export function wireLever(
     root.classList.remove("clear");
     for (const b of leads) setLead(b, false);
     for (const d of defs) d.classList.remove("merged");
+    for (const m of document.querySelectorAll(".board .rail.main")) m.classList.remove("clear");
     if (mergedStamp !== null) gsap.to(mergedStamp, { opacity: 0, duration: 0.2 });
     gsap.to(arm, { rotation: REST, duration: reduced() ? 0 : 0.32, ease: "power3.inOut" });
     status.textContent =
