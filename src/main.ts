@@ -156,6 +156,7 @@ mm.add("(prefers-reduced-motion: no-preference)", () => {
   }
   for (const h of document.querySelectorAll<HTMLElement>("main [data-split]:not(.hero-t)")) {
     const mask = document.createElement("div");
+    mask.className = "split-mask";
     mask.style.overflow = "hidden";
     h.replaceWith(mask);
     mask.append(h);

@@ -164,14 +164,8 @@ export function home(data: SiteData): string {
     <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>Sunrise</span></div>
     <h2 class="h1" id="sun-h" data-split>Built the same way it works.</h2>
     <p class="lead">The crew was built pull request by pull request, and each one had to pass the same SonarQube gate and Gitar review it now runs against your code. These numbers are read from the build journal.</p>
-    <dl class="facts">
-      <div data-reveal><dt class="label">Pull requests merged through the gate</dt><dd class="num">${f.prs}</dd></div>
-      <div data-reveal><dt class="label">Times the gate refused our own code first</dt><dd class="num">${f.gateFailed}</dd></div>
-      <div data-reveal><dt class="label">Lowest coverage on new code at merge</dt><dd class="num">${f.minCov === null ? "–" : `${f.minCov.toFixed(1)}%`}</dd></div>
-      <div data-reveal><dt class="label">Review and gate findings fixed</dt><dd class="num">${f.fixed}</dd></div>
-      <div data-reveal><dt class="label">Tirion cost to build it</dt><dd class="num">$${f.usd.toFixed(2)}</dd></div>
-    </dl>
-    <div class="stamps" aria-hidden="true">${stamp("MERGED", `${f.prs} pull requests`)}${stamp("REFUSED", `${f.gateFailed} times, until fixed`)}</div>
+    <div class="stamps">${stamp("MERGED", `${f.prs} pull requests`)}${stamp("REFUSED", `${f.gateFailed} times, until fixed`)}</div>
+    <p class="ledger">${f.fixed} review and gate findings fixed before merge. Lowest coverage on new code at merge: ${f.minCov === null ? "not recorded" : `${f.minCov.toFixed(1)}%`}. Tirion's cost to build it: $${f.usd.toFixed(2)}.</p>
     <p class="label">Source: docs/build-journal.md · read ${esc(data.generatedAt.slice(0, 10))}</p>
     <p><a class="btn" href="/proof/">The benchmark and its negative result <span class="arrow" aria-hidden="true">→</span></a></p>
   </div>
