@@ -488,50 +488,118 @@
   text-transform: uppercase;
 }
 
-/* CTA band */
-.cta-band {
-  padding: var(--pad) 0;
-  border-top: 1px solid var(--line);
-}
-.cta-band .h2 {
-  grid-column: 1 / -1;
-  margin-bottom: var(--s5);
-}
-.cta-side {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: var(--s5);
-  justify-items: start;
-}
-@media (min-width: 900px) {
-  .cta-band .h2 {
-    grid-column: 1 / 7;
-  }
-  .cta-side {
-    grid-column: 8 / -1;
-  }
-}
-
 /* Footer */
 .ftr {
   padding: var(--s9) 0 var(--s6);
   border-top: 1px solid var(--line);
 }
-.ftr-top {
-  display: flex;
-  align-items: center;
-  gap: var(--s6);
+/* Footer departures board: always the black board, whatever the ground */
+.ftr-board {
+  display: grid;
+  gap: var(--s5);
   margin-bottom: var(--s8);
 }
+.fb-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  flex-wrap: wrap;
+}
+.fb-title .plate-t {
+  font-size: clamp(28px, 4vw, 56px);
+  line-height: 1;
+  font-stretch: 62%;
+}
 .ftr-mark .mark {
-  width: clamp(72px, 10vw, 140px);
+  width: clamp(44px, 5vw, 64px);
   height: auto;
 }
-.ftr-word {
-  font-size: clamp(36px, 8vw, 128px);
-  line-height: 0.9;
+.fb-sub {
+  margin-left: auto;
+}
+.flap {
+  background: #07080f;
+  border: 1px solid #2a2c40;
+  border-radius: 10px;
+  padding: clamp(12px, 2vw, 24px);
+  overflow: hidden;
+  color: #f4efe4;
+}
+.fb-head,
+.fb-row {
+  display: grid;
+  grid-template-columns: 5fr 15fr 18fr 8fr;
+  column-gap: clamp(8px, 1.4vw, 20px);
+}
+.fb-head {
+  color: #a9a39a;
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid #2a2c40;
+  margin-bottom: var(--s3);
+}
+.fb-row + .fb-row {
+  margin-top: 6px;
+}
+.fb-c {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+.fl {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 1.25em;
+  display: inline-grid;
+  place-items: center;
+  font: 600 clamp(11px, 1.45vw, 22px) / 1.6 var(--mono);
+  background: linear-gradient(#1b1d2c 0 49%, #07080f 49% 51%, #15172a 51%);
+  border-radius: 3px;
+  transform-origin: 50% 50%;
+}
+.t-merged .fl {
+  color: #3fe0b6;
+}
+.t-parked .fl {
+  color: #e5c062;
+}
+.t-refused .fl {
+  color: #ff6b7d;
+}
+.ftr-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s5);
+}
+.ftr-cta .lead {
+  max-width: 44ch;
   margin: 0;
-  font-stretch: 62%;
+}
+@media (max-width: 699px) {
+  .fb-head {
+    display: none;
+  }
+  .fb-row {
+    grid-template-columns: 5fr 8fr;
+    row-gap: 4px;
+    padding: 6px 0;
+    border-bottom: 1px solid #2a2c40;
+  }
+  .fb-dest {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .fb-st {
+    order: 1;
+  }
+  .fb-via {
+    grid-column: 1 / -1;
+    order: 2;
+  }
+  .fl {
+    font-size: 13px;
+  }
 }
 .ftr-cols {
   display: grid;
@@ -995,5 +1063,241 @@ pre.code code {
   }
   .bigclock .num {
     font-size: clamp(64px, 10.5vw, 176px);
+  }
+}
+
+/* Page heads with an instrument on the right */
+.phead-g {
+  display: grid;
+  gap: var(--s7);
+}
+@media (min-width: 900px) {
+  .phead.has-art .phead-g {
+    grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+    align-items: center;
+  }
+}
+.phead-art {
+  justify-self: center;
+  width: min(100%, 420px);
+}
+@media (max-width: 899px) {
+  .phead-art {
+    width: min(100%, 300px);
+  }
+}
+
+/* Section label mark: a small semaphore arm */
+.shead .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.arm {
+  width: 22px;
+  height: 12px;
+  fill: var(--amber);
+  flex: none;
+}
+
+/* Instruments: shared case, rim, face, needle */
+.instr {
+  display: grid;
+  justify-items: center;
+  gap: var(--s4);
+}
+.instr-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.instr-cap {
+  text-align: center;
+  max-width: 34ch;
+  min-height: 3.2em;
+  text-wrap: balance;
+}
+.i-case {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+}
+.i-rim {
+  fill: var(--inlay);
+  stroke: var(--amber);
+  stroke-width: 2;
+}
+.i-face {
+  fill: var(--plate);
+}
+.i-needle {
+  fill: var(--inlay);
+}
+.i-hub {
+  fill: var(--inlay);
+  stroke: var(--amber);
+  stroke-width: 2;
+}
+.i-tick {
+  stroke: var(--inlay);
+  stroke-width: 2;
+}
+.i-plate {
+  fill: var(--plate);
+  stroke: var(--line-strong);
+}
+.bi-t,
+.bi-name,
+.bi-plate,
+.g-n,
+.g-u,
+.c-tz,
+.c-w,
+.t-t,
+.t-n {
+  font: 600 10px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.bi-t {
+  fill: var(--plate);
+  font-size: 9.5px;
+}
+.bi-name,
+.g-u,
+.c-tz,
+.c-w {
+  fill: var(--inlay);
+  opacity: 0.8;
+}
+.bi-plate {
+  fill: var(--inlay);
+  font-size: 11px;
+}
+.g-n {
+  fill: var(--inlay);
+  font-size: 12px;
+}
+.g-v {
+  fill: var(--inlay);
+  font: 800 30px var(--font);
+}
+.bell {
+  gap: 10px;
+}
+.bell-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+/* Station clock */
+.c-night {
+  fill: var(--amber);
+  opacity: 0.35;
+}
+.c-h {
+  stroke: var(--inlay);
+  stroke-width: 5;
+}
+.c-m {
+  stroke: var(--inlay);
+  stroke-width: 1.6;
+}
+.c-hand {
+  fill: var(--inlay);
+}
+.c-sec {
+  stroke: var(--plate-red);
+  stroke-width: 2.2;
+}
+.c-disc {
+  fill: var(--plate-red);
+}
+
+/* Single-line token */
+.token-btn {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  width: 100%;
+  border-radius: 50%;
+}
+.token-btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 6px;
+}
+.token-btn svg {
+  transition: transform var(--t-ui) var(--e-ui);
+}
+@media (hover: hover) {
+  .token-btn:hover svg {
+    transform: rotate(-8deg);
+  }
+}
+.t-disc {
+  fill: #b9893f;
+  stroke: #7a5634;
+  stroke-width: 3;
+}
+.t-ring {
+  fill: none;
+  stroke: #7a5634;
+  stroke-width: 2;
+  stroke-dasharray: 3 5;
+}
+.t-hole {
+  fill: var(--ground);
+  stroke: #7a5634;
+  stroke-width: 2;
+}
+.t-slot {
+  fill: #5c3f22;
+}
+.t-t,
+.t-n {
+  fill: #2a1306;
+}
+.t-big {
+  fill: #2a1306;
+  font: 900 44px var(--font);
+  letter-spacing: 0.04em;
+}
+
+/* Long commands wrap on phones instead of scrolling sideways */
+@media (max-width: 699px) {
+  pre.code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+.c-key {
+  display: inline-block;
+  width: 12px;
+  height: 8px;
+  margin-right: 8px;
+  background: var(--amber);
+  opacity: 0.5;
+  vertical-align: 1px;
+}
+
+/* Nav: short labels on narrow desktops, full labels from 1280 px */
+.nav-a .n-s {
+  display: none;
+}
+@media (min-width: 900px) and (max-width: 1279px) {
+  .nav-a .n-l {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .nav-a .n-s {
+    display: inline;
   }
 }

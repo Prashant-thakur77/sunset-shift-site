@@ -1,3 +1,4 @@
+import { blockInstrument, coverageGauge, lineToken, stationClock } from "../art/instruments.ts";
 import { leverMarkup } from "../art/lever.ts";
 import { stamp } from "../art/stamp.ts";
 import { esc, prose } from "../art/svg.ts";
@@ -9,16 +10,20 @@ import { REPO_URL } from "./site.ts";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
-function pageHead(label: string, title: string, lead: string): string {
-  return `<section class="phead"><div class="wrap">
+function pageHead(label: string, title: string, lead: string, art = ""): string {
+  return `<section class="phead${art === "" ? "" : " has-art"}"><div class="wrap phead-g">
+  <div class="phead-t">
   <p class="label" data-intro>${label}</p>
   <h1 class="h1" data-split>${title}</h1>
   <p class="lead" data-intro>${lead}</p>
+  </div>${art === "" ? "" : `\n  <div class="phead-art" data-intro>${art}</div>`}
 </div></section>`;
 }
 
+/** A section label, set on a small signal-arm mark; numbering prefixes are dropped. */
 function sectionHead(label: string): string {
-  return `<div class="shead"><span class="label">${label}</span></div>`;
+  const text = label.replace(/^Section \d+ · /, "");
+  return `<div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>${text}</span></div>`;
 }
 
 /* ---------- How a night runs ---------- */
@@ -28,7 +33,7 @@ export function night(_data: SiteData): string {
       `<li class="row" data-reveal><span class="label">Station ${pad2(i + 1)} / 07</span><h3 class="h3">${s.name}</h3><p class="quiet">${s.does}</p></li>`,
   ).join("");
   return `<main id="main">
-${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The crew works inside a window you set, under a budget you set, one module at a time. When either runs out it stops cleanly and picks up the next night.")}
+${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The crew works inside a window you set, under a budget you set, one module at a time. When either runs out it stops cleanly and picks up the next night.", blockInstrument())}
 <section class="section"><div class="wrap">
   ${sectionHead("Section 01 · The clock")}
   <div class="bigclock" aria-label="Default night window 22:00 to 05:00 UTC">
@@ -119,7 +124,7 @@ ${pageHead("The gates", "Nothing merges on one opinion.", "Five checks and a per
 export function proof(data: SiteData): string {
   const f = buildFacts(data);
   return `<main id="main">
-${pageHead("Proof", "Numbers, with where they came from.", "Every number on this page is read from a file in the repository when the site is built. If a number is not there yet, the page says so instead of guessing.")}
+${pageHead("Proof", "Numbers, with where they came from.", "Every number on this page is read from a file in the repository when the site is built. If a number is not there yet, the page says so instead of guessing.", coverageGauge(f.minCov, f.prs))}
 <section class="section"><div class="wrap">
   ${sectionHead("Section 01 · The benchmark")}
   <h2 class="h2" data-split>30 repositories nobody picked by hand.</h2>
@@ -149,7 +154,7 @@ export function watch(data: SiteData): string {
   const n = data.night;
   if (n === null)
     return `<main id="main">
-${pageHead("Watch a night", "No night has run yet.", "This page replays a real night from its log: every module, every refusal, in order. The first real night has not been logged, so there is nothing to replay, and nothing here is staged.")}
+${pageHead("Watch a night", "No night has run yet.", "This page replays a real night from its log: every module, every refusal, in order. The first real night has not been logged, so there is nothing to replay, and nothing here is staged.", stationClock("22:00", "05:00", "UTC"))}
 <section class="section"><div class="wrap">
   ${sectionHead("What you will see")}
   <ul class="rows">
@@ -172,7 +177,7 @@ ${pageHead("Watch a night", "No night has run yet.", "This page replays a real n
     )
     .join("");
   return `<main id="main">
-${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `Clocked out ${esc(n.clockOut.slice(11, 16))} UTC. ${n.counts.merged} merged, ${n.counts.refused} refused, ${n.counts.parked} parked. Replayed from runs/${esc(n.epoch)}/events.jsonl.`)}
+${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `Clocked out ${esc(n.clockOut.slice(11, 16))} UTC. ${n.counts.merged} merged, ${n.counts.refused} refused, ${n.counts.parked} parked. Replayed from runs/${esc(n.epoch)}/events.jsonl.`, stationClock("22:00", "05:00", "UTC"))}
 <section class="section watch"><div class="wrap watch-grid">
   <div class="watch-board">${board(sections, 720, { cls: "board-d" })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m" })}
     <div class="replay" role="group" aria-label="Replay"><button class="btn" type="button" data-replay="hold" aria-pressed="false">Hold</button><button class="btn" type="button" data-replay="step">Step</button><button class="btn primary" type="button" data-replay="run">Run</button></div>
@@ -185,7 +190,7 @@ ${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `Clocked o
 /* ---------- Run it ---------- */
 export function run(_data: SiteData): string {
   return `<main id="main">
-${pageHead("Run it", "Your repository, tonight.", "You need Node 22.18 or later, pnpm 12, JDK 8 and 17, a GitHub token for the repositories you list, a SonarQube Cloud project, Gitar on the repository, and an Anthropic API key for Tirion.")}
+${pageHead("Run it", "Your repository, tonight.", "You need Node 22.18 or later, pnpm 12, JDK 8 and 17, a GitHub token for the repositories you list, a SonarQube Cloud project, Gitar on the repository, and an Anthropic API key for Tirion.", lineToken("NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch $(date +%F)"))}
 <section class="section"><div class="wrap">
   ${sectionHead("Section 01 · Install")}
   <pre class="code"><code>git clone ${REPO_URL}
@@ -203,7 +208,7 @@ cp .env.example .env   # fill in the values</code></pre>
 </div></section>
 <section class="section"><div class="wrap">
   ${sectionHead("Section 03 · Set a cap, then clock out")}
-  <pre class="code"><code>NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night</code></pre>
+  <pre class="code"><code>NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch $(date +%F)</code></pre>
   <p>No cap, no night: the command refuses to start without one. <code>pnpm sunset status</code> shows where the night is; <code>pnpm dashboard</code> opens the live board on your machine.</p>
 </div></section>
 <section class="section"><div class="wrap">

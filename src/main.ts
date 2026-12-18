@@ -1,6 +1,8 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { wireFlap } from "./art/flap.ts";
+import { wireBlock, wireGauge, wireStationClock, wireToken } from "./art/instruments.ts";
 import { wireLever } from "./art/lever.ts";
 import { wireReplay } from "./replay.ts";
 
@@ -42,7 +44,7 @@ const setMenu = (open: boolean) => {
   btn.textContent = open ? "Close" : "Menu";
   menu.hidden = !open;
   hdr?.classList.toggle("open", open);
-  for (const el of [main, document.querySelector("footer"), document.querySelector(".cta-band")]) {
+  for (const el of [main, document.querySelector("footer")]) {
     if (el instanceof HTMLElement) el.inert = open;
   }
   if (open) {
@@ -233,6 +235,11 @@ for (const s of document.querySelectorAll<HTMLElement>("[data-ground-switch]")) 
 }
 
 for (const el of document.querySelectorAll<HTMLElement>(".interlock")) wireLever(el);
+wireBlock();
+wireGauge();
+wireStationClock();
+wireToken();
+wireFlap(reduced);
 
 const watchEl = document.querySelector<HTMLElement>(".watch");
 if (watchEl !== null) wireReplay(watchEl);

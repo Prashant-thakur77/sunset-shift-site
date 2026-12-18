@@ -128,7 +128,7 @@ export function home(data: SiteData): string {
 
 <section class="section" id="say-no" aria-labelledby="say-no-h">
   <div class="wrap">
-    <div class="shead"><span class="label">Section 01 · The interlock</span></div>
+    <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>The interlock</span></div>
     <div class="split">
       <div>
         <h2 class="h1" id="say-no-h" data-split>It is built to say no.</h2>
@@ -142,7 +142,7 @@ export function home(data: SiteData): string {
 
 <section class="section" id="route" aria-labelledby="route-h">
   <div class="wrap">
-    <div class="shead"><span class="label">Section 02 · One night</span></div>
+    <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>One night</span></div>
     <h2 class="h1" id="route-h" data-split>Seven stations, every module.</h2>
     <ol class="route">${stations}</ol>
     <p><a class="btn" href="/night/">How a night runs <span class="arrow" aria-hidden="true">→</span></a></p>
@@ -151,7 +151,7 @@ export function home(data: SiteData): string {
 
 <section class="section" id="gates" aria-labelledby="gates-h">
   <div class="wrap">
-    <div class="shead"><span class="label">Section 03 · The gates</span></div>
+    <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>The gates</span></div>
     <h2 class="h1" id="gates-h" data-split>Five checks and a person between a patch and main.</h2>
     <ul class="rows">${gates}</ul>
     <p><a class="btn" href="/gates/">Every gate, with a real refusal <span class="arrow" aria-hidden="true">→</span></a></p>
@@ -160,7 +160,7 @@ export function home(data: SiteData): string {
 
 <section class="section sunrise" data-ground-switch="dawn" aria-labelledby="sun-h">
   <div class="wrap">
-    <div class="shead"><span class="label">Section 04 · Sunrise</span></div>
+    <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>Sunrise</span></div>
     <h2 class="h1" id="sun-h" data-split>Built the same way it works.</h2>
     <p class="lead">The crew was built pull request by pull request, and each one had to pass the same SonarQube gate and Gitar review it now runs against your code. These numbers are read from the build journal.</p>
     <dl class="facts">
