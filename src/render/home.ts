@@ -98,7 +98,7 @@ export function home(data: SiteData): string {
   const f = buildFacts(data);
   const stations = STATIONS.map(
     (s, i) =>
-      `<li class="station" data-reveal><span class="st-n label">${String(i + 1).padStart(2, "0")}</span><span class="st-lamp" aria-hidden="true"></span><h3 class="h3">${s.name}</h3><p>${s.does}</p></li>`,
+      `<li class="st-stop" data-reveal><h3 class="st-plate"><span class="st-no">${String(i + 1).padStart(2, "0")}</span>${s.name}</h3><p class="quiet">${s.does}</p></li>`,
   ).join("");
   const gates = GATE_ROWS.map(
     (g, i) =>
@@ -147,7 +147,7 @@ export function home(data: SiteData): string {
   <div class="wrap">
     <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>One night</span></div>
     <h2 class="h1" id="route-h" data-split>Seven stations, every module.</h2>
-    <ol class="route">${stations}</ol>
+    <ol class="st-track" aria-label="The seven stations, in order">${stations}</ol>
     <p><a class="btn" href="/night/">How a night runs <span class="arrow" aria-hidden="true">→</span></a></p>
   </div>
 </section>

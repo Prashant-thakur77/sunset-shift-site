@@ -2329,3 +2329,6 @@ pre.code[data-copy] {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
 }
+h3.st-plate {
+  margin: 0;
+}
