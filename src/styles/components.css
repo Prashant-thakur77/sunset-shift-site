@@ -223,8 +223,9 @@
 }
 @media (min-width: 1000px) {
   .hero-grid {
-    grid-template-columns: 5fr 7fr;
-    grid-template-areas: "read read" "head head" "sub art";
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "read art" "head art" "sub art";
+    grid-template-rows: auto auto 1fr;
     column-gap: var(--s8);
     row-gap: var(--s5);
   }
@@ -239,10 +240,14 @@
   }
   .hero-art {
     grid-area: art;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header) + var(--s5));
+    margin-top: var(--s7);
   }
   .hero-t {
     grid-area: head;
-    font-size: clamp(52px, 8.2vw, 140px);
+    font-size: clamp(52px, 6.6vw, 118px);
   }
 }
 .ln {
@@ -1262,23 +1267,18 @@ pre.code code {
   fill: var(--amber);
   opacity: 0.35;
 }
-.c-h {
-  stroke: var(--inlay);
-  stroke-width: 5;
-}
+.c-h,
 .c-m {
-  stroke: var(--inlay);
-  stroke-width: 1.6;
+  fill: var(--inlay);
 }
 .c-hand {
   fill: var(--inlay);
 }
+/* The sweep is a thin brass needle: red stays reserved for refusals. */
 .c-sec {
-  stroke: var(--plate-red);
-  stroke-width: 2.2;
-}
-.c-disc {
-  fill: var(--plate-red);
+  stroke: color-mix(in srgb, var(--amber) 65%, var(--inlay));
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }
 
 /* Single-line token */
@@ -3211,4 +3211,45 @@ figcaption.label {
     gap: 14px;
     padding: 6px 0;
   }
+}
+/* Hero replay of the kill test */
+.hr-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  margin-top: var(--s4);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.hr-say {
+  margin: 0;
+  min-height: 2.9em;
+  display: flex;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.hr-again {
+  flex: none;
+}
+.hr-token {
+  fill: var(--amber);
+  stroke: var(--ground);
+  stroke-width: 3;
+}
+.hr-kill rect {
+  fill: var(--ground);
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.hr-kill text {
+  fill: var(--text);
+  font-family: var(--mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }

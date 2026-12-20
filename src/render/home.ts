@@ -88,7 +88,7 @@ function heroProof(data: SiteData): string {
 
 const REPLAY_ROWS: { label: string; state: Section["state"] }[] = REHEARSAL.stops
   .filter((s) => s.tone === "merged" || s.tone === "parked" || s.tone === "refused")
-  .map((s) => ({ label: s.step.replace(" · ", "/"), state: s.tone as Section["state"] }));
+  .map((s) => ({ label: s.step.split(" · ")[0] ?? s.step, state: s.tone as Section["state"] }));
 
 function heroBoard(data: SiteData): string {
   const n = data.night;
@@ -105,9 +105,13 @@ function heroBoard(data: SiteData): string {
           .map((m, i) => ({ id: String(i + 1).padStart(2, "0"), label: m.module, state: m.state }));
   const caption =
     n === null
-      ? `Replay: kill test, ${REHEARSAL.ranAt.slice(0, 10)}, seed ${REHEARSAL.seed}, built-in fixtures. Killed mid-write, started again, nothing sent twice. A real night's log replaces this board after its first night.`
+      ? `Replay: kill test, ${REHEARSAL.ranAt.slice(0, 10)}, seed ${REHEARSAL.seed}, on the three fixture repositories, one module each. Killed mid-write, started again, nothing sent twice. A real night's log replaces this board after its first night.`
       : `Night ${n.epoch}, as logged. Green merged, red refused, yellow parked.`;
-  return `<figure class="hero-art">${board(sections, 720, { cls: "board-d", sun: true })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m", sun: true })}<figcaption class="label">${esc(caption)}</figcaption></figure>`;
+  const replay =
+    n === null
+      ? `<div class="hr-bar"><p class="hr-say" data-hero-say>${esc(`${REHEARSAL.stops.find((x) => x.tone === "merged")?.step ?? ""}: merged once. ${REHEARSAL.repeated} writes sent twice.`)}</p><button type="button" class="btn hr-again" data-hero-again>Replay</button></div>`
+      : "";
+  return `<figure class="hero-art"${n === null ? " data-hero-replay" : ""}>${board(sections, 760, { fontSize: 15, rowH: 42, cls: "board-d", sun: true })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m", sun: true })}${replay}<figcaption class="label">${esc(caption)}</figcaption></figure>`;
 }
 
 export function home(data: SiteData): string {

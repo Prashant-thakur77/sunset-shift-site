@@ -192,10 +192,10 @@ export function stationClock(start: string, end: string, tz: string): string {
   for (let i = 0; i < 60; i++) {
     const d = i * 6;
     const big = i % 5 === 0;
-    const [x0, y0] = at(cx, cy, 108, d);
-    const [x1, y1] = at(cx, cy, big ? 92 : 102, d);
+    // Dots, not bars: hour dots and minute pips, like the enamel dial of a signal box repeater.
+    const [x, y] = at(cx, cy, big ? 100 : 104, d);
     marks.push(
-      `<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" class="${big ? "c-h" : "c-m"}"/>`,
+      `<circle cx="${f1(x)}" cy="${f1(y)}" r="${big ? 5 : 1.6}" class="${big ? "c-h" : "c-m"}"/>`,
     );
   }
   // The shaded window covers at most twelve hours of the dial.
@@ -206,9 +206,9 @@ export function stationClock(start: string, end: string, tz: string): string {
     <circle cx="${cx}" cy="${cy}" r="118" class="i-face"/>
     ${shade}
     ${marks.join("")}
-    <g class="c-hh"><rect x="${cx - 5}" y="${cy - 62}" width="10" height="74" rx="2" class="c-hand"/></g>
-    <g class="c-mh"><rect x="${cx - 4}" y="${cy - 96}" width="8" height="108" rx="2" class="c-hand"/></g>
-    <g class="c-sh"><line x1="${cx}" y1="${cy + 22}" x2="${cx}" y2="${cy - 84}" class="c-sec"/><circle cx="${cx}" cy="${cy - 84}" r="7" class="c-disc"/></g>
+    <g class="c-hh"><path d="M${cx - 7} ${cy + 14} L${cx - 2.5} ${cy - 64} L${cx} ${cy - 70} L${cx + 2.5} ${cy - 64} L${cx + 7} ${cy + 14} Z" class="c-hand"/></g>
+    <g class="c-mh"><path d="M${cx - 5.5} ${cy + 16} L${cx - 1.8} ${cy - 96} L${cx} ${cy - 102} L${cx + 1.8} ${cy - 96} L${cx + 5.5} ${cy + 16} Z" class="c-hand"/></g>
+    <g class="c-sh"><line x1="${cx}" y1="${cy + 18}" x2="${cx}" y2="${cy - 92}" class="c-sec"/></g>
     <text x="${cx}" y="${cy + 58}" class="c-tz c-halo" text-anchor="middle">${esc(tz)}</text>
     <circle cx="${cx}" cy="${cy}" r="6" class="i-hub"/>
   </svg>

@@ -32,7 +32,7 @@ export const LEADS = [
 export function leverMarkup(id: string): string {
   const leads = LEADS.map(
     (l) =>
-      `<button type="button" class="il-lead plate-t" aria-pressed="false" data-lead="${l.code}" aria-label="${l.name}: normal. Press to reverse.">${l.code}</button>`,
+      `<button type="button" class="il-lead plate-t" aria-pressed="false" data-lead="${l.code}" aria-label="${l.code}, ${l.name}: normal. Press to reverse.">${l.code}</button>`,
   ).join("");
   return `<div class="interlock" id="${id}">
   <div class="il-plate">
@@ -126,7 +126,7 @@ export function wireLever(
     def(b.dataset.lead)?.classList.toggle("on", on);
     b.setAttribute(
       "aria-label",
-      `${lead?.name ?? b.textContent}: ${on ? "reversed" : "normal"}. Press to ${on ? "put back" : "reverse"}.`,
+      `${b.dataset.lead ?? ""}, ${lead?.name ?? b.textContent}: ${on ? "reversed" : "normal"}. Press to ${on ? "put back" : "reverse"}.`,
     );
   };
   const onLead = (event: Event) => {

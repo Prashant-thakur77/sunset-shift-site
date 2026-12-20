@@ -37,8 +37,11 @@ export function board(
   const height = mainY + 64 + (fs - 12);
   const left = 8;
   const gateGap = Math.max(46, fs * 2.2);
-  const lastGate = width - 30;
+  // The gates stand on the approach; MAIN begins only after the last one, so nothing reaches MAIN unchecked.
+  const mainLen = fs > 16 ? fs * 3.4 : Math.max(70, fs * 5.5);
+  const lastGate = width - 8 - mainLen - 18;
   const firstGate = lastGate - (GATES.length - 1) * gateGap;
+  const mainX = lastGate + 18;
   const r = Math.round(fs * (fs > 16 ? 0.45 : 0.6));
   // Narrow boards set each label above its rail; wide boards set it on the rail's line.
   const lampFirst = fs > 16;
@@ -75,6 +78,9 @@ export function board(
     const dim = s.state === "queued" ? "var(--line-strong)" : "var(--text)";
     const end = stopped(s.state);
     const d = end ? `M${left} ${y} H${bufferX(y).toFixed(1)}` : railPath(y);
+    const lampX = end
+      ? Math.min(lampXFor(y, `${s.id} ${s.label}`), Math.round(bufferX(y) - r - 12))
+      : lampXFor(y, `${s.id} ${s.label}`);
     const buffer = end
       ? `<path class="buffer-stop" d="M${bufferX(y).toFixed(1)} ${y - 9} V${y + 9} M${(bufferX(y) + 5).toFixed(1)} ${y - 6} V${y + 6}" stroke="${LAMP[s.state]}" stroke-width="3.5" stroke-linecap="round"/>`
       : "";
@@ -82,10 +88,15 @@ export function board(
       `<g class="sec" data-state="${s.state}"${s.key === undefined ? "" : ` data-key="${esc(s.key)}"`}>
   <path class="rail" pathLength="1" d="${d}" fill="none" stroke="${dim}" stroke-width="2.5" stroke-opacity="${s.state === "queued" ? 1 : 0.85}"/>${buffer}
   <text x="${labelX}" y="${lampFirst ? y - r - 9 : y - 9}" font-family="var(--mono)" font-size="${fs}" fill="var(--quiet)">${esc(s.id)} ${esc(s.label)}</text>
-  <circle class="lamp-c" cx="${lampXFor(y, `${s.id} ${s.label}`)}" cy="${y}" r="${r}" fill="${LAMP[s.state]}" stroke="${s.state === "queued" ? "var(--quiet)" : "none"}" stroke-width="1.5"/>
+  <circle class="lamp-c" cx="${lampX}" cy="${y}" r="${r}" fill="${LAMP[s.state]}" stroke="${s.state === "queued" ? "var(--quiet)" : "none"}" stroke-width="1.5"/>
 </g>`,
     );
   });
+  const firstMerged = sections.findIndex((s) => s.state === "merged");
+  const travel =
+    firstMerged < 0
+      ? ""
+      : `<path class="travel" data-r="${Math.round(fs * 0.55)}" d="${railPath(top + firstMerged * rowH)} H${width - 8}" fill="none" stroke="none"/>`;
   // Gate lamps show green only once something has passed them; until then they are unlit.
   const passed = sections.some((s) => s.state === "merged");
   const gateLamp = passed
@@ -106,11 +117,13 @@ export function board(
       ? `<defs><radialGradient id="${id}-g" cx="0.5" cy="1" r="0.5"><stop offset="0" stop-color="var(--sun)" stop-opacity="0.55"/><stop offset="0.45" stop-color="var(--sun)" stop-opacity="0.16"/><stop offset="1" stop-color="var(--sun)" stop-opacity="0"/></radialGradient><clipPath id="${id}-c"><rect x="0" y="0" width="${width}" height="${mainY}"/></clipPath></defs>
   <g class="sun" clip-path="url(#${id}-c)" aria-hidden="true"><rect x="${(sunX - sunR * 3.4).toFixed(1)}" y="${(mainY - sunR * 3.4).toFixed(1)}" width="${(sunR * 6.8).toFixed(1)}" height="${(sunR * 3.4).toFixed(1)}" fill="url(#${id}-g)"/><circle class="sun-disc" cx="${sunX.toFixed(1)}" cy="${(mainY + sunR * 0.38).toFixed(1)}" r="${sunR.toFixed(1)}" fill="var(--sun)"/></g>`
       : "";
-  return `<svg class="board ${opts.cls ?? ""}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Track board: ${sections.length} modules on their way into main past five gates">
+  return `<svg class="board ${opts.cls ?? ""}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Track board: ${sections.length} modules; each must pass five gates before it reaches main">
   ${sun}
   ${parts.join("")}
-  <line class="rail main" pathLength="1" x1="${left}" y1="${mainY}" x2="${width - 8}" y2="${mainY}" stroke="var(--text)" stroke-width="5"/>
-  <text x="${left}" y="${mainY + 34 + (fs - 12)}" font-family="var(--mono)" font-size="${fs}" fill="var(--text)">MAIN</text>
+  <line class="rail approach" pathLength="1" x1="${ladderEnd}" y1="${mainY}" x2="${mainX}" y2="${mainY}" stroke="var(--text)" stroke-width="2.5" stroke-opacity="0.85"/>
+  <line class="rail main" pathLength="1" x1="${mainX}" y1="${mainY}" x2="${width - 8}" y2="${mainY}" stroke="var(--text)" stroke-width="6"/>
+  <text class="main-t" x="${width - 8}" y="${mainY + 34 + (fs - 12)}" text-anchor="end" font-family="var(--mono)" font-size="${fs}" font-weight="700" fill="var(--text)">MAIN</text>
+  ${travel}
   ${gates}
 </svg>`;
 }

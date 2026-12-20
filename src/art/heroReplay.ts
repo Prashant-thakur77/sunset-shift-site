@@ -1,0 +1,145 @@
+import { gsap } from "gsap";
+import { REHEARSAL } from "../data/rehearsal.ts";
+
+const SVG = "http://www.w3.org/2000/svg";
+
+/** What the line under the board says at each moment of the replay, from the kill test's own log. */
+function says(step: string): string {
+  const s = REHEARSAL.stops.find((x) => x.step === step);
+  return s === undefined ? "" : `${s.step}: ${s.says}`;
+}
+
+function el<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string>) {
+  const e = document.createElementNS(SVG, name);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+}
+
+/**
+ * Plays the seed-12 kill test once on the hero board: the merged module's token runs its siding,
+ * the crew is killed while the Gatekeeper opens the pull request, the night starts again and asks
+ * the remote, then the token passes the five gates and enters MAIN. Without script, or with reduced
+ * motion, the board simply shows how that night ended.
+ */
+export function wireHeroReplay(reduced: boolean): void {
+  const fig = document.querySelector<HTMLElement>("[data-hero-replay]");
+  if (fig === null || reduced) return;
+  const svg = [...fig.querySelectorAll<SVGSVGElement>("svg.board")].find(
+    (s) => s.getBoundingClientRect().width > 0,
+  );
+  const say = fig.querySelector<HTMLElement>("[data-hero-say]");
+  const path = svg?.querySelector<SVGPathElement>(".travel");
+  if (svg === undefined || say === null || path === null || path === undefined) return;
+  const gates = [...svg.querySelectorAll<SVGCircleElement>(".gate-lamp")];
+  const gateX = gates.map((g) => Number(g.getAttribute("cx")));
+  const firstGate = gateX[0] ?? 0;
+  const len = path.getTotalLength();
+  // Where the token stands when the plug is pulled: just short of the first gate.
+  let cutAt = len * 0.6;
+  for (let d = 0; d <= len; d += 4) {
+    if (path.getPointAtLength(d).x >= firstGate - 26) {
+      cutAt = d;
+      break;
+    }
+  }
+  const mergedLamp = svg.querySelector<SVGCircleElement>('.sec[data-state="merged"] .lamp-c');
+  const stopped = [
+    ...svg.querySelectorAll<SVGGElement>('.sec[data-state="parked"], .sec[data-state="refused"]'),
+  ];
+  const start = path.getPointAtLength(0);
+  const token = el("circle", {
+    class: "hr-token",
+    r: path.dataset.r ?? "7",
+    cx: String(start.x),
+    cy: String(start.y),
+  });
+  svg.append(token);
+  const unlit = "var(--inset)";
+  for (const g of gates) g.setAttribute("fill", unlit);
+  for (const g of stopped) g.style.opacity = "0.35";
+  mergedLamp?.setAttribute("fill", "var(--amber)");
+
+  const pos = { d: 0 };
+  const move = () => {
+    const p = path.getPointAtLength(pos.d);
+    token.setAttribute("cx", p.x.toFixed(1));
+    token.setAttribute("cy", p.y.toFixed(1));
+    gates.forEach((g, i) => {
+      if (p.x >= (gateX[i] ?? Infinity)) g.setAttribute("fill", "var(--merged)");
+    });
+  };
+  const line = (text: string) => () => {
+    say.textContent = text;
+  };
+  const cut = path.getPointAtLength(cutAt);
+  const mark = el("g", { class: "hr-kill", opacity: "0" });
+  // The mark is drawn at the board's own scale, so the phone board (drawn larger) gets a larger mark.
+  const k = Number(path.dataset.r ?? "7") / 7;
+  mark.append(
+    el("rect", {
+      x: String(cut.x - 46 * k),
+      y: String(cut.y - 46 * k),
+      width: String(92 * k),
+      height: String(24 * k),
+      rx: "3",
+    }),
+  );
+  const t = el("text", {
+    x: String(cut.x),
+    y: String(cut.y - 29 * k),
+    "text-anchor": "middle",
+    "font-size": String(13 * k),
+  });
+  t.textContent = "SIGKILL";
+  mark.append(t);
+  svg.append(mark);
+
+  const track = [...svg.children].filter(
+    (c) =>
+      !c.classList.contains("hr-kill") && !c.classList.contains("hr-token") && c.tagName !== "defs",
+  );
+  const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+  tl.call(line(says("characterize")))
+    .to(pos, { d: cutAt * 0.45, duration: 1.1, ease: "power1.inOut", onUpdate: move })
+    .call(line(says("codemod")))
+    .to(pos, { d: cutAt, duration: 1.0, ease: "power1.in", onUpdate: move })
+    .call(line(says("gatekeep")))
+    .to(mark, { opacity: 1, duration: 0.12 })
+    .to(track, { opacity: 0.35, duration: 0.15 }, "<")
+    .to({}, { duration: 1.0 })
+    .call(line(says("restart")))
+    .to(track, {
+      opacity: (_i: number, t: Element) => (stopped.includes(t as SVGGElement) ? 0.35 : 1),
+      duration: 0.3,
+    })
+    .to({}, { duration: 0.8 })
+    .call(line(says("reconcile")))
+    .to(mark, { opacity: 0, duration: 0.4 }, "+=0.9")
+    .to(pos, { d: len, duration: 2.2, ease: "power2.inOut", onUpdate: move })
+    .call(() => {
+      mergedLamp?.setAttribute("fill", "var(--merged)");
+      say.textContent = `${says("o/merged · core")}. ${REHEARSAL.repeated} writes sent twice.`;
+    })
+    .to(stopped, { opacity: 1, duration: 0.5, stagger: 0.25 }, "+=0.2")
+    .to(token, { opacity: 0, duration: 0.6 }, "+=0.6");
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        tl.delay(1.4).play();
+      }
+    },
+    { threshold: 0.4 },
+  );
+  io.observe(fig);
+  fig.querySelector<HTMLButtonElement>("[data-hero-again]")?.addEventListener("click", () => {
+    for (const g of gates) g.setAttribute("fill", unlit);
+    for (const g of stopped) g.style.opacity = "0.35";
+    mergedLamp?.setAttribute("fill", "var(--amber)");
+    gsap.set(token, { opacity: 1 });
+    pos.d = 0;
+    move();
+    tl.delay(0).restart();
+  });
+}
