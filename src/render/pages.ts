@@ -333,7 +333,7 @@ function coverageStrip(journal: readonly JournalEntry[]): string {
   const rows = [...journal].sort((a, b) => a.pr - b.pr);
   if (!rows.some((e) => e.coverage !== null)) return "";
   return `<figure class="cov-strip">
-  ${stripSvg(rows, 1200, 1, "cs-d")}${stripSvg(rows, 400, 3, "cs-m")}
+  ${stripSvg(rows, 1200, 1, "cs-d")}${stripSvg(rows, 400, 6, "cs-m")}
   <figcaption class="label">Coverage on new code at merge, by pull request. The dashed line is the SonarQube gate. A red cap means the gate refused that pull request first; an empty box means its journal entry does not state the figure.</figcaption>
 </figure>`;
 }

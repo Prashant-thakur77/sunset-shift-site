@@ -85,14 +85,31 @@ export function wireFlap(reduced: boolean): void {
       void start;
     });
   };
+  // Jumped past the board (End key, an anchor): set it at once, with nothing left blank.
+  const settle = () => {
+    played = true;
+    for (const el of chars) {
+      const ch = el.dataset.ch ?? " ";
+      el.textContent = ch === " " ? "\u00a0" : ch;
+      el.classList.add("s");
+    }
+    delete board.dataset.flipping;
+  };
   const io = new IntersectionObserver(
     (entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
+      const e = entries[entries.length - 1];
+      if (e === undefined) return;
+      if (e.isIntersecting) {
         play();
+        io.disconnect();
+        // The longest character settles within about 1.4 s.
+        window.setTimeout(() => delete board.dataset.flipping, 1600);
+      } else if (e.boundingClientRect.bottom < 0) {
+        settle();
         io.disconnect();
       }
     },
-    { threshold: 0.4 },
+    { threshold: 0.15 },
   );
   // The characters start blank and settle into place.
   board.dataset.flipping = "";
