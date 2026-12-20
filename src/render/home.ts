@@ -113,7 +113,7 @@ function heroBoard(data: SiteData): string {
     n === null
       ? `<div class="hr-bar"><p class="hr-say" data-hero-say>${esc(`${REHEARSAL.stops.find((x) => x.tone === "merged")?.label ?? ""}: merged once. ${REHEARSAL.repeated} writes sent twice.`)}</p><button type="button" class="btn hr-again" data-hero-again>Replay</button></div>`
       : "";
-  return `<figure class="hero-art"${n === null ? " data-hero-replay" : ""}>${board(sections, 620, { fontSize: 15, rowH: 54, cls: "board-d", sun: true })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m", sun: true })}${replay}<figcaption class="label">${esc(caption)}</figcaption></figure>`;
+  return `<figure class="hero-art"${n === null ? " data-hero-replay" : ""}>${board(sections, 620, { fontSize: 15, rowH: 54, cls: "board-d", sun: true })}${board(sections, 720, { fontSize: 27, rowH: 60, cls: "board-m", sun: true })}${replay}<figcaption class="label">${esc(caption)}</figcaption></figure>`;
 }
 
 export function home(data: SiteData): string {

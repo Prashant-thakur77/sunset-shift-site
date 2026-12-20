@@ -63,9 +63,9 @@ export function blockInstrument(): string {
     <circle cx="${cx}" cy="${cy}" r="112" class="i-rim"/>
     <circle cx="${cx}" cy="${cy}" r="104" class="i-face"/>
     ${sectors}
-    <text x="${cx}" y="${cy + 44}" class="bi-name" text-anchor="middle">CREW · BLOCK 1</text>
+    <text x="${cx}" y="${cy + 44}" class="bi-name" text-anchor="middle">ONE AT A TIME</text>
     <g class="bi-needle" transform="rotate(${BLOCK_STATES[0].deg} ${cx} ${cy})">
-      <path d="M${cx - 4} ${cy} L${cx} ${cy - 92} L${cx + 4} ${cy}Z" class="i-needle"/>
+      <path d="M${cx - 4} ${cy} L${cx} ${cy - 64} L${cx + 4} ${cy}Z" class="i-needle"/>
     </g>
     <circle cx="${cx}" cy="${cy}" r="9" class="i-hub"/>
     <rect x="70" y="274" width="160" height="28" rx="4" class="i-plate"/>
@@ -205,7 +205,7 @@ export function stationClock(start: string, end: string, tz: string): string {
   const hours = [0, 6, 12, 18]
     .map((h) => {
       const [x, y] = at(cx, cy, 46, h * 15);
-      return `<text x="${f1(x)}" y="${f1(y + 4.5)}" class="c-w c-hn" text-anchor="middle">${String(h).padStart(2, "0")}</text>`;
+      return `<text x="${f1(x)}" y="${f1(y + 4.5)}" class="c-w c-hn c-halo" text-anchor="middle">${String(h).padStart(2, "0")}</text>`;
     })
     .join("");
   return `<div class="instr sclock" data-sclock data-tz="${esc(tz)}">
@@ -214,10 +214,10 @@ export function stationClock(start: string, end: string, tz: string): string {
     <circle cx="${cx}" cy="${cy}" r="118" class="i-face"/>
     ${shade}
     ${marks.join("")}
-    ${hours}
     <g class="c-hh"><path d="M${cx - 7} ${cy + 14} L${cx - 2.5} ${cy - 30} L${cx} ${cy - 36} L${cx + 2.5} ${cy - 30} L${cx + 7} ${cy + 14} Z" class="c-hand"/></g>
     <g class="c-mh"><path d="M${cx - 5.5} ${cy + 16} L${cx - 1.8} ${cy - 96} L${cx} ${cy - 102} L${cx + 1.8} ${cy - 96} L${cx + 5.5} ${cy + 16} Z" class="c-hand"/></g>
     <g class="c-sh"><line x1="${cx}" y1="${cy + 18}" x2="${cx}" y2="${cy - 92}" class="c-sec"/></g>
+    ${hours}
     <text x="${cx}" y="${cy + 30}" class="c-tz c-halo" text-anchor="middle">${esc(tz)}</text>
     <circle cx="${cx}" cy="${cy}" r="6" class="i-hub"/>
   </svg>

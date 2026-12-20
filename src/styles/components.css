@@ -1085,12 +1085,12 @@ pre.code code {
 
 .il-nr {
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
   fill: var(--quiet);
 }
 .il-no {
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   fill: var(--inlay);
 }
@@ -2029,7 +2029,7 @@ pre.code[data-copy] {
     box-shadow var(--t-fast) var(--e-ui);
 }
 .cap-n {
-  font: 500 11px / 1 var(--mono);
+  font: 500 12px / 1 var(--mono);
   color: var(--quiet);
 }
 .cap-seg[data-state="merged"] {
@@ -2715,7 +2715,7 @@ h3.st-plate {
     display: block !important;
   }
   .rs-t {
-    font-size: 12px;
+    font-size: 15px;
   }
 }
 
@@ -3084,7 +3084,7 @@ h3.st-plate {
 }
 .buffer-t {
   font-family: var(--mono);
-  font-size: 17px;
+  font-size: 18px;
   letter-spacing: 0.08em;
   fill: var(--quiet);
 }
