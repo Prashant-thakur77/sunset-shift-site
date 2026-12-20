@@ -71,7 +71,7 @@ export const GATE_ROWS = [
 function readout(data: SiteData): string {
   const n = data.night;
   if (n === null)
-    return `<p class="readout label" data-readout><span>Java 8 → 17 · 21</span><span>Spring Boot 2 → 3</span><span>JUnit 4 → 5</span><span class="t-live">Next night 22:00 UTC</span></p>`;
+    return `<p class="readout label" data-readout><span>Java 8 → 17 or 21</span><span>Spring Boot 2 → 3</span><span>JUnit 4 → 5</span><span class="t-live">Next night 22:00 UTC</span></p>`;
   return `<p class="readout label" data-readout><span>Night ${esc(n.epoch)}</span><span>Clocked out ${esc(n.clockOut.slice(11, 16))}</span><span>${n.modules.length} modules</span><span class="s-merged">${n.counts.merged} merged</span><span class="s-refused">${n.counts.refused} refused</span><span class="s-parked">${n.counts.parked} parked</span></p>`;
 }
 
@@ -111,7 +111,7 @@ function heroBoard(data: SiteData): string {
     n === null
       ? `<div class="hr-bar"><p class="hr-say" data-hero-say>${esc(`${REHEARSAL.stops.find((x) => x.tone === "merged")?.step ?? ""}: merged once. ${REHEARSAL.repeated} writes sent twice.`)}</p><button type="button" class="btn hr-again" data-hero-again>Replay</button></div>`
       : "";
-  return `<figure class="hero-art"${n === null ? " data-hero-replay" : ""}>${board(sections, 760, { fontSize: 15, rowH: 42, cls: "board-d", sun: true })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m", sun: true })}${replay}<figcaption class="label">${esc(caption)}</figcaption></figure>`;
+  return `<figure class="hero-art"${n === null ? " data-hero-replay" : ""}>${board(sections, 620, { fontSize: 15, rowH: 54, cls: "board-d", sun: true })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m", sun: true })}${replay}<figcaption class="label">${esc(caption)}</figcaption></figure>`;
 }
 
 export function home(data: SiteData): string {
@@ -129,6 +129,7 @@ export function home(data: SiteData): string {
   return `<main id="main">
 <section class="hero">
   <div class="wrap hero-grid">
+    <div class="hero-l">
     ${readout(data)}
     <h1 class="hero-t" data-split><span class="ln">Clock out at sunset.</span> <span class="ln">Wake up migrated.</span></h1>
     <div class="hero-sub">
@@ -141,10 +142,13 @@ export function home(data: SiteData): string {
         }
         <a class="btn" href="/run/">Run it on your repo</a>
       </div>
-      ${data.night === null ? heroProof(data) : ""}
-      <p class="hero-foot label"><span>Built on Omega</span><span>Migrations written by Tirion</span><span>Checked by SonarQube and Gitar</span></p>
+      <p class="hero-foot label"><span>Crew built on Omega, an agent framework</span><span>Migrations written by Tirion, a coding agent</span><span>Checked by SonarQube and Gitar review</span></p>
     </div>
+    </div>
+    <div class="hero-r">
     ${heroBoard(data)}
+    ${data.night === null ? heroProof(data) : ""}
+    </div>
   </div>
 </section>
 
@@ -175,7 +179,7 @@ export function home(data: SiteData): string {
 <section class="section" id="plug" aria-labelledby="plug-h">
   <div class="wrap">
     <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>Pull the plug</span></div>
-    <h2 class="h1" id="plug-h" data-split>Kill it mid-write. Nothing goes out twice.</h2>
+    <h2 class="h1" id="plug-h" data-split>Kill it mid‑write. Nothing goes out twice.</h2>
     <div class="sec-split">
       <div>
         <p class="lead">Every outside write is journaled first, and after a restart the crew asks the remote before it sends anything again. Kill the night at any point: it carries on where it stopped.</p>

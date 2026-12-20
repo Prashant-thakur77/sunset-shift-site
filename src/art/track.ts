@@ -73,6 +73,7 @@ export function board(
   const stopped = (st: Section["state"]) => st === "refused" || st === "parked" || st === "skipped";
   const bufferX = (y: number) => at(y) - bend - 10;
   const parts: string[] = [];
+  const stops: string[] = [];
   sections.forEach((s, i) => {
     const y = top + i * rowH;
     const dim = s.state === "queued" ? "var(--line-strong)" : "var(--text)";
@@ -84,6 +85,11 @@ export function board(
     const buffer = end
       ? `<path class="buffer-stop" d="M${bufferX(y).toFixed(1)} ${y - 9} V${y + 9} M${(bufferX(y) + 5).toFixed(1)} ${y - 6} V${y + 6}" stroke="${LAMP[s.state]}" stroke-width="3.5" stroke-linecap="round"/>`
       : "";
+    // The path a replay token runs on a siding that ends at a buffer: it halts just short of the stop.
+    if (end)
+      stops.push(
+        `<path class="travel-stop" data-state="${s.state}" d="M${left} ${y} H${(bufferX(y) - Math.round(fs * 0.55) - 4).toFixed(1)}" fill="none" stroke="none"/>`,
+      );
     parts.push(
       `<g class="sec" data-state="${s.state}"${s.key === undefined ? "" : ` data-key="${esc(s.key)}"`}>
   <path class="rail" pathLength="1" d="${d}" fill="none" stroke="${dim}" stroke-width="2.5" stroke-opacity="${s.state === "queued" ? 1 : 0.85}"/>${buffer}
@@ -123,7 +129,7 @@ export function board(
   <line class="rail approach" pathLength="1" x1="${ladderEnd}" y1="${mainY}" x2="${mainX}" y2="${mainY}" stroke="var(--text)" stroke-width="2.5" stroke-opacity="0.85"/>
   <line class="rail main" pathLength="1" x1="${mainX}" y1="${mainY}" x2="${width - 8}" y2="${mainY}" stroke="var(--text)" stroke-width="6"/>
   <text class="main-t" x="${width - 8}" y="${mainY + 34 + (fs - 12)}" text-anchor="end" font-family="var(--mono)" font-size="${fs}" font-weight="700" fill="var(--text)">MAIN</text>
-  ${travel}
+  ${travel}${stops.join("")}
   ${gates}
 </svg>`;
 }

@@ -15,6 +15,25 @@ describe("board", () => {
   });
 });
 
+describe("board replay paths", () => {
+  it("gives each stopped siding a path that halts before its buffer", () => {
+    const svg = board([
+      { id: "01", label: "a", state: "merged" },
+      { id: "02", label: "b", state: "parked" },
+      { id: "03", label: "c", state: "refused" },
+    ]);
+    const stops = [
+      ...svg.matchAll(/class="travel-stop" data-state="(\w+)" d="M[\d.]+ [\d.]+ H([\d.]+)"/g),
+    ];
+    expect(stops.map((m) => m[1])).toEqual(["parked", "refused"]);
+    const buffers = [...svg.matchAll(/class="buffer-stop" d="M([\d.]+)/g)].map((m) => Number(m[1]));
+    stops.forEach((m, i) => {
+      expect(Number(m[2])).toBeLessThan(buffers[i] ?? 0);
+    });
+    expect(svg.match(/class="travel"/g)).toHaveLength(1);
+  });
+});
+
 describe("board gates", () => {
   it("puts every gate on the approach, before MAIN begins", () => {
     const svg = board([{ id: "01", label: "a", state: "merged" }]);

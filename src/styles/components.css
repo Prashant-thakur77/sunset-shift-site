@@ -221,32 +221,35 @@
   padding-left: var(--s4);
   border-left: 1px solid var(--line);
 }
+/* Phones read one column: words, figures, then the board. */
+.hero-l,
+.hero-r {
+  display: contents;
+}
+@media (max-width: 999px) {
+  .hero-r .hero-art {
+    order: 2;
+  }
+  .hero-r .hero-proof {
+    order: 1;
+  }
+}
 @media (min-width: 1000px) {
   .hero-grid {
     grid-template-columns: 1fr 1fr;
-    grid-template-areas: "read art" "head art" "sub art";
-    grid-template-rows: auto auto 1fr;
+    align-items: center;
     column-gap: var(--s8);
-    row-gap: var(--s5);
   }
-  .readout {
-    grid-area: read;
-    align-self: start;
-  }
-  .hero-sub {
-    grid-area: sub;
-    align-self: start;
+  .hero-l,
+  .hero-r {
+    display: grid;
     align-content: start;
+    gap: var(--s5);
   }
-  .hero-art {
-    grid-area: art;
-    align-self: start;
-    position: sticky;
-    top: calc(var(--header) + var(--s5));
-    margin-top: var(--s7);
+  .hero-r {
+    gap: var(--s6);
   }
   .hero-t {
-    grid-area: head;
     font-size: clamp(52px, 6.6vw, 118px);
   }
 }
@@ -1222,7 +1225,7 @@ pre.code code {
 .c-w,
 .t-t,
 .t-n {
-  font: 600 10px var(--mono);
+  font: 600 13px var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1415,7 +1418,7 @@ pre.code[data-copy] {
   right: 8px;
   min-height: 32px;
   padding: 4px 10px;
-  font: 600 11px var(--mono);
+  font: 600 12.5px var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text);
@@ -3055,7 +3058,7 @@ h3.st-plate {
 }
 .buffer-t {
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 17px;
   letter-spacing: 0.08em;
   fill: var(--quiet);
 }
@@ -3095,15 +3098,13 @@ figcaption.label {
 .cmd-note code {
   overflow-wrap: anywhere;
 }
-/* On phones the copy button gets its own row, so it never sits on a command. */
-@media (max-width: 699px) {
-  pre.code[data-copy] {
-    padding-top: 52px;
-  }
-  pre.code[data-copy] code {
-    padding-top: 0;
-    padding-right: 0;
-  }
+/* The copy button gets its own row, so it never sits on a command. */
+pre.code[data-copy] {
+  padding-top: 52px;
+}
+pre.code[data-copy] code {
+  padding-top: 0;
+  padding-right: 0;
 }
 .board-wait {
   margin: 0;
@@ -3227,7 +3228,7 @@ figcaption.label {
 }
 .hr-say {
   margin: 0;
-  min-height: 2.9em;
+  min-height: 3.2em;
   display: flex;
   align-items: center;
   font-family: var(--mono);

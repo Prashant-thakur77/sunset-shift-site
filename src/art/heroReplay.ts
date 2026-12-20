@@ -46,6 +46,22 @@ export function wireHeroReplay(reduced: boolean): void {
   const stopped = [
     ...svg.querySelectorAll<SVGGElement>('.sec[data-state="parked"], .sec[data-state="refused"]'),
   ];
+  // The parked and refused modules each run their own siding and halt at its buffer.
+  const runs = stopped.map((row) => {
+    const state = row.dataset.state ?? "";
+    const p = svg.querySelector<SVGPathElement>(`.travel-stop[data-state="${state}"]`);
+    const lamp = row.querySelector<SVGCircleElement>(".lamp-c");
+    const o = p?.getPointAtLength(0);
+    const tok = el("circle", {
+      class: "hr-token",
+      r: path.dataset.r ?? "7",
+      cx: String(o?.x ?? 0),
+      cy: String(o?.y ?? 0),
+      opacity: "0",
+    });
+    svg.append(tok);
+    return { row, state, p, lamp, tok, fill: lamp?.getAttribute("fill") ?? "", at: { d: 0 } };
+  });
   const start = path.getPointAtLength(0);
   const token = el("circle", {
     class: "hr-token",
@@ -56,7 +72,16 @@ export function wireHeroReplay(reduced: boolean): void {
   svg.append(token);
   const unlit = "var(--inset)";
   for (const g of gates) g.setAttribute("fill", unlit);
-  for (const g of stopped) g.style.opacity = "0.35";
+  const resetStops = () => {
+    for (const r of runs) {
+      r.row.style.opacity = "0.35";
+      r.lamp?.setAttribute("fill", unlit);
+      r.at.d = 0;
+      const o = r.p?.getPointAtLength(0);
+      gsap.set(r.tok, { opacity: 0, attr: { cx: o?.x ?? 0, cy: o?.y ?? 0 } });
+    }
+  };
+  resetStops();
   mergedLamp?.setAttribute("fill", "var(--amber)");
 
   const pos = { d: 0 };
@@ -118,10 +143,36 @@ export function wireHeroReplay(reduced: boolean): void {
     .to(pos, { d: len, duration: 2.2, ease: "power2.inOut", onUpdate: move })
     .call(() => {
       mergedLamp?.setAttribute("fill", "var(--merged)");
-      say.textContent = `${says("o/merged · core")}. ${REHEARSAL.repeated} writes sent twice.`;
+      say.textContent = `${says("o/merged · core")}.`;
     })
-    .to(stopped, { opacity: 1, duration: 0.5, stagger: 0.25 }, "+=0.2")
     .to(token, { opacity: 0, duration: 0.6 }, "+=0.6");
+  for (const r of runs) {
+    if (r.p === null || r.p === undefined) continue;
+    const p = r.p;
+    const end = p.getTotalLength();
+    tl.call(line(says(`o/${r.state} · core`)), [], "+=0.3")
+      .to(r.row, { opacity: 1, duration: 0.3 })
+      .to(r.tok, { opacity: 1, duration: 0.15 }, "<")
+      .to(r.at, {
+        d: end,
+        duration: 1.2,
+        ease: "power2.out",
+        onUpdate: () => {
+          const q = p.getPointAtLength(r.at.d);
+          r.tok.setAttribute("cx", q.x.toFixed(1));
+          r.tok.setAttribute("cy", q.y.toFixed(1));
+        },
+      })
+      .call(() => r.lamp?.setAttribute("fill", r.fill))
+      .to(r.tok, { opacity: 0, duration: 0.5 }, "+=0.5");
+  }
+  tl.call(
+    line(
+      `${svg.querySelectorAll('.sec[data-state="merged"]').length} merged, ${runs.length} stopped before main. ${REHEARSAL.repeated} writes sent twice.`,
+    ),
+    [],
+    "+=0.4",
+  );
 
   const io = new IntersectionObserver(
     (entries) => {
@@ -135,7 +186,7 @@ export function wireHeroReplay(reduced: boolean): void {
   io.observe(fig);
   fig.querySelector<HTMLButtonElement>("[data-hero-again]")?.addEventListener("click", () => {
     for (const g of gates) g.setAttribute("fill", unlit);
-    for (const g of stopped) g.style.opacity = "0.35";
+    resetStops();
     mergedLamp?.setAttribute("fill", "var(--amber)");
     gsap.set(token, { opacity: 1 });
     pos.d = 0;

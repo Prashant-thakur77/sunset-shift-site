@@ -108,7 +108,7 @@ function refusalFor(code: string, journal: JournalEntry[]): string {
 }
 
 export function gates(data: SiteData): string {
-  const person = `<div class="refusal docket-ap"><p class="label">How the person is asked</p><p>The crew earns the right to merge a kind of change alone after five clean passes, and loses it at the first refusal. Until then it asks in Slack or Discord, with the evidence, and waits. A press counts only from someone on the approver list.</p><p class="quiet">On the lever above, that person is you: reverse the leads, then pull.</p></div>`;
+  const person = `<div class="refusal docket-ap"><p class="label">How the person is asked</p><p>The crew earns the right to merge a kind of change alone after five clean passes, and loses it at the first refusal. Until then it asks in Slack or Discord, with the evidence, and waits. A press counts only from someone on the approver list.</p><p class="quiet">On the lever above, that person is you: press the five check plates, then pull.</p></div>`;
   const blocks = GATE_ROWS.map((g, i) => {
     const card =
       g.code === "AP"
@@ -200,7 +200,7 @@ export function watch(data: SiteData): string {
 ${pageHead("Watch a night", "No night has run yet.", "This page replays a real night from its log: every module, every refusal, in order. The first real night has not been logged, so there is nothing to replay, and nothing here is staged.", stationClock("22:00", "05:00", "UTC"))}
 <section class="section" id="plug"><div class="wrap">
   ${sectionHead("Until then · pull the plug")}
-  <h2 class="h2" data-split>Kill it mid-write. Watch it not repeat.</h2>
+  <h2 class="h2" data-split>Kill it mid‑write. Watch it not repeat.</h2>
   <p class="lead">This is one real run of the kill test, read from its own log. The crew was killed while it opened a pull request. When the same night started again it asked the remote first, found the pull request already open, and did not send it twice.</p>
   ${plugStrip()}
 </div></section>
@@ -209,7 +209,7 @@ ${pageHead("Watch a night", "No night has run yet.", "This page replays a real n
   <h2 class="h2" data-split>The board waits for a real log.</h2>
   <div class="sec-split">
   <p class="lead">The board and the log replace this page. Each module's section lights as the log reaches it: amber while it runs, then green, red or yellow. Hold, step or run the night one event at a time.</p>
-  <figure class="board-wait" aria-label="The empty board, before any night has run">${board(WAITING, 720, { cls: "board-d" })}${board(WAITING, 720, { fontSize: 25, rowH: 58, cls: "board-m" })}<figcaption class="label">Unlit until a night's log exists. Nothing on this board is invented.</figcaption></figure>
+  <figure class="board-wait" aria-label="The empty board, before any night has run">${board(WAITING, 720, { fontSize: 14, rowH: 40, cls: "board-d" })}${board(WAITING, 720, { fontSize: 25, rowH: 58, cls: "board-m" })}<figcaption class="label">Unlit until a night's log exists. Nothing on this board is invented.</figcaption></figure>
   </div>
 </div></section>
 </main>`;
@@ -228,7 +228,7 @@ ${pageHead("Watch a night", "No night has run yet.", "This page replays a real n
   return `<main id="main">
 ${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `Clocked out ${esc(n.clockOut.slice(11, 16))} UTC. ${n.counts.merged} merged, ${n.counts.refused} refused, ${n.counts.parked} parked. Replayed from runs/${esc(n.epoch)}/events.jsonl.`, stationClock("22:00", "05:00", "UTC"))}
 <section class="section watch"><div class="wrap watch-grid">
-  <div class="watch-board">${board(sections, 720, { cls: "board-d" })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m" })}
+  <div class="watch-board">${board(sections, 720, { fontSize: 14, rowH: 40, cls: "board-d" })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m" })}
     <div class="replay" role="group" aria-label="Replay"><button class="btn" type="button" data-replay="hold" aria-pressed="false">Hold</button><button class="btn" type="button" data-replay="step">Step</button><button class="btn primary" type="button" data-replay="run">Run</button></div>
   </div>
   <ol class="register mono" aria-label="Log of night ${esc(n.epoch)}">${lines}</ol>

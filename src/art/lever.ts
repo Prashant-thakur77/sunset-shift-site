@@ -48,7 +48,7 @@ export function leverMarkup(id: string): string {
     </button>
     <div class="il-signal" aria-hidden="true"><span class="il-lamp"></span><span class="label">Signal</span></div>
   </div>
-  <p class="il-status label" id="${id}-status" role="status" aria-live="polite">Lever normal. Reverse the five leads, then pull: the person is you. Pull now and it refuses.</p>
+  <p class="il-status label" id="${id}-status" role="status" aria-live="polite">Lever normal. Press the five check plates to pass them, then pull: you are the person who approves. Pull now and it refuses.</p>
   <button type="button" class="il-reset label" data-off>Put the lever back</button>
 </div>`;
 }
@@ -136,7 +136,7 @@ export function wireLever(
     const left = pending();
     status.textContent =
       left.length === 0
-        ? "All five leads reversed. The lever is free: your pull is the person\u2019s yes."
+        ? "All five checks passed. The lever is free: your pull is the person\u2019s yes."
         : `Still normal: ${left.map((l) => l.dataset.lead).join(", ")}.`;
   };
   const onPull = () => {
@@ -209,7 +209,7 @@ export function wireLever(
     if (mergedStamp !== null) gsap.to(mergedStamp, { opacity: 0, duration: 0.2 });
     gsap.to(arm, { rotation: REST, duration: reduced() ? 0 : 0.32, ease: "power3.inOut" });
     status.textContent =
-      "Lever normal. Reverse the five leads, then pull: the person is you. Pull now and it refuses.";
+      "Lever normal. Press the five check plates to pass them, then pull: you are the person who approves. Pull now and it refuses.";
     reset.setAttribute("data-off", "");
     lever.focus();
   };
