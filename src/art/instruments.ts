@@ -71,7 +71,7 @@ export function blockInstrument(): string {
     <rect x="70" y="274" width="160" height="28" rx="4" class="i-plate"/>
     <text x="150" y="293" class="bi-plate" text-anchor="middle" data-block-plate>LINE BLOCKED</text>
   </svg>
-  <button type="button" class="btn bell" data-bell><span class="bell-dot" aria-hidden="true"></span> Ring the bell</button>
+  <button type="button" class="btn bell" data-bell><span class="bell-dot" aria-hidden="true"></span> Send the next module</button>
   <p class="label instr-cap" role="status" aria-live="polite" data-block-say>${esc(BLOCK_STATES[0].says)}</p>
 </div>`;
 }
@@ -317,9 +317,9 @@ export function lineToken(command: string): string {
       <text x="${cx}" y="${cy + 46}" class="t-t" text-anchor="middle">ONE CREW ON THE LINE</text>
       <text x="${cx}" y="${cy + 80}" class="t-n" text-anchor="middle">No 1</text>
     </svg>
-    <span class="sr-only">Take the token: copy the command that runs the kill test</span>
+    <span class="sr-only">Copy the command that runs the kill test</span>
   </button>
-  <p class="label instr-cap" id="token-say" role="status" aria-live="polite" data-token-say>Take the token: it copies the kill test, which needs no keys.</p>
+  <p class="label instr-cap" id="token-say" role="status" aria-live="polite" data-token-say>Press the token to copy the kill test command. It needs no keys.</p>
 </div>`;
 }
 

@@ -228,13 +228,13 @@ function ledgerRow(k: ChaosKill, control: boolean): string {
 /** Every kill of the soak and its control run, one row each, for the Proof page. */
 export function killLedger(soak: readonly ChaosKill[], control: readonly ChaosKill[]): string {
   if (soak.length === 0) return "";
-  const head = `<thead><tr><th scope="col">Seed</th><th scope="col">Back in</th><th scope="col">Sent twice</th><th scope="col">Killed</th><th scope="col">At</th><th scope="col">When</th></tr></thead>`;
+  const head = `<thead><tr><th scope="col">Seed</th><th scope="col">Restarted after</th><th scope="col">Sent twice</th><th scope="col">Killed</th><th scope="col">At</th><th scope="col">When</th></tr></thead>`;
   const ctl =
     control.length === 0
       ? ""
       : `<tbody class="kl-ctlbody"><tr><th scope="rowgroup" colspan="6">Control run, asking the remote turned off</th></tr>${control.map((k) => ledgerRow(k, true)).join("")}</tbody>`;
   return `<figure class="kledger" data-reveal>
   <div class="kl-scroll"><table>${head}<tbody>${soak.map((k) => ledgerRow(k, false)).join("")}</tbody>${ctl}</table></div>
-  <figcaption class="label">One row per hard kill (SIGKILL). "Back in" is the time to the restarted crew's first event. From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>
+  <figcaption class="label">One row per hard kill (SIGKILL). "Restarted after" is the time to the restarted crew's first event. From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>
 </figure>`;
 }

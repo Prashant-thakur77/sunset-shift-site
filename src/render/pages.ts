@@ -142,7 +142,7 @@ export function proof(data: SiteData): string {
 ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this page is read from a file in the repository when the site is built. If a number is not there yet, the page says so instead of guessing.", coverageGauge(f.minCov, f.prs))}
 <section class="section"><div class="wrap">
   ${sectionHead("Section 01 · Pull the plug")}
-  <h2 class="h2" data-split>${kills} kills. ${twice} writes sent twice.</h2>
+  <h2 class="h2" data-split>${kills} forced crashes. ${twice} duplicate writes.</h2>
   <div class="sec-split">
   <div>
   <div class="prose">

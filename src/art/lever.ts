@@ -13,7 +13,7 @@ export const LEADS = [
   },
   {
     code: "OR",
-    name: "Frozen oracle",
+    name: "Original tests",
     says: "The old tests, kept unchanged, still pass and still assert as much as before.",
   },
   {
@@ -48,7 +48,7 @@ export function leverMarkup(id: string): string {
     </button>
     <div class="il-signal" aria-hidden="true"><span class="il-lamp"></span><span class="label">Signal</span></div>
   </div>
-  <p class="il-status label" id="${id}-status" role="status" aria-live="polite">Lever normal. Press the five check plates to pass them, then pull the handle to the right: you are the person who approves. Pull now and it refuses.</p>
+  <p class="il-status label" id="${id}-status" role="status" aria-live="polite">Press the five plates, then pull the handle. Pull early and it refuses.</p>
   <button type="button" class="il-reset label" data-off>Put the lever back</button>
 </div>`;
 }
@@ -217,8 +217,7 @@ export function wireLever(
     for (const m of document.querySelectorAll(".board .rail.main")) m.classList.remove("clear");
     if (mergedStamp !== null) gsap.to(mergedStamp, { opacity: 0, duration: 0.2 });
     gsap.to(arm, { rotation: REST, duration: reduced() ? 0 : 0.32, ease: "power3.inOut" });
-    status.textContent =
-      "Lever normal. Press the five check plates to pass them, then pull the handle to the right: you are the person who approves. Pull now and it refuses.";
+    status.textContent = "Press the five plates, then pull the handle. Pull early and it refuses.";
     reset.setAttribute("data-off", "");
     lever.focus();
   };

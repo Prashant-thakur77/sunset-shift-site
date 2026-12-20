@@ -115,7 +115,16 @@ function wideSvg(bars: readonly RunBar[], w: number): string {
   const top = 20;
   const gap = 28;
   const groups = days(bars);
-  const step = (w - gap * (groups.length - 1)) / bars.length;
+  // A day with few runs still gets room for its two labels, so they never run into the next day.
+  const minW = 150;
+  let step = (w - gap * (groups.length - 1)) / bars.length;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const s = step;
+    const narrow = groups.filter(([, list]) => list.length * s < minW);
+    const wideBars = bars.length - narrow.reduce((n, [, list]) => n + list.length, 0);
+    if (wideBars === 0) break;
+    step = (w - gap * (groups.length - 1) - narrow.length * minW) / wideBars;
+  }
   const bw = Math.max(1, step * 0.72);
   const max = Math.max(...bars.map((b) => b.usd), 0.01);
   const scale = (usd: number) => Math.sqrt(usd / max) * (base - top);
@@ -128,8 +137,10 @@ function wideSvg(bars: readonly RunBar[], w: number): string {
       x += step;
     }
     const usd = list.reduce((n, b) => n + b.usd, 0);
+    const end = x - step + bw;
+    x = Math.max(x, x0 + minW);
     parts.push(
-      `<line x1="${x0.toFixed(1)}" x2="${(x - step + bw).toFixed(1)}" y1="${base + 6}" y2="${base + 6}" stroke="var(--line-strong)"/>`,
+      `<line x1="${x0.toFixed(1)}" x2="${end.toFixed(1)}" y1="${base + 6}" y2="${base + 6}" stroke="var(--line-strong)"/>`,
       `<text x="${x0.toFixed(1)}" y="${base + 26}" class="rs-t rs-day">${dayLabel(day)}</text>`,
       `<text x="${x0.toFixed(1)}" y="${base + 44}" class="rs-t">${list.length} runs · $${usd.toFixed(2)}</text>`,
     );

@@ -169,7 +169,7 @@ export function wireHeroReplay(reduced: boolean): void {
   }
   tl.call(
     line(
-      `${svg.querySelectorAll('.sec[data-state="merged"]').length} merged, ${runs.length} stopped before main. ${REHEARSAL.repeated} writes sent twice.`,
+      `${svg.querySelectorAll('.sec[data-state="merged"]').length} merged, ${runs.length} stopped before main. ${REHEARSAL.repeated} duplicate writes.`,
     ),
     [],
     "+=0.4",

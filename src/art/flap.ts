@@ -131,7 +131,7 @@ export function wireHeroFlaps(reduced: boolean): void {
       () => {
         const timer = window.setInterval(() => {
           n += 1;
-          el.textContent = flapFrame(target, n, steps, i);
+          el.textContent = target;
           gsap.fromTo(el, { scaleY: 0.55 }, { scaleY: 1, duration: 0.07, ease: "power2.out" });
           if (n >= steps) window.clearInterval(timer);
         }, 60);
