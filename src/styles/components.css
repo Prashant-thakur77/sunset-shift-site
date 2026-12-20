@@ -2168,7 +2168,7 @@ pre.code[data-copy] {
   border-radius: 4px;
   display: grid;
   place-items: center;
-  font: 500 11px / 1 var(--mono);
+  font: 500 12px / 1 var(--mono);
   color: var(--quiet);
   box-shadow: inset 0 0 0 1.5px var(--line-strong);
   transition:
@@ -3637,5 +3637,41 @@ pre.code[data-copy] code {
 @media (max-width: 599px) {
   .hr-say {
     min-height: 4.6em;
+  }
+}
+
+/* On phones the cap labels leave the rail and become a key beneath it. */
+.cap-key {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: var(--s2);
+}
+.cap-key li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.ck {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--merged);
+  flex: none;
+}
+.ck-stop {
+  border-radius: 2px;
+  background: var(--quiet);
+}
+@media (max-width: 699px) {
+  .cap-mark .label {
+    display: none;
+  }
+  .cap-key {
+    display: grid;
+  }
+  .cap-rail {
+    padding-bottom: 14px;
   }
 }

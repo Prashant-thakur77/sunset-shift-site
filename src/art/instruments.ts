@@ -144,8 +144,9 @@ export function coverageGauge(min: number | null, prs: number): string {
     <path d="${band(cx, cy, 98, 106, -120, gDeg(80))}" fill="var(--plate-red)"/>
     <path d="${band(cx, cy, 98, 106, gDeg(80), 120)}" fill="var(--plate-green)"/>
     ${ticks.join("")}
-    <text x="${cx}" y="${cy + 68}" class="g-v" text-anchor="middle">${esc(value)}</text>
-    <text x="${cx}" y="${cy + 88}" class="g-u" text-anchor="middle">LOWEST AT MERGE</text>
+    <text x="${cx}" y="${cy + 65}" class="g-v" text-anchor="middle">${esc(value)}</text>
+    <text x="${cx}" y="${cy + 82}" class="g-u" text-anchor="middle">LOWEST</text>
+    <text x="${cx}" y="${cy + 97}" class="g-u" text-anchor="middle">AT MERGE</text>
     <g class="g-needle" transform="rotate(${f1(deg)} ${cx} ${cy})">
       <path d="M${cx - 3.5} ${cy + 14} L${cx} ${cy - 96} L${cx + 3.5} ${cy + 14}Z" class="i-needle"/>
     </g>

@@ -82,6 +82,7 @@ export function capPlay(initial = 64): string {
     <span class="cap-mark soft" style="left:${pct(SOFT_STOP)}"><svg viewBox="0 0 30 40"><rect class="post" x="13" y="6" width="4" height="34"/><g class="arm"><rect x="15" y="6" width="15" height="5" rx="1"/></g><circle class="lamp" cx="15" cy="6" r="3.2"/></svg><span class="label">80% · no new module starts</span></span>
     <span class="cap-mark cap100" style="left:${pct(100)}"><svg viewBox="0 0 30 40"><rect x="4" y="26" width="22" height="6" rx="1"/><rect x="8" y="32" width="3" height="8"/><rect x="19" y="32" width="3" height="8"/></svg><span class="label">100% · stops at its checkpoint</span></span>
   </div>
+  <ul class="cap-key label" aria-hidden="true"><li><span class="ck ck-soft"></span>80% · no new module starts</li><li><span class="ck ck-stop"></span>100% · stops at its checkpoint</li></ul>
   <div class="cap-ctl">
     <label class="label" for="cap-range">Share of the cap spent</label>
     <input id="cap-range" class="cap-range" type="range" min="0" max="100" step="1" value="${initial}" aria-valuetext="${initial}% of the cap spent">
