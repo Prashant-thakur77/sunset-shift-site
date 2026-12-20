@@ -3675,3 +3675,9 @@ pre.code[data-copy] code {
     padding-bottom: 14px;
   }
 }
+/* On phones the menu already lists every page; the footer keeps the board and the next stop. */
+@media (max-width: 699px) {
+  .ftr-route {
+    display: none;
+  }
+}
