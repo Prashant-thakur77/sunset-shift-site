@@ -77,6 +77,9 @@ export function parseJournal(text: string): JournalEntry[] {
       if (cov !== null && source.startsWith("SonarQube")) current.coverage = Number(cov[1]);
       if (source.startsWith("SonarQube") && finding.startsWith("Gate failed"))
         current.gateFailed = true;
+    } else if (/^SonarQube gate passed at [\d.]+% coverage/.test(line)) {
+      // Later entries state the gate's result as a sentence instead of a table row.
+      current.coverage = Number(/at ([\d.]+)%/.exec(line)?.[1]);
     } else if (line.startsWith("Tirion:")) {
       const parsed = parseTirion(line);
       if (parsed !== null) {

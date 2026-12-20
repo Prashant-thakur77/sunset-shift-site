@@ -26,6 +26,19 @@ Tirion: 20 runs in 8 sessions, 16.80M input and 165K output tokens, $7.72. One r
 `;
 
 describe("parseJournal", () => {
+  it("reads coverage stated as a sentence", () => {
+    const text = [
+      "## [#45](https://x/pull/45) Reviewed approvals",
+      "",
+      "| Source | Finding | Result |",
+      "| --- | --- | --- |",
+      "| Gitar, bug | Something | Fixed |",
+      "",
+      "SonarQube gate passed at 93.6% coverage on new code.",
+    ].join("\n");
+    expect(parseJournal(text)[0]).toMatchObject({ pr: 45, coverage: 93.6, gateFailed: false });
+  });
+
   it("reads every entry with its findings, coverage and cost", () => {
     const [a, b] = parseJournal(JOURNAL);
     expect(a).toMatchObject({
