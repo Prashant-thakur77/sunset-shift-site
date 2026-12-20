@@ -267,6 +267,16 @@ if (lvFrame !== null && !reduced) {
   });
 }
 wireFlap(reduced);
+// The night strip: the shift band runs from clock-out to sunrise as it comes into view.
+const nsBand = document.querySelector<HTMLElement>("[data-ns-band]");
+if (nsBand !== null && !reduced) {
+  gsap.from(nsBand, {
+    scaleX: 0,
+    duration: 1.4,
+    ease: "power2.inOut",
+    scrollTrigger: { trigger: nsBand, start: "top 85%", once: true },
+  });
+}
 
 /* Copy buttons on code blocks: the text of the block, as shown. */
 for (const pre of document.querySelectorAll<HTMLElement>("pre[data-copy]")) {

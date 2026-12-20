@@ -6,6 +6,7 @@ import { leverMarkup } from "../art/lever.ts";
 import { plugStrip } from "../art/plug.ts";
 import { runStrip } from "../art/runs.ts";
 import { stamp } from "../art/stamp.ts";
+import { nightStrip } from "../art/strip.ts";
 import { esc, prose } from "../art/svg.ts";
 import { benchGrid, registerPlate, soakTally } from "../art/tally.ts";
 import { board, type Section, sidingLabel } from "../art/track.ts";
@@ -43,9 +44,7 @@ export function night(data: SiteData): string {
 ${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The crew works inside a window you set, under a budget you set, one module at a time. When either runs out it stops cleanly and picks up the next night.", blockInstrument())}
 <section class="section"><div class="wrap">
   ${sectionHead("Section 01 · The clock")}
-  <div class="bigclock" aria-label="Default night window 22:00 to 05:00 UTC">
-    <span class="num">22<i></i>00</span><span class="bc-arrow" aria-hidden="true">→</span><span class="num">05<i></i>00</span>
-  </div>
+  ${nightStrip(data.nightly?.start ?? "22:00", data.nightly?.end ?? "05:00", data.nightly?.timezone ?? "UTC")}
   <p class="label cap-src">Default window from config/nightly.json · UTC · change it to your own night</p>
 </div></section>
 <section class="section"><div class="wrap">
