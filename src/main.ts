@@ -6,6 +6,7 @@ import { wireFlap } from "./art/flap.ts";
 import { wireBlock, wireGauge, wireStationClock, wireToken } from "./art/instruments.ts";
 import { wireLever } from "./art/lever.ts";
 import { wirePlug } from "./art/plug.ts";
+import { wireKills } from "./art/tally.ts";
 import { wireReplay } from "./replay.ts";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -243,6 +244,7 @@ wireGauge();
 wireStationClock();
 wireToken();
 wirePlug(reduced);
+wireKills();
 for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#home-lever"]')) {
   a.addEventListener("click", () => {
     const lever = document.querySelector("#home-lever");

@@ -151,6 +151,7 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
     <p>You can run one kill yourself. It uses the built-in fixtures, a local remote and a stand-in for Tirion: no key, no network.</p>
   </div>
   <pre class="code keep" data-copy><code>${esc(REHEARSAL.command)}</code></pre>
+  <p class="quiet cmd-note">That is one kill, seed ${REHEARSAL.seed}. The 20 kills in the tally came from <code>${esc(REHEARSAL.soakCommand)}</code>, and the control run from <code>${esc(REHEARSAL.controlCommand)}</code>. Both need no key either.</p>
   <p class="label">Source: results/chaos.csv, results/chaos-control.csv · read ${read}</p>
   </div>
   ${soakTally(data.journal, data.soak, data.control)}
@@ -161,10 +162,10 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
   <h2 class="h2" data-split>The gate refused us too.</h2>
   <dl class="facts">
     <div data-reveal><dt class="label">Pull requests merged through the gate</dt><dd class="num">${f.prs}</dd></div>
-    <div data-reveal><dt class="label">Times the gate refused our own code first</dt><dd class="num">${f.gateFailed}</dd></div>
+    <div data-reveal><dt class="label">Times the SonarQube gate refused our own code first</dt><dd class="num">${f.gateFailed}</dd></div>
     <div data-reveal><dt class="label">Lowest coverage on new code at merge</dt><dd class="num">${f.minCov === null ? "–" : `${f.minCov.toFixed(1)}%`}</dd></div>
     <div data-reveal><dt class="label">Tirion runs, failed ones included</dt><dd class="num">${f.runs}</dd></div>
-    <div data-reveal><dt class="label">Tirion cost to build it</dt><dd class="num">$${f.usd.toFixed(2)}</dd></div>
+    <div data-reveal><dt class="label">Tirion cost to build it, every run counted</dt><dd class="num">$${f.usd.toFixed(2)}</dd></div>
   </dl>
   <div class="cov-wrap" data-reveal>${coverageStrip(data.journal)}</div>
   <p class="label">Source: docs/build-journal.md, docs/tirion-runs.md · read ${read}</p>
@@ -187,6 +188,11 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
 }
 
 /* ---------- Watch a night ---------- */
+const WAITING: Section[] = Array.from({ length: 4 }, (_, i) => ({
+  id: pad2(i + 1),
+  label: "waiting",
+  state: "queued",
+}));
 export function watch(data: SiteData): string {
   const n = data.night;
   if (n === null)
@@ -200,7 +206,11 @@ ${pageHead("Watch a night", "No night has run yet.", "This page replays a real n
 </div></section>
 <section class="section"><div class="wrap">
   ${sectionHead("After the first night")}
+  <h2 class="h2" data-split>The board waits for a real log.</h2>
+  <div class="sec-split">
   <p class="lead">The board and the log replace this page. Each module's section lights as the log reaches it: amber while it runs, then green, red or yellow. Hold, step or run the night one event at a time.</p>
+  <figure class="board-wait" aria-label="The empty board, before any night has run">${board(WAITING, 720, { cls: "board-d" })}${board(WAITING, 720, { fontSize: 25, rowH: 58, cls: "board-m" })}<figcaption class="label">Unlit until a night's log exists. Nothing on this board is invented.</figcaption></figure>
+  </div>
 </div></section>
 </main>`;
   const sections: Section[] = n.modules.map((m, i) => ({
@@ -334,7 +344,7 @@ export function built(data: SiteData): string {
         )
         .join("");
       const flag = e.gateFailed
-        ? `<span class="chip s-refused">Refused first</span>`
+        ? `<span class="chip s-refused">Gate refused first</span>`
         : `<span class="chip s-merged">Merged</span>`;
       const fill =
         e.coverage === null ? 0 : Math.max(0, Math.min(100, ((e.coverage - 60) / 40) * 100));

@@ -542,7 +542,7 @@
 }
 .stamp-sub {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -968,7 +968,7 @@ pre.code code {
 }
 .cs-t {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   fill: var(--quiet);
 }
 .cov-strip figcaption {
@@ -1070,12 +1070,12 @@ pre.code code {
 
 .il-nr {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   fill: var(--quiet);
 }
 .il-no {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   fill: var(--inlay);
 }
@@ -1090,7 +1090,7 @@ pre.code code {
   border: 4px solid var(--plate-red);
   border-radius: 4px;
   color: var(--plate-red);
-  background: color-mix(in srgb, var(--plate) 70%, transparent);
+  background: transparent;
   font-size: clamp(26px, 3.2vw, 40px);
   line-height: 1;
   opacity: 0;
@@ -1222,7 +1222,7 @@ pre.code code {
 }
 .bi-t {
   fill: var(--plate);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .bi-t.on-amber {
   fill: var(--inlay);
@@ -1236,7 +1236,7 @@ pre.code code {
 }
 .bi-plate {
   fill: var(--inlay);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .g-n {
   fill: var(--inlay);
@@ -1708,7 +1708,7 @@ pre.code[data-copy] {
   background: var(--inlay);
   color: var(--plate);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   font-stretch: 100%;
 }
@@ -2086,7 +2086,7 @@ pre.code[data-copy] {
   position: absolute;
   white-space: nowrap;
   transform: translateX(calc(-100% - 6px));
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .cap-mark.soft .label {
   bottom: 22px;
@@ -2207,6 +2207,29 @@ pre.code[data-copy] {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+.k-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.k-btn:hover,
+.k-btn.on {
+  border-color: var(--line-strong);
+  background: var(--inset);
+}
+.k-detail {
+  margin: 0;
+  min-height: 3em;
+  font-size: 15px;
+  color: var(--text);
 }
 .k-mark svg {
   width: 22px;
@@ -2329,7 +2352,7 @@ pre.code[data-copy] {
   font-size: var(--fs-num);
 }
 .register dt.label {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 /* ---------- Round 5 review fixes ---------- */
@@ -2389,8 +2412,9 @@ pre.code[data-copy] {
   border-radius: 2px;
   background: var(--amber);
 }
+/* Coverage is a measure, not a verdict: neutral fill, with a red cap where the gate refused first. */
 .m-cov.refused b {
-  background: var(--refused);
+  box-shadow: inset -4px 0 0 var(--refused);
 }
 .m-cov.none {
   color: var(--quiet);
@@ -2828,11 +2852,37 @@ h3.st-plate {
   width: 40px;
   height: 40px;
   border-radius: 4px;
-  background: var(--plate-red);
-  color: var(--plate);
+  background: var(--ground);
+  color: var(--text);
+  border: 2px solid var(--text);
   font-weight: 800;
   font-size: 20px;
   box-shadow: 0 0 0 4px var(--ground);
+}
+/* The kills are the test's own doing, so they stay in ink; only the outcome carries colour. */
+.kp th.kp-end,
+.kp td.kp-ok {
+  width: 20%;
+  border-left: 1px dashed var(--line-strong);
+}
+.kp td.kp-ok::before {
+  display: none;
+}
+.kp-ok {
+  color: var(--merged);
+  font-weight: 700;
+  font-size: 15px;
+}
+.kp-tick {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--merged);
+  color: var(--ground);
+  vertical-align: middle;
 }
 .kp-miss::after {
   content: "";
@@ -2872,6 +2922,14 @@ h3.st-plate {
     width: 30px;
     height: 30px;
     font-size: 16px;
+  }
+  .kp-r {
+    display: block;
+    margin-top: 4px;
+    font-size: 12.5px;
+  }
+  .kp-tick {
+    margin-right: 0;
   }
 }
 
@@ -3012,4 +3070,42 @@ h3.st-plate {
   .buffer-lamp {
     animation: none;
   }
+}
+
+/* Long captions read as sentences, not as uppercase mono labels. */
+figcaption.label {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-transform: none;
+  max-width: 72ch;
+  text-wrap: pretty;
+}
+/* The phone chart is drawn 400 wide, so its labels are set larger to read at 12px or more on screen. */
+.cov-strip .cs-m .cs-t {
+  font-size: 16px;
+}
+.cmd-note {
+  font-size: 15px;
+  max-width: 62ch;
+}
+.cmd-note code {
+  overflow-wrap: anywhere;
+}
+/* On phones the copy button gets its own row, so it never sits on a command. */
+@media (max-width: 699px) {
+  pre.code[data-copy] {
+    padding-top: 52px;
+  }
+  pre.code[data-copy] code {
+    padding-top: 0;
+    padding-right: 0;
+  }
+}
+.board-wait {
+  margin: 0;
+}
+.board-wait svg {
+  opacity: 0.55;
 }

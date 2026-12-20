@@ -51,6 +51,8 @@ describe("tallies from the journal", () => {
   it("draws the benchmark dark and the register plate from facts", () => {
     expect(benchGrid(30).match(/<li /g)).toHaveLength(90);
     expect(benchGrid(30)).toContain("none run yet");
-    expect(registerPlate({ prs: 23, gateFailed: 4, findings: 101, runs: 143 })).toContain(">23<");
+    expect(
+      registerPlate({ prs: 23, gateFailed: 4, findings: 101, fixed: 80, runs: 143 }),
+    ).toContain(">23<");
   });
 });

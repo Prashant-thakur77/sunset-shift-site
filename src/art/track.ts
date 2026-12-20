@@ -66,13 +66,21 @@ export function board(
     const ey = y + bend / len;
     return `M${left} ${y} H${(cx - bend).toFixed(1)} Q${cx.toFixed(1)} ${y} ${ex.toFixed(1)} ${ey.toFixed(1)} L${ladderEnd} ${mainY}`;
   };
+  // A module that ended without merging never joins MAIN: its siding stops at a buffer.
+  const stopped = (st: Section["state"]) => st === "refused" || st === "parked" || st === "skipped";
+  const bufferX = (y: number) => at(y) - bend - 10;
   const parts: string[] = [];
   sections.forEach((s, i) => {
     const y = top + i * rowH;
     const dim = s.state === "queued" ? "var(--line-strong)" : "var(--text)";
+    const end = stopped(s.state);
+    const d = end ? `M${left} ${y} H${bufferX(y).toFixed(1)}` : railPath(y);
+    const buffer = end
+      ? `<path class="buffer-stop" d="M${bufferX(y).toFixed(1)} ${y - 9} V${y + 9} M${(bufferX(y) + 5).toFixed(1)} ${y - 6} V${y + 6}" stroke="${LAMP[s.state]}" stroke-width="3.5" stroke-linecap="round"/>`
+      : "";
     parts.push(
       `<g class="sec" data-state="${s.state}"${s.key === undefined ? "" : ` data-key="${esc(s.key)}"`}>
-  <path class="rail" pathLength="1" d="${railPath(y)}" fill="none" stroke="${dim}" stroke-width="2.5" stroke-opacity="${s.state === "queued" ? 1 : 0.85}"/>
+  <path class="rail" pathLength="1" d="${d}" fill="none" stroke="${dim}" stroke-width="2.5" stroke-opacity="${s.state === "queued" ? 1 : 0.85}"/>${buffer}
   <text x="${labelX}" y="${lampFirst ? y - r - 9 : y - 9}" font-family="var(--mono)" font-size="${fs}" fill="var(--quiet)">${esc(s.id)} ${esc(s.label)}</text>
   <circle class="lamp-c" cx="${lampXFor(y, `${s.id} ${s.label}`)}" cy="${y}" r="${r}" fill="${LAMP[s.state]}" stroke="${s.state === "queued" ? "var(--quiet)" : "none"}" stroke-width="1.5"/>
 </g>`,

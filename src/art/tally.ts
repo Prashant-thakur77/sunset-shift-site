@@ -73,7 +73,7 @@ function csvRow(label: string, kills: readonly ChaosKill[], tone: "ok" | "bad"):
   const marks = kills
     .map(
       (k, i) =>
-        `<li class="k-mark${k.repeated > 0 ? " k-rep" : ""}" style="--i:${i}" title="${esc(killTitle(k))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 16 16M16 4 4 16"/></svg></li>`,
+        `<li class="k-mark${k.repeated > 0 ? " k-rep" : ""}" style="--i:${i}"><button type="button" class="k-btn" data-kill="${esc(killTitle(k))}" aria-label="${esc(killTitle(k))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 16 16M16 4 4 16"/></svg></button></li>`,
     )
     .join("");
   const lamps = Array.from({ length: repeated }, () => `<i class="k-lamp"></i>`).join("");
@@ -112,7 +112,8 @@ export function soakTally(
     return `<figure class="soak" data-reveal>
   ${csvRow("With the journal and the reconcile step", soak, "ok")}
   ${csvRow("Control run, reconcile turned off", control, "bad")}
-  <figcaption class="label">Each cross is one SIGKILL, from seed ${seed ?? "?"}: of the whole crew, one agent or the Tirion worker, before, during or after a write. Hover a cross for the details.${timing} From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>
+  <p class="k-detail" aria-live="polite" data-kill-detail>Tap a cross to read which kill it was.</p>
+  <figcaption class="label">Each cross is one SIGKILL, from seed ${seed ?? "?"}: of the whole crew, one agent or the Tirion worker, before, during or after a write. Tap or hover a cross for its details.${timing} From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>
 </figure>`;
   }
   const s = readSoak(journal);
@@ -143,6 +144,7 @@ export interface Register {
   prs: number;
   gateFailed: number;
   findings: number;
+  fixed: number;
   runs: number;
 }
 
@@ -153,6 +155,24 @@ export function registerPlate(r: Register): string {
   return `<div class="register">
   <p class="label rg-h">Register of the line</p>
   <p class="rg-big"><span class="num">${r.prs}</span><span class="label">pull requests through the gate</span></p>
-  <dl>${row("Refused first", r.gateFailed)}${row("Findings logged", r.findings)}${row("Tirion runs", r.runs)}</dl>
+  <dl>${row("Refused by the SonarQube gate first", r.gateFailed)}${row(`Review and gate findings, ${r.fixed} fixed before merge`, r.findings)}${row("Tirion runs, failed ones included", r.runs)}</dl>
 </div>`;
+}
+
+/** Shows a kill's details under the tally on tap, click, keyboard focus or hover. */
+export function wireKills(root: ParentNode = document): void {
+  for (const fig of root.querySelectorAll<HTMLElement>(".soak")) {
+    const out = fig.querySelector<HTMLElement>("[data-kill-detail]");
+    if (out === null) continue;
+    const show = (b: HTMLElement) => {
+      for (const x of fig.querySelectorAll(".k-btn.on")) x.classList.remove("on");
+      b.classList.add("on");
+      out.textContent = b.dataset.kill ?? "";
+    };
+    for (const b of fig.querySelectorAll<HTMLElement>(".k-btn")) {
+      b.addEventListener("click", () => show(b));
+      b.addEventListener("focus", () => show(b));
+      b.addEventListener("mouseenter", () => show(b));
+    }
+  }
 }

@@ -83,24 +83,29 @@ function heroProof(data: SiteData): string {
   const controlTwice = data.control.reduce((sum, k) => sum + k.repeated, 0);
   const cell = (n: string, line: string, tone: string) =>
     `<li class="hp-c ${tone}"><span class="hp-n">${n}</span><span class="hp-l">${line}</span></li>`;
-  return `<div class="hero-proof" data-intro><ul class="hp" aria-label="Checked so far">${cell(String(f.prs), "pull requests through the SonarQube gate", "t-merged")}${cell(String(f.gateFailed), "refused by it first, then fixed", "t-refused")}${cell(String(twice), `writes sent twice in ${kills} kills; ${controlTwice} with the journal off`, "t-live")}</ul><p class="hp-src label">Source: docs/build-journal.md, results/chaos.csv · <a class="link" href="/proof/">How to check →</a></p></div>`;
+  return `<div class="hero-proof" data-intro><ul class="hp" aria-label="Checked so far">${cell(String(f.prs), "pull requests through the SonarQube gate", "t-merged")}${cell(String(f.gateFailed), "refused by it first, then fixed", "t-refused")}${cell(String(twice), `writes sent twice in ${kills} kills; ${controlTwice} with the journal off`, "t-merged")}</ul><p class="hp-src label">Source: docs/build-journal.md, results/chaos.csv · <a class="link" href="/proof/">How to check →</a></p></div>`;
 }
+
+const REPLAY_ROWS: { label: string; state: Section["state"] }[] = REHEARSAL.stops
+  .filter((s) => s.tone === "merged" || s.tone === "parked" || s.tone === "refused")
+  .map((s) => ({ label: s.step.replace(" · ", "/"), state: s.tone as Section["state"] }));
 
 function heroBoard(data: SiteData): string {
   const n = data.night;
   const sections: Section[] =
     n === null
-      ? STATIONS.map((s, i) => ({
+      ? // No night yet: light the board from the kill test's own log, the three fixture repositories.
+        REPLAY_ROWS.map((r, i) => ({
           id: String(i + 1).padStart(2, "0"),
-          label: s.name.toLowerCase(),
-          state: "queued",
+          label: r.label,
+          state: r.state,
         }))
       : n.modules
           .slice(0, 10)
           .map((m, i) => ({ id: String(i + 1).padStart(2, "0"), label: m.module, state: m.state }));
   const caption =
     n === null
-      ? "Every module passes these seven stations. The board lights from a real night's log; none has run yet, so every section is dark."
+      ? `Replay: kill test, ${REHEARSAL.ranAt.slice(0, 10)}, seed ${REHEARSAL.seed}, built-in fixtures. Killed mid-write, started again, nothing sent twice. A real night's log replaces this board after its first night.`
       : `Night ${n.epoch}, as logged. Green merged, red refused, yellow parked.`;
   return `<figure class="hero-art">${board(sections, 720, { cls: "board-d", sun: true })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m", sun: true })}<figcaption class="label">${esc(caption)}</figcaption></figure>`;
 }
@@ -172,6 +177,7 @@ export function home(data: SiteData): string {
         <p class="lead">Every outside write is journaled first, and after a restart the crew asks the remote before it sends anything again. Kill the night at any point: it carries on where it stopped.</p>
         <pre class="code keep" data-copy><code>${esc(REHEARSAL.command)}</code></pre>
         <p class="label">Runs on the built-in fixtures: no key, no network.</p>
+        <p class="quiet cmd-note">That is one kill, seed ${REHEARSAL.seed}. The 20 kills in the tally came from <code>${esc(REHEARSAL.soakCommand)}</code>, and the control run from <code>${esc(REHEARSAL.controlCommand)}</code>. Both need no key either.</p>
         <p><a class="btn primary" href="/watch/#plug">Watch one run of it <span class="arrow" aria-hidden="true">→</span></a></p>
       </div>
       ${soakTally(data.journal, data.soak, data.control)}
@@ -186,8 +192,8 @@ export function home(data: SiteData): string {
     <div class="sec-split">
     <div>
     <p class="lead">The crew was built pull request by pull request, and each one had to pass the same SonarQube gate and Gitar review it now runs against your code. These numbers are read from the build journal.</p>
-    <div class="stamps">${stamp("MERGED", `${f.prs} pull requests`)}${stamp("REFUSED", `${f.gateFailed} times, until fixed`)}</div>
-    <p class="ledger">${f.fixed} review and gate findings fixed before merge. Lowest coverage on new code at merge: ${f.minCov === null ? "not recorded" : `${f.minCov.toFixed(1)}%`}. Tirion's cost to build it: $${f.usd.toFixed(2)}.</p>
+    <div class="stamps">${stamp("MERGED", `${f.prs} pull requests`)}${stamp("REFUSED", `SonarQube gate · ${f.gateFailed}`)}</div>
+    <p class="ledger">${f.fixed} review and gate findings fixed before merge. Lowest coverage on new code at merge: ${f.minCov === null ? "not recorded" : `${f.minCov.toFixed(1)}%`}. Tirion's cost to build it, every run counted: $${f.usd.toFixed(2)}.</p>
     <p class="label">Source: docs/build-journal.md · read ${esc(data.generatedAt.slice(0, 10))}</p>
     <p><a class="btn" href="/proof/">The benchmark and its negative result <span class="arrow" aria-hidden="true">→</span></a></p>
     </div>
