@@ -116,6 +116,32 @@ describe("parseNight", () => {
     expect(night?.log.some((l) => l.kind === "controller.heartbeat")).toBe(false);
   });
 
+  it("folds the Scout into one log line and keeps connection chatter out of the replay", () => {
+    const night = parseNight(
+      "e1",
+      [
+        ev({ ts: "2026-12-20T17:50:00Z", kind: "scout_started", repo: "acme/shop" }),
+        ev({ ts: "2026-12-20T17:50:01Z", kind: "sonar_part_unavailable", repo: "acme/shop" }),
+        ev({ ts: "2026-12-20T17:50:02Z", kind: "scout_done", repo: "acme/shop" }),
+        ev({ ts: "2026-12-20T17:51:00Z", kind: "scout_done", repo: "acme/shop" }),
+        ev({ ts: "2026-12-20T17:52:00Z", kind: "scout_done", repo: "acme/web" }),
+        ev({ ts: "2026-12-20T22:00:05Z", kind: "controller.planned" }),
+        ev({ ts: "2026-12-20T22:00:06Z", kind: "sonar_mcp_connected" }),
+        ev({
+          ts: "2026-12-20T22:01:00Z",
+          kind: "module_started",
+          repo: "acme/shop",
+          module: "core",
+        }),
+      ].join("\n"),
+    );
+    expect(night?.log.map((l) => l.kind)).toEqual([
+      "read 2 repositories",
+      "controller.planned",
+      "module_started",
+    ]);
+  });
+
   it("starts the night at its plan, not at the Scout's early reads, and skips run keys", () => {
     const night = parseNight(
       "e1",

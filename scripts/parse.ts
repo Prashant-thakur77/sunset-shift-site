@@ -116,7 +116,18 @@ function field(data: unknown, key: string): unknown {
 }
 
 /** Builds one night from its `events.jsonl`. Lines that are not JSON objects are skipped. */
-export function parseNight(epoch: string, jsonl: string, logLimit = 400): Night | null {
+/** Kinds too frequent to replay line by line: connection chatter and the Scout's per-repository reads. */
+const QUIET_KINDS = new Set([
+  "controller.heartbeat",
+  "sonar_part_unavailable",
+  "sonar_mcp_connected",
+  "reactor_read",
+  "clone_refreshed",
+  "clone_done",
+  "scout_started",
+]);
+
+export function parseNight(epoch: string, jsonl: string, logLimit = 1500): Night | null {
   const modules = new Map<string, NightModule>();
   // Tool events can name a run key as their repository; only a module the controller handled is one.
   const handled = new Set<string>();
@@ -125,6 +136,8 @@ export function parseNight(epoch: string, jsonl: string, logLimit = 400): Night 
   let clockOut: string | null = null;
   let sunrise: string | null = null;
   let spentUsd: number | null = null;
+  // Before the plan the Scout reads the fleet; the replay shows that as one line, not thousands.
+  const scouted = new Set<string>();
   for (const raw of jsonl.split("\n")) {
     if (raw.trim() === "") continue;
     let event: RawEvent;
@@ -140,8 +153,16 @@ export function parseNight(epoch: string, jsonl: string, logLimit = 400): Night 
     if (ts === null || kind === null) continue;
     first ??= ts;
     // The Scout reads the fleet before the window opens; the night itself starts with its plan.
-    if (kind === "controller.planned") clockOut ??= ts;
     const repo = str(event.repo);
+    if (kind === "controller.planned" && clockOut === null) {
+      clockOut = ts;
+      if (scouted.size > 0)
+        log.push({ ts, agent: "scout", kind: `read ${scouted.size} repositories`, where: "" });
+    }
+    if (clockOut === null) {
+      if (kind === "scout_done" && repo !== null) scouted.add(repo);
+      continue;
+    }
     const module = str(event.module);
     if (kind === "controller.night_ended") sunrise = ts;
     if (kind === "controller.heartbeat") {
@@ -168,7 +189,7 @@ export function parseNight(epoch: string, jsonl: string, logLimit = 400): Night 
       }
       modules.set(key, entry);
     }
-    if (log.length < logLimit && kind !== "controller.heartbeat") {
+    if (log.length < logLimit && !QUIET_KINDS.has(kind)) {
       log.push({
         ts,
         agent: str(event.agent) ?? "",
