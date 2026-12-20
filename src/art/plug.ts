@@ -10,7 +10,7 @@ export function plugStrip(): string {
   const stops = r.stops
     .map(
       (s, i) =>
-        `<li class="pl-stop" data-tone="${s.tone}" style="--i:${i}"><span class="pl-lamp" aria-hidden="true"></span><span class="pl-step label">${esc(s.step)}</span><span class="pl-says">${esc(s.says)}</span></li>`,
+        `<li class="pl-stop" data-tone="${s.tone}" style="--i:${i}"><span class="pl-lamp" aria-hidden="true"></span><span class="pl-step label">${esc(s.label)}</span><span class="pl-says">${esc(s.says)}</span></li>`,
     )
     .join("");
   return `<div class="plug" data-plug>
@@ -25,7 +25,7 @@ export function plugStrip(): string {
     <button class="btn primary" type="button" data-plug-run>Pull the plug</button>
     <pre class="code pl-cmd" data-copy><code>${esc(r.command)}</code></pre>
   </div>
-  <p class="label pl-src">Run ${esc(r.ranAt)}, seed ${r.seed}, on the built-in fixtures, three repositories named for how their night ends (o/merged, o/parked, o/refused). The remote and Tirion are local stand-ins: no key, no network. Run the same command and get the same kill.</p>
+  <p class="label pl-src">Run ${esc(r.ranAt)}, seed ${r.seed}, on the built-in fixtures, three repositories, A, B and C, each built to end its night a different way: merged, parked, refused. The remote and Tirion are local stand-ins: no key, no network. Run the same command and get the same kill.</p>
 </div>`;
 }
 

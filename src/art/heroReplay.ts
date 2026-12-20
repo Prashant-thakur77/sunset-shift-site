@@ -6,7 +6,7 @@ const SVG = "http://www.w3.org/2000/svg";
 /** What the line under the board says at each moment of the replay, from the kill test's own log. */
 function says(step: string): string {
   const s = REHEARSAL.stops.find((x) => x.step === step);
-  return s === undefined ? "" : `${s.step}: ${s.says}`;
+  return s === undefined ? "" : `${s.label}: ${s.says}`;
 }
 
 function el<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string>) {
@@ -82,7 +82,7 @@ export function wireHeroReplay(reduced: boolean): void {
     }
   };
   resetStops();
-  mergedLamp?.setAttribute("fill", "var(--amber)");
+  mergedLamp?.setAttribute("fill", unlit);
 
   const pos = { d: 0 };
   const move = () => {
@@ -101,21 +101,22 @@ export function wireHeroReplay(reduced: boolean): void {
   // The mark is drawn at the board's own scale, so the phone board (drawn larger) gets a larger mark.
   const k = Number(path.dataset.r ?? "7") / 7;
   mark.append(
+    // Left of the cut, in the open space under the sidings, clear of the gate lamps.
     el("rect", {
-      x: String(cut.x - 46 * k),
-      y: String(cut.y - 46 * k),
-      width: String(92 * k),
+      x: String(cut.x - 104 * k),
+      y: String(cut.y - 30 * k),
+      width: String(84 * k),
       height: String(24 * k),
       rx: "3",
     }),
   );
   const t = el("text", {
-    x: String(cut.x),
-    y: String(cut.y - 29 * k),
+    x: String(cut.x - 62 * k),
+    y: String(cut.y - 13 * k),
     "text-anchor": "middle",
     "font-size": String(13 * k),
   });
-  t.textContent = "SIGKILL";
+  t.textContent = "KILLED";
   mark.append(t);
   svg.append(mark);
 
@@ -187,7 +188,7 @@ export function wireHeroReplay(reduced: boolean): void {
   fig.querySelector<HTMLButtonElement>("[data-hero-again]")?.addEventListener("click", () => {
     for (const g of gates) g.setAttribute("fill", unlit);
     resetStops();
-    mergedLamp?.setAttribute("fill", "var(--amber)");
+    mergedLamp?.setAttribute("fill", unlit);
     gsap.set(token, { opacity: 1 });
     pos.d = 0;
     move();

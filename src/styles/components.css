@@ -3611,3 +3611,8 @@ pre.code[data-copy] code {
 .il-frame .il-stamp {
   font-size: clamp(20px, 2.2vw, 30px);
 }
+@media (max-width: 599px) {
+  .hr-say {
+    min-height: 4.6em;
+  }
+}

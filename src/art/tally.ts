@@ -110,18 +110,18 @@ export function soakTally(
         ? ""
         : ` Back up in ${med.toFixed(1)} s at the median, ${max.toFixed(1)} s at worst.`;
     return `<figure class="soak" data-reveal>
-  ${csvRow("With the journal and the reconcile step", soak, "ok")}
-  ${csvRow("Control run, reconcile turned off", control, "bad")}
+  ${csvRow("With the journal, asking the remote before any resend", soak, "ok")}
+  ${csvRow("Control run, asking turned off", control, "bad")}
   <p class="k-detail" aria-live="polite" data-kill-detail>Tap a cross to read which kill it was.</p>
-  <figcaption class="label">Each cross is one SIGKILL, from seed ${seed ?? "?"}: of the whole crew, one agent or the Tirion worker, before, during or after a write. Tap or hover a cross for its details; with a keyboard, tab to a row and use the arrow keys.${timing} From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>
+  <figcaption class="label">Each cross is one hard kill (SIGKILL), from seed ${seed ?? "?"}: of the whole crew, one agent or the Tirion worker, before, during or after a write. Tap or hover a cross for its details; with a keyboard, tab to a row and use the arrow keys.${timing} From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>
 </figure>`;
   }
   const s = readSoak(journal);
   if (s === null) return "";
   return `<figure class="soak" data-reveal>
-  ${killRow("With the journal and the reconcile step", s.soak, "ok")}
-  ${killRow("Control run, reconcile turned off", s.control, "bad")}
-  <figcaption class="label">Each cross is one SIGKILL of the night controller${s.seed === null ? "" : `, seed ${s.seed}`}. Red lamps count the writes that went out twice. From the build journal, pull request #${s.pr}.</figcaption>
+  ${killRow("With the journal, asking the remote before any resend", s.soak, "ok")}
+  ${killRow("Control run, asking turned off", s.control, "bad")}
+  <figcaption class="label">Each cross is one hard kill (SIGKILL) of the night controller${s.seed === null ? "" : `, seed ${s.seed}`}. Red lamps count the writes that went out twice. From the build journal, pull request #${s.pr}.</figcaption>
 </figure>`;
 }
 

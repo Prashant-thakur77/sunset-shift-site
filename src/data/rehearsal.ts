@@ -4,7 +4,10 @@
  * below; the fixtures, the remote and Tirion are local stand-ins, so no key and no network is used.
  */
 export interface RehearsalStop {
+  /** The step's name in the run's own log. */
   step: string;
+  /** The same step in plain words, as the site shows it. */
+  label: string;
   says: string;
   tone: "done" | "cut" | "back" | "ask" | "merged" | "parked" | "refused";
 }
@@ -24,13 +27,48 @@ export const REHEARSAL = {
   repeated: 0,
   lost: 0,
   stops: [
-    { step: "characterize", says: "Old behaviour recorded", tone: "done" },
-    { step: "codemod", says: "Recipes applied", tone: "done" },
-    { step: "gatekeep", says: "Killed while opening the pull request", tone: "cut" },
-    { step: "restart", says: "Same night started again", tone: "back" },
-    { step: "reconcile", says: "Asked the remote: already open. Not sent again", tone: "ask" },
-    { step: "o/merged · core", says: "Merged once, receipt written", tone: "merged" },
-    { step: "o/parked · core", says: "Parked: its own tests were red", tone: "parked" },
-    { step: "o/refused · core", says: "Refused: 3 tests fewer", tone: "refused" },
+    {
+      step: "characterize",
+      label: "Record",
+      says: "How the old code behaves, written down first",
+      tone: "done",
+    },
+    { step: "codemod", label: "Rewrite", says: "Java 17 recipes applied", tone: "done" },
+    {
+      step: "gatekeep",
+      label: "Killed",
+      says: "The whole crew stopped while opening the pull request",
+      tone: "cut",
+    },
+    {
+      step: "restart",
+      label: "Restart",
+      says: "The same night picks up from its journal",
+      tone: "back",
+    },
+    {
+      step: "reconcile",
+      label: "Ask first",
+      says: "The pull request is already open, so it is not sent again",
+      tone: "ask",
+    },
+    {
+      step: "o/merged · core",
+      label: "Repo A",
+      says: "Merged once, receipt written",
+      tone: "merged",
+    },
+    {
+      step: "o/parked · core",
+      label: "Repo B",
+      says: "Parked: its own tests were red before we started",
+      tone: "parked",
+    },
+    {
+      step: "o/refused · core",
+      label: "Repo C",
+      says: "Refused: the patch left 3 fewer tests",
+      tone: "refused",
+    },
   ] satisfies RehearsalStop[],
 } as const;
