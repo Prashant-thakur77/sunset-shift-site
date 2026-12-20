@@ -100,17 +100,13 @@ function heroBoard(data: SiteData): string {
           .map((m, i) => ({ id: String(i + 1).padStart(2, "0"), label: m.module, state: m.state }));
   const caption =
     n === null
-      ? "The board lights from a real night's log. None has run yet, so every section is dark."
+      ? "Every module passes these seven stations. The board lights from a real night's log; none has run yet, so every section is dark."
       : `Night ${n.epoch}, as logged. Green merged, red refused, yellow parked.`;
   return `<figure class="hero-art">${board(sections, 720, { cls: "board-d", sun: true })}${board(sections, 720, { fontSize: 25, rowH: 58, cls: "board-m", sun: true })}<figcaption class="label">${esc(caption)}</figcaption></figure>`;
 }
 
 export function home(data: SiteData): string {
   const f = buildFacts(data);
-  const stations = STATIONS.map(
-    (s, i) =>
-      `<li class="st-stop" data-reveal><h3 class="st-plate"><span class="st-no">${String(i + 1).padStart(2, "0")}</span>${s.name}</h3><p class="quiet">${s.does}</p></li>`,
-  ).join("");
   const gates = GATE_ROWS.map((g, i) => {
     const person = g.code === "AP";
     const lamp = person ? "lv-lamp is-wait" : "lv-lamp";
@@ -154,15 +150,6 @@ export function home(data: SiteData): string {
       ${leverMarkup("home-lever")}
       <dl class="leads-dl">${leads}</dl>
     </div>
-  </div>
-</section>
-
-<section class="section" id="route" aria-labelledby="route-h">
-  <div class="wrap">
-    <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>One night</span></div>
-    <h2 class="h1" id="route-h" data-split>Seven stations, every module.</h2>
-    <ol class="st-track" aria-label="The seven stations, in order">${stations}</ol>
-    <p><a class="btn" href="/night/">How a night runs <span class="arrow" aria-hidden="true">→</span></a></p>
   </div>
 </section>
 

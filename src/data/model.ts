@@ -83,6 +83,15 @@ export interface ChaosKill {
   lost: number;
 }
 
+/** The night window and limits, from `config/nightly.json`. */
+export interface NightlyLimits {
+  timezone: string;
+  start: string;
+  end: string;
+  maxModules: number;
+  maxAttempts: number;
+}
+
 export interface SiteData {
   generatedAt: string;
   source: string;
@@ -91,4 +100,5 @@ export interface SiteData {
   runs: TirionRun[];
   soak: ChaosKill[];
   control: ChaosKill[];
+  nightly: NightlyLimits | null;
 }

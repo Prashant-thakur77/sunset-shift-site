@@ -5,6 +5,7 @@ import type {
   LogLine,
   ModuleState,
   Night,
+  NightlyLimits,
   NightModule,
   TirionRun,
   TirionUse,
@@ -227,4 +228,25 @@ export function parseChaos(text: string): ChaosKill[] {
     });
   }
   return kills;
+}
+
+/** The night window and limits from `config/nightly.json`; null when the file is missing or unreadable. */
+export function parseNightly(text: string | null): NightlyLimits | null {
+  if (text === null) return null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof raw !== "object" || raw === null) return null;
+  const o = raw as Record<string, unknown>;
+  const str = (k: string) => (typeof o[k] === "string" ? (o[k] as string) : null);
+  const num = (k: string) => (typeof o[k] === "number" ? (o[k] as number) : null);
+  const start = str("start");
+  const end = str("end");
+  const maxModules = num("maxModulesPerNight");
+  const maxAttempts = num("maxAttemptsPerModule");
+  if (start === null || end === null || maxModules === null || maxAttempts === null) return null;
+  return { timezone: str("timezone") ?? "UTC", start, end, maxModules, maxAttempts };
 }

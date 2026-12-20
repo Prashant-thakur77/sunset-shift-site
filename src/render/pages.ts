@@ -1,5 +1,6 @@
 import { capPlay } from "../art/cap.ts";
 import { blockInstrument, coverageGauge, lineToken, stationClock } from "../art/instruments.ts";
+import { killPoints } from "../art/kill.ts";
 import { leverMarkup } from "../art/lever.ts";
 import { plugStrip } from "../art/plug.ts";
 import { runStrip } from "../art/runs.ts";
@@ -8,6 +9,7 @@ import { esc, prose } from "../art/svg.ts";
 import { benchGrid, registerPlate, soakTally } from "../art/tally.ts";
 import { board, type Section } from "../art/track.ts";
 import type { JournalEntry, SiteData } from "../data/model.ts";
+import { REHEARSAL } from "../data/rehearsal.ts";
 import { buildFacts } from "./facts.ts";
 import { GATE_ROWS, STATIONS } from "./home.ts";
 import { REPO_URL } from "./site.ts";
@@ -54,8 +56,8 @@ ${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The cre
   ${sectionHead("Section 03 · Limits")}
   <h2 class="h2" data-split>It stops before you would.</h2>
   <dl class="facts">
-    <div data-reveal><dt class="label">Modules a night, at most</dt><dd class="num">20</dd></div>
-    <div data-reveal><dt class="label">Attempts per module</dt><dd class="num">3</dd></div>
+    <div data-reveal><dt class="label">Modules a night, at most</dt><dd class="num">${data.nightly?.maxModules ?? "–"}</dd></div>
+    <div data-reveal><dt class="label">Attempts per module</dt><dd class="num">${data.nightly?.maxAttempts ?? "–"}</dd></div>
     <div data-reveal><dt class="label">Soft stop, share of the cap</dt><dd class="num">80%</dd></div>
     <div data-reveal><dt class="label">Nights a module is carried over</dt><dd class="num">3</dd></div>
   </dl>
@@ -71,7 +73,6 @@ ${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The cre
 <section class="section"><div class="wrap">
   ${sectionHead("Section 04 · Pulling the plug")}
   <h2 class="h2" data-split>Kill it anywhere. It finishes the night.</h2>
-  <div class="sec-split">
   <div>
   <div class="prose">
     <p>Every outside write (a pushed branch, a pull request, a chat message, an email) goes through one function that writes a journal entry first and asks the remote afterwards whether it happened. A restart never sends the same thing twice.</p>
@@ -79,8 +80,7 @@ ${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The cre
   </div>
   <p class="btns"><a class="btn primary" href="/watch/#plug">See one run of it <span class="arrow" aria-hidden="true">→</span></a> <a class="btn" href="${REPO_URL}/blob/main/packages/crew/src/night.kill.test.ts">Read the kill test <span class="arrow" aria-hidden="true">→</span></a></p>
   </div>
-  ${soakTally(data.journal, data.soak, data.control)}
-  </div>
+  ${killPoints()}
 </div></section>
 </main>`;
 }
@@ -134,19 +134,25 @@ ${pageHead("The gates", "Nothing merges on one opinion.", "Five checks and a per
 /* ---------- Proof (dawn) ---------- */
 export function proof(data: SiteData): string {
   const f = buildFacts(data);
+  const read = esc(data.generatedAt.slice(0, 10));
+  const kills = data.soak.length;
+  const twice = data.soak.reduce((sum, k) => sum + k.repeated, 0);
+  const controlTwice = data.control.reduce((sum, k) => sum + k.repeated, 0);
   return `<main id="main">
 ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this page is read from a file in the repository when the site is built. If a number is not there yet, the page says so instead of guessing.", coverageGauge(f.minCov, f.prs))}
 <section class="section"><div class="wrap">
-  ${sectionHead("Section 01 · The benchmark")}
-  <h2 class="h2" data-split>30 repositories nobody picked by hand.</h2>
+  ${sectionHead("Section 01 · Pull the plug")}
+  <h2 class="h2" data-split>${kills} kills. ${twice} writes sent twice.</h2>
   <div class="sec-split">
   <div>
   <div class="prose">
-    <p>The sample is drawn with a published seed from the Java 8 repositories of MigrationBench's selected set, leaving out any whose licence does not allow forking. Three arms run on the same checkouts, time limits and cost limits: the recipes alone, one Tirion run without the crew, and Sunset Shift. MigrationBench's own evaluator scores all three; the crew never grades itself.</p>
+    <p>The soak kills the whole crew, one of its agents, or the Tirion worker under it, before, during or after an outside write, at a moment drawn from a seed. After every kill the same night starts again. With the journal on, the crew asks the remote before it sends anything a second time. With it off, the control run repeats ${controlTwice} writes in ${data.control.length} kills.</p>
+    <p>You can run one kill yourself. It uses the built-in fixtures, a local remote and a stand-in for Tirion: no key, no network.</p>
   </div>
-  <div class="pending" data-reveal>${stamp("PARKED", "waiting for the run")}<p>The benchmark has not run yet. Its results, the interval over repositories and the measure where Sunset Shift does worst appear here when <code>results/</code> exists.</p></div>
+  <pre class="code keep" data-copy><code>${esc(REHEARSAL.command)}</code></pre>
+  <p class="label">Source: results/chaos.csv, results/chaos-control.csv · read ${read}</p>
   </div>
-  ${benchGrid(30)}
+  ${soakTally(data.journal, data.soak, data.control)}
   </div>
 </div></section>
 <section class="section"><div class="wrap">
@@ -159,8 +165,22 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
     <div data-reveal><dt class="label">Tirion runs, failed ones included</dt><dd class="num">${f.runs}</dd></div>
     <div data-reveal><dt class="label">Tirion cost to build it</dt><dd class="num">$${f.usd.toFixed(2)}</dd></div>
   </dl>
-  <p class="label">Source: docs/build-journal.md · read ${esc(data.generatedAt.slice(0, 10))}</p>
+  <div class="cov-wrap" data-reveal>${coverageStrip(data.journal)}</div>
+  <p class="label">Source: docs/build-journal.md, docs/tirion-runs.md · read ${read}</p>
   <p><a class="btn" href="/built/">Every pull request <span class="arrow" aria-hidden="true">→</span></a></p>
+</div></section>
+<section class="section"><div class="wrap">
+  ${sectionHead("Section 03 · The benchmark")}
+  <h2 class="h2" data-split>30 repositories nobody picked by hand.</h2>
+  <div class="sec-split">
+  <div>
+  <div class="prose">
+    <p>The sample is drawn with a published seed from the Java 8 repositories of MigrationBench's selected set, leaving out any whose licence does not allow forking. Three arms run on the same checkouts, time limits and cost limits: the recipes alone, one Tirion run without the crew, and Sunset Shift. MigrationBench's own evaluator scores all three; the crew never grades itself.</p>
+  </div>
+  <div class="pending" data-reveal>${stamp("PARKED", `not run as of ${read}`)}<p>The benchmark has not run yet. Its results, the interval over repositories and the measure where Sunset Shift does worst appear here when <code>results/</code> holds them.</p></div>
+  </div>
+  ${benchGrid(30)}
+  </div>
 </div></section>
 </main>`;
 }

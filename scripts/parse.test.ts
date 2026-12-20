@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { parseChaos, parseJournal, parseNight, parseRuns, parseTirion } from "./parse.ts";
+import {
+  parseChaos,
+  parseJournal,
+  parseNight,
+  parseNightly,
+  parseRuns,
+  parseTirion,
+} from "./parse.ts";
 
 const JOURNAL = `# Build journal
 
@@ -166,5 +173,30 @@ describe("parseChaos", () => {
         lost: 0,
       },
     ]);
+  });
+});
+
+describe("parseNightly", () => {
+  it("reads the window and limits", () => {
+    const text = JSON.stringify({
+      timezone: "UTC",
+      start: "22:00",
+      end: "05:00",
+      maxModulesPerNight: 120,
+      maxAttemptsPerModule: 3,
+    });
+    expect(parseNightly(text)).toEqual({
+      timezone: "UTC",
+      start: "22:00",
+      end: "05:00",
+      maxModules: 120,
+      maxAttempts: 3,
+    });
+  });
+
+  it("gives null for a missing, broken or incomplete file", () => {
+    expect(parseNightly(null)).toBeNull();
+    expect(parseNightly("{")).toBeNull();
+    expect(parseNightly(JSON.stringify({ start: "22:00" }))).toBeNull();
   });
 });
