@@ -180,7 +180,7 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
   <div class="sec-split">
   <div>
   <div class="prose">
-    <p>The sample is drawn with a published seed from the Java 8 repositories of MigrationBench's selected set, leaving out any whose licence does not allow forking. Three arms run on the same checkouts, time limits and cost limits: the recipes alone, one Tirion run without the crew, and Sunset Shift. MigrationBench's own evaluator scores all three; the crew never grades itself.</p>
+    <p>The sample is drawn with a published seed from the Java 8 repositories of MigrationBench's selected set, leaving out any whose licence does not allow forking. Three setups run on the same checkouts, time limits and cost limits: the recipes alone, one Tirion run without the crew, and Sunset Shift. MigrationBench's own evaluator scores all three; the crew never grades itself.</p>
   </div>
   <div class="pending" data-reveal>${stamp("PARKED", `not run as of ${read}`)}<p>The benchmark has not run yet. Its results, the interval over repositories and the measure where Sunset Shift does worst appear here when <code>results/</code> holds them.</p></div>
   </div>

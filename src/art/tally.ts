@@ -145,7 +145,7 @@ export function benchArms(repos: number): string {
   ).join("");
   return `<figure class="bench-arms" data-reveal>
   <ol class="ba">${rows}</ol>
-  <figcaption class="label">${BENCH_ARMS.length} arms × ${repos} repositories, same checkouts, same time and cost limits.</figcaption>
+  <figcaption class="label">${BENCH_ARMS.length} setups × ${repos} repositories, same checkouts, same time and cost limits.</figcaption>
 </figure>`;
 }
 

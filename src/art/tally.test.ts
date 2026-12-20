@@ -50,7 +50,7 @@ describe("tallies from the journal", () => {
 
   it("draws the benchmark dark and the register plate from facts", () => {
     expect(benchArms(30).match(/<li /g)).toHaveLength(3);
-    expect(benchArms(30)).toContain("3 arms × 30 repositories");
+    expect(benchArms(30)).toContain("3 setups × 30 repositories");
     expect(
       registerPlate({ prs: 23, gateFailed: 4, findings: 101, fixed: 80, runs: 143 }),
     ).toContain(">23<");
