@@ -176,7 +176,8 @@ export function wireGauge(root: ParentNode = document): void {
 
 /* ---------- Station clock (Watch a night) ---------- */
 
-const hDeg = (h: number, m: number) => ((h % 12) + m / 60) * 30;
+/** The hour hand goes round once a day: a 24-hour dial, so the night window has one place on it. */
+const hDeg = (h: number, m: number) => ((h % 24) + m / 60) * 15;
 
 /** A station clock with the night window shaded; the hands are set by `wireStationClock`. */
 export function stationClock(start: string, end: string, tz: string): string {
@@ -198,21 +199,28 @@ export function stationClock(start: string, end: string, tz: string): string {
       `<circle cx="${f1(x)}" cy="${f1(y)}" r="${big ? 5 : 1.6}" class="${big ? "c-h" : "c-m"}"/>`,
     );
   }
-  // The shaded window covers at most twelve hours of the dial.
-  const shade = span >= 720 ? "" : `<path d="${band(cx, cy, 60, 88, a0, a1)}" class="c-night"/>`;
+  const shade = span === 0 ? "" : `<path d="${band(cx, cy, 60, 88, a0, a1)}" class="c-night"/>`;
+  // Four hours numbered on the 24-hour ring, inside the band.
+  const hours = [0, 6, 12, 18]
+    .map((h) => {
+      const [x, y] = at(cx, cy, 46, h * 15);
+      return `<text x="${f1(x)}" y="${f1(y + 4.5)}" class="c-w c-hn" text-anchor="middle">${String(h).padStart(2, "0")}</text>`;
+    })
+    .join("");
   return `<div class="instr sclock" data-sclock data-tz="${esc(tz)}">
-  <svg viewBox="0 0 300 300" class="instr-svg" role="img" aria-label="Station clock. The shaded arc is the night window, ${esc(start)} to ${esc(end)} ${esc(tz)}.">
+  <svg viewBox="0 0 300 300" class="instr-svg" role="img" aria-label="Station clock with a 24-hour hour hand. The shaded arc is the night window, ${esc(start)} to ${esc(end)} ${esc(tz)}.">
     <circle cx="${cx}" cy="${cy}" r="128" class="i-rim"/>
     <circle cx="${cx}" cy="${cy}" r="118" class="i-face"/>
     ${shade}
     ${marks.join("")}
-    <g class="c-hh"><path d="M${cx - 7} ${cy + 14} L${cx - 2.5} ${cy - 64} L${cx} ${cy - 70} L${cx + 2.5} ${cy - 64} L${cx + 7} ${cy + 14} Z" class="c-hand"/></g>
+    ${hours}
+    <g class="c-hh"><path d="M${cx - 7} ${cy + 14} L${cx - 2.5} ${cy - 30} L${cx} ${cy - 36} L${cx + 2.5} ${cy - 30} L${cx + 7} ${cy + 14} Z" class="c-hand"/></g>
     <g class="c-mh"><path d="M${cx - 5.5} ${cy + 16} L${cx - 1.8} ${cy - 96} L${cx} ${cy - 102} L${cx + 1.8} ${cy - 96} L${cx + 5.5} ${cy + 16} Z" class="c-hand"/></g>
     <g class="c-sh"><line x1="${cx}" y1="${cy + 18}" x2="${cx}" y2="${cy - 92}" class="c-sec"/></g>
-    <text x="${cx}" y="${cy + 58}" class="c-tz c-halo" text-anchor="middle">${esc(tz)}</text>
+    <text x="${cx}" y="${cy + 30}" class="c-tz c-halo" text-anchor="middle">${esc(tz)}</text>
     <circle cx="${cx}" cy="${cy}" r="6" class="i-hub"/>
   </svg>
-  <p class="label instr-cap"><span class="c-key" aria-hidden="true"></span>Shaded: the night, ${esc(start)} to ${esc(end)} ${esc(tz)}.<br><span data-sclock-say></span></p>
+  <p class="label instr-cap"><span class="c-key" aria-hidden="true"></span>24-hour dial. Shaded: the night, ${esc(start)} to ${esc(end)} ${esc(tz)}.<br><span data-sclock-say></span></p>
 </div>`;
 }
 
