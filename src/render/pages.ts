@@ -356,7 +356,7 @@ export function built(data: SiteData): string {
         e.coverage === null ? 0 : Math.max(0, Math.min(100, ((e.coverage - 60) / 40) * 100));
       const cov =
         e.coverage === null
-          ? `<span class="m-cov none" title="Coverage not stated in the journal">–</span>`
+          ? `<span class="m-cov none" title="The gate result is in the journal; the coverage figure was not written down"><i aria-hidden="true"></i>not noted</span>`
           : `<span class="m-cov${e.gateFailed ? " refused" : ""}"><i aria-hidden="true"><b style="width:${fill.toFixed(1)}%"></b></i>${e.coverage.toFixed(1)}%</span>`;
       const meta = [
         cov,

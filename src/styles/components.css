@@ -913,8 +913,8 @@ pre.code code {
 }
 .entry summary {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
-  grid-template-areas: "no title chip" "no meta meta";
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-areas: "no title" "no meta" "no chip";
   gap: 4px var(--s4);
   align-items: baseline;
   padding: var(--s5) 0;
@@ -948,6 +948,8 @@ pre.code code {
 }
 .entry .chip {
   grid-area: chip;
+  justify-self: start;
+  margin-top: 6px;
 }
 .chip {
   font-family: var(--mono);
@@ -968,6 +970,10 @@ pre.code code {
   .entry summary {
     grid-template-columns: 64px minmax(0, 1fr) auto auto;
     grid-template-areas: "no title meta chip";
+  }
+  .entry .chip {
+    justify-self: end;
+    margin-top: 0;
   }
   .entry-body {
     padding-left: calc(64px + var(--s4));
@@ -2422,6 +2428,9 @@ pre.code[data-copy] {
   gap: 10px;
   color: var(--text);
 }
+.m-cov.none {
+  color: var(--quiet);
+}
 .m-cov i {
   position: relative;
   width: 72px;
@@ -2453,7 +2462,7 @@ pre.code[data-copy] {
 @media (min-width: 900px) {
   .entry-meta {
     display: grid;
-    grid-template-columns: 150px 72px 120px;
+    grid-template-columns: 170px 72px 120px;
     white-space: nowrap;
     gap: var(--s5);
     justify-items: start;

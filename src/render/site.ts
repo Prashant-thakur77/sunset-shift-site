@@ -100,12 +100,12 @@ export function footer(data: SiteData, path = "/"): string {
           tone: night.counts.refused > 0 ? "refused" : "merged",
         };
   const rows: FlapRow[] = [
-    { time: "22:00", dest: "Night shift", via: "Java 8 → 17", status: "On time", tone: "quiet" },
+    { time: "22:00", dest: "Night shift", via: "Java 8 → 17", status: "Nightly", tone: "quiet" },
     {
       time: "05:00",
       dest: "Sunrise report",
       via: "Your inbox",
-      status: "On time",
+      status: "Nightly",
       tone: "quiet",
     },
     last,
