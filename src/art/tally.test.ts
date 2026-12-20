@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { JournalEntry } from "../data/model.ts";
-import { benchGrid, readSoak, registerPlate, soakTally } from "./tally.ts";
+import { benchArms, readSoak, registerPlate, soakTally } from "./tally.ts";
 
 const entry = (pr: number, findings: JournalEntry["findings"]): JournalEntry => ({
   pr,
@@ -49,8 +49,8 @@ describe("tallies from the journal", () => {
   });
 
   it("draws the benchmark dark and the register plate from facts", () => {
-    expect(benchGrid(30).match(/<li /g)).toHaveLength(90);
-    expect(benchGrid(30)).toContain("none run yet");
+    expect(benchArms(30).match(/<li /g)).toHaveLength(3);
+    expect(benchArms(30)).toContain("3 arms × 30 repositories");
     expect(
       registerPlate({ prs: 23, gateFailed: 4, findings: 101, fixed: 80, runs: 143 }),
     ).toContain(">23<");

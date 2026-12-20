@@ -125,18 +125,27 @@ export function soakTally(
 </figure>`;
 }
 
-export const BENCH_ARMS = ["Recipes alone", "One Tirion run", "Sunset Shift"] as const;
+export const BENCH_ARMS = [
+  { name: "Recipes alone", does: "The OpenRewrite Java 17 recipes, nothing else." },
+  {
+    name: "One Tirion run",
+    does: "A single coding-agent run on the whole repository, no crew around it.",
+  },
+  {
+    name: "Sunset Shift",
+    does: "The full crew: one module at a time, five checks, a person's yes.",
+  },
+] as const;
 
-/** The benchmark's shape: three arms over the same repositories, every cell still dark. */
-export function benchGrid(repos: number): string {
-  const cells = Array.from({ length: repos }, (_, i) => `<li style="--i:${i}"></li>`).join("");
+/** The benchmark's three arms, each still waiting for its first scored run. */
+export function benchArms(repos: number): string {
   const rows = BENCH_ARMS.map(
-    (a) =>
-      `<div class="bg-row"><p class="label">${esc(a)}</p><ol class="bg-cells" aria-hidden="true">${cells}</ol></div>`,
+    (a, i) =>
+      `<li class="ba-row"><span class="ba-no num">${i + 1}</span><span class="ba-name">${esc(a.name)}</span><span class="ba-does">${esc(a.does)}</span><span class="ba-state label">Not run</span></li>`,
   ).join("");
-  return `<figure class="bench" data-reveal>
-  <div class="bg-rows" role="img" aria-label="${BENCH_ARMS.length} arms by ${repos} repositories, none run yet">${rows}</div>
-  <figcaption class="label">${BENCH_ARMS.length * repos} runs, same checkouts, same limits. Lit when scored: green migrated, red not.</figcaption>
+  return `<figure class="bench-arms" data-reveal>
+  <ol class="ba">${rows}</ol>
+  <figcaption class="label">${BENCH_ARMS.length} arms × ${repos} repositories, same checkouts, same time and cost limits.</figcaption>
 </figure>`;
 }
 

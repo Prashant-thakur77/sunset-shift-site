@@ -2276,38 +2276,61 @@ pre.code[data-copy] {
   padding-top: var(--s4);
 }
 
-/* The benchmark grid: arms by repositories, dark until scored */
-.bench {
-  margin: 0;
-  display: grid;
-  gap: var(--s5);
-  padding: var(--s6) var(--s5);
-  border: 1px dashed var(--line-strong);
-  border-radius: 10px;
+/* The benchmark's three arms, set as a ledger until they are scored */
+.bench-arms {
+  margin: var(--s6) 0 0;
 }
-.bg-rows {
-  display: grid;
-  gap: var(--s5);
-}
-.bg-row .label {
-  margin: 0 0 var(--s2);
-}
-.bg-cells {
+.ba {
   list-style: none;
   margin: 0;
   padding: 0;
+  border-top: 1px solid var(--line-strong);
+}
+.ba-row {
   display: grid;
-  grid-template-columns: repeat(15, minmax(0, 1fr));
-  gap: 5px;
+  grid-template-columns: 2.2em minmax(0, 13em) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s4);
+  padding: var(--s4) 0;
+  border-bottom: 1px dashed var(--line-strong);
 }
-.bg-cells li {
-  aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--line-strong);
-  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.06), transparent 60%);
-}
-.bench figcaption {
+.ba-no {
   color: var(--quiet);
+}
+.ba-name {
+  font-weight: 800;
+  font-stretch: 62%;
+  font-size: clamp(20px, 2vw, 26px);
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.ba-does {
+  color: var(--quiet);
+}
+.ba-state {
+  color: var(--amber);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 2px 8px;
+}
+@media (max-width: 699px) {
+  .ba-row {
+    grid-template-columns: 2.2em minmax(0, 1fr) auto;
+  }
+  .ba-does {
+    grid-column: 2 / -1;
+  }
+  .ba-state {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+.ba-state {
+  white-space: nowrap;
+}
+.bench-arms figcaption {
+  color: var(--quiet);
+  margin-top: var(--s3);
 }
 
 /* The register plate on the build page */

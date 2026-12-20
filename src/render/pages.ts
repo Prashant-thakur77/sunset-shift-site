@@ -8,7 +8,7 @@ import { runStrip } from "../art/runs.ts";
 import { stamp } from "../art/stamp.ts";
 import { nightStrip } from "../art/strip.ts";
 import { esc, prose } from "../art/svg.ts";
-import { benchGrid, registerPlate, soakTally } from "../art/tally.ts";
+import { benchArms, registerPlate, soakTally } from "../art/tally.ts";
 import { board, type Section, sidingLabel } from "../art/track.ts";
 import type { JournalEntry, SiteData } from "../data/model.ts";
 import { REHEARSAL } from "../data/rehearsal.ts";
@@ -177,7 +177,7 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
 </div></section>
 <section class="section"><div class="wrap">
   ${sectionHead("Section 03 · The benchmark")}
-  <h2 class="h2" data-split>30 repositories nobody picked by hand.</h2>
+  <h2 class="h2" data-split>Thirty repositories, drawn by a seed.</h2>
   <div class="sec-split">
   <div>
   <div class="prose">
@@ -185,7 +185,7 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
   </div>
   <div class="pending" data-reveal>${stamp("PARKED", `not run as of ${read}`)}<p>The benchmark has not run yet. Its results, the interval over repositories and the measure where Sunset Shift does worst appear here when <code>results/</code> holds them.</p></div>
   </div>
-  ${benchGrid(30)}
+  ${benchArms(30)}
   </div>
 </div></section>
 </main>`;
