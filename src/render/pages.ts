@@ -151,7 +151,12 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
     <p>You can run one kill yourself. It uses the built-in fixtures, a local remote and a stand-in for Tirion: no key, no network.</p>
   </div>
   <pre class="code keep" data-copy><code>${esc(REHEARSAL.command)}</code></pre>
-  <p class="quiet cmd-note">That is one kill, seed ${REHEARSAL.seed}. The 20 kills in the tally came from <code>${esc(REHEARSAL.soakCommand)}</code>, and the control run from <code>${esc(REHEARSAL.controlCommand)}</code>. Both need no key either.</p>
+  <dl class="kill-key" aria-label="The kill tests on this site">
+    <div><dt>Single kill</dt><dd>One kill, seed ${REHEARSAL.seed}: the command above, and the replay on the home page. ${REHEARSAL.repeated} writes sent twice.</dd></div>
+    <div><dt>Soak</dt><dd>${kills} kills, one per seed from 7: <code>${esc(REHEARSAL.soakCommand)}</code>. ${twice} writes sent twice.</dd></div>
+    <div><dt>Control</dt><dd>${data.control.length} kills with the journal off: <code>${esc(REHEARSAL.controlCommand)}</code>. ${controlTwice} writes sent twice.</dd></div>
+    <div><dt>Kill points</dt><dd>7 kills at fixed points of a write, in the test suite: <code>packages/crew/src/night.kill.test.ts</code>. Every module ends once.</dd></div>
+  </dl>
   <p class="label">Source: results/chaos.csv, results/chaos-control.csv · read ${read}</p>
   </div>
   ${soakTally(data.journal, data.soak, data.control)}
