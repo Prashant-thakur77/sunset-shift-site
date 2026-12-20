@@ -2976,3 +2976,40 @@ h3.st-plate {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* ---------- 404: the siding that ends ---------- */
+.nf-g {
+  display: grid;
+  gap: var(--s7);
+  align-items: center;
+}
+@media (min-width: 1000px) {
+  .nf-g {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+}
+.buffer {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.buffer-t {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  fill: var(--quiet);
+}
+.buffer-lamp {
+  filter: drop-shadow(0 0 10px var(--refused));
+  animation: bs-blink 1.6s steps(1) infinite;
+}
+@keyframes bs-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buffer-lamp {
+    animation: none;
+  }
+}

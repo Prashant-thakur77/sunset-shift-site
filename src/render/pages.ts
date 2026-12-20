@@ -1,3 +1,4 @@
+import { bufferStop } from "../art/buffer.ts";
 import { capPlay } from "../art/cap.ts";
 import { blockInstrument, coverageGauge, lineToken, stationClock } from "../art/instruments.ts";
 import { killPoints } from "../art/kill.ts";
@@ -376,12 +377,15 @@ ${pageHead("How it was built", "Built the same way it works.", `Every change to 
 /* ---------- 404 ---------- */
 export function notFound(_data: SiteData): string {
   return `<main id="main">
-<section class="phead nf"><div class="wrap">
+<section class="phead nf"><div class="wrap nf-g">
+  <div class="nf-t">
   <p class="label">404 · Section not on the board</p>
   <h1 class="h1">This line goes nowhere.</h1>
   <div class="bigclock held" aria-hidden="true"><span class="num">00<i></i>00</span></div>
   <p class="lead">The page you asked for is not on the board. It may have been parked.</p>
   <p class="hero-cta"><a class="btn primary" href="/">Back to the start <span class="arrow" aria-hidden="true">→</span></a><a class="btn" href="/watch/">Watch a night</a></p>
+  </div>
+  <div class="nf-art">${bufferStop()}</div>
 </div></section>
 </main>`;
 }
