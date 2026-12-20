@@ -8,7 +8,7 @@ import { runStrip } from "../art/runs.ts";
 import { stamp } from "../art/stamp.ts";
 import { esc, prose } from "../art/svg.ts";
 import { benchGrid, registerPlate, soakTally } from "../art/tally.ts";
-import { board, type Section } from "../art/track.ts";
+import { board, type Section, sidingLabel } from "../art/track.ts";
 import type { JournalEntry, SiteData } from "../data/model.ts";
 import { REHEARSAL } from "../data/rehearsal.ts";
 import { buildFacts } from "./facts.ts";
@@ -215,7 +215,7 @@ ${pageHead("Watch a night", "No night has run yet.", "This page replays a real n
 </main>`;
   const sections: Section[] = n.modules.map((m, i) => ({
     id: pad2(i + 1),
-    label: m.module,
+    label: sidingLabel(m.module),
     state: m.state,
     key: `${m.repo}/${m.module}`,
   }));

@@ -2,7 +2,7 @@ import { LEADS, leverMarkup } from "../art/lever.ts";
 import { stamp } from "../art/stamp.ts";
 import { esc } from "../art/svg.ts";
 import { registerPlate, soakTally } from "../art/tally.ts";
-import { board, type Section } from "../art/track.ts";
+import { board, type Section, sidingLabel } from "../art/track.ts";
 import type { SiteData } from "../data/model.ts";
 import { REHEARSAL } from "../data/rehearsal.ts";
 import { buildFacts } from "./facts.ts";
@@ -102,7 +102,11 @@ function heroBoard(data: SiteData): string {
         }))
       : n.modules
           .slice(0, 10)
-          .map((m, i) => ({ id: String(i + 1).padStart(2, "0"), label: m.module, state: m.state }));
+          .map((m, i) => ({
+            id: String(i + 1).padStart(2, "0"),
+            label: sidingLabel(m.module),
+            state: m.state,
+          }));
   const caption =
     n === null
       ? `Replay: kill test, ${REHEARSAL.ranAt.slice(0, 10)}, seed ${REHEARSAL.seed}, on the three fixture repositories, one module each. Killed mid-write, started again, nothing sent twice. A real night's log replaces this board after its first night.`
@@ -147,7 +151,7 @@ export function home(data: SiteData): string {
     </div>
     <div class="hero-r">
     ${heroBoard(data)}
-    ${data.night === null ? heroProof(data) : ""}
+    ${heroProof(data)}
     </div>
   </div>
 </section>

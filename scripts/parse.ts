@@ -118,7 +118,10 @@ function field(data: unknown, key: string): unknown {
 /** Builds one night from its `events.jsonl`. Lines that are not JSON objects are skipped. */
 export function parseNight(epoch: string, jsonl: string, logLimit = 400): Night | null {
   const modules = new Map<string, NightModule>();
+  // Tool events can name a run key as their repository; only a module the controller handled is one.
+  const handled = new Set<string>();
   const log: LogLine[] = [];
+  let first: string | null = null;
   let clockOut: string | null = null;
   let sunrise: string | null = null;
   let spentUsd: number | null = null;
@@ -135,7 +138,9 @@ export function parseNight(epoch: string, jsonl: string, logLimit = 400): Night 
     const ts = str(event.ts);
     const kind = str(event.kind);
     if (ts === null || kind === null) continue;
-    clockOut ??= ts;
+    first ??= ts;
+    // The Scout reads the fleet before the window opens; the night itself starts with its plan.
+    if (kind === "controller.planned") clockOut ??= ts;
     const repo = str(event.repo);
     const module = str(event.module);
     if (kind === "controller.night_ended") sunrise = ts;
@@ -152,6 +157,8 @@ export function parseNight(epoch: string, jsonl: string, logLimit = 400): Night 
         reason: null,
         pullRequest: null,
       };
+      if (kind === "controller.submitted" || kind === "module_started" || END_STATES[kind])
+        handled.add(key);
       if (kind === "module_started") entry.state = "running";
       const end = END_STATES[kind];
       if (end !== undefined) {
@@ -170,8 +177,9 @@ export function parseNight(epoch: string, jsonl: string, logLimit = 400): Night 
       });
     }
   }
-  if (clockOut === null) return null;
-  const list = [...modules.values()];
+  if (first === null) return null;
+  clockOut ??= first;
+  const list = [...modules.entries()].filter(([k]) => handled.has(k)).map(([, m]) => m);
   const counts: Record<ModuleState, number> = {
     merged: 0,
     refused: 0,

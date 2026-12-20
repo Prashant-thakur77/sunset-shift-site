@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { killPoints } from "./kill.ts";
-import { board } from "./track.ts";
+import { board, sidingLabel } from "./track.ts";
 
 describe("board", () => {
   it("joins only merged modules to main; the rest stop at a buffer", () => {
@@ -49,5 +49,13 @@ describe("killPoints", () => {
     const html = killPoints();
     expect(html.match(/kp-x/g)).toHaveLength(7);
     expect(html.match(/Ends once, 0 repeats/g)).toHaveLength(2);
+  });
+});
+
+describe("sidingLabel", () => {
+  it("shows a Maven artifact and cuts a long name", () => {
+    expect(sidingLabel("ch.fhnw.imvs:verneauth-app")).toBe("verneauth-app");
+    expect(sidingLabel("core")).toBe("core");
+    expect(sidingLabel("org.x:a-very-long-artifact-name-here")).toBe("a-very-long-artifac…");
   });
 });

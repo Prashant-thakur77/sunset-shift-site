@@ -133,3 +133,9 @@ export function board(
   ${gates}
 </svg>`;
 }
+
+/** A siding's label: a Maven `group:artifact` shows its artifact, cut to `max` characters. */
+export function sidingLabel(module: string, max = 20): string {
+  const name = module.split(":").pop() ?? module;
+  return name.length > max ? `${name.slice(0, max - 1)}…` : name;
+}

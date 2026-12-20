@@ -116,6 +116,35 @@ describe("parseNight", () => {
     expect(night?.log.some((l) => l.kind === "controller.heartbeat")).toBe(false);
   });
 
+  it("starts the night at its plan, not at the Scout's early reads, and skips run keys", () => {
+    const night = parseNight(
+      "e1",
+      [
+        ev({ ts: "2026-12-20T17:50:00Z", kind: "scout_started", repo: "acme/shop" }),
+        ev({ ts: "2026-12-20T22:00:05Z", kind: "controller.planned" }),
+        ev({
+          ts: "2026-12-20T22:01:00Z",
+          kind: "controller.submitted",
+          repo: "acme/shop",
+          module: "core",
+        }),
+        ev({
+          ts: "2026-12-20T22:02:00Z",
+          kind: "tirion.started",
+          repo: "acme_shop-17e7",
+          module: "core:characterize",
+        }),
+      ].join("\n"),
+    );
+    expect(night?.clockOut).toBe("2026-12-20T22:00:05Z");
+    expect(night?.modules.map((m) => m.module)).toEqual(["core"]);
+  });
+
+  it("falls back to the first event when the night has no plan yet", () => {
+    const night = parseNight("e1", ev({ ts: "2026-12-20T17:50:00Z", kind: "scout_started" }));
+    expect(night?.clockOut).toBe("2026-12-20T17:50:00Z");
+  });
+
   it("returns null for an empty log", () => {
     expect(parseNight("e1", "\n\n")).toBeNull();
   });
