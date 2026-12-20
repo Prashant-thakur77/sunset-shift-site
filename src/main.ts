@@ -85,7 +85,10 @@ if (clock !== null) {
 /* Blind: drops on leaving, lifts on arriving. A click never costs more than about 1 s. */
 const blind = document.querySelector<HTMLElement>("[data-blind]");
 const KEY = "ss-blind";
-if (blind !== null && !reduced) {
+// Where the browser runs cross-page view transitions, the wipe in the stylesheet is the move and
+// the blind would only add a blank frame; elsewhere the blind is the fallback.
+const crossPageVT = "PageRevealEvent" in window;
+if (blind !== null && !reduced && !crossPageVT) {
   if (sessionStorage.getItem(KEY) === "1") {
     sessionStorage.removeItem(KEY);
     gsap.set(blind, { scaleY: 1, transformOrigin: "bottom" });

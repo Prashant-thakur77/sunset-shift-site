@@ -3479,11 +3479,13 @@ pre.code[data-copy] code {
 .hdr {
   view-transition-name: hdr;
 }
+/* The next page pulls in from the right with a hard edge, like the next carriage, so two grounds
+   (night and paper) never mix into grey. The old page is held and drawn back, not faded. */
 ::view-transition-old(root) {
-  animation: vt-leave 260ms cubic-bezier(0.55, 0, 1, 0.45) both;
+  animation: vt-leave 560ms var(--e-out) both;
 }
 ::view-transition-new(root) {
-  animation: vt-arrive 520ms var(--e-out) both;
+  animation: vt-arrive 560ms var(--e-out) both;
 }
 ::view-transition-group(nav-here) {
   animation-duration: 480ms;
@@ -3491,14 +3493,16 @@ pre.code[data-copy] code {
 }
 @keyframes vt-leave {
   to {
-    opacity: 0;
-    transform: translateX(-3%);
+    transform: translateX(-8%);
+    filter: brightness(0.55);
   }
 }
 @keyframes vt-arrive {
   from {
-    opacity: 0;
-    transform: translateX(5%);
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
