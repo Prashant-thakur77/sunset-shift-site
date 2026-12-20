@@ -48,7 +48,7 @@ export function leverMarkup(id: string): string {
     </button>
     <div class="il-signal" aria-hidden="true"><span class="il-lamp"></span><span class="label">Signal</span></div>
   </div>
-  <p class="il-status label" id="${id}-status" role="status" aria-live="polite">Lever normal. Press the five check plates to pass them, then pull: you are the person who approves. Pull now and it refuses.</p>
+  <p class="il-status label" id="${id}-status" role="status" aria-live="polite">Lever normal. Press the five check plates to pass them, then pull the handle to the right: you are the person who approves. Pull now and it refuses.</p>
   <button type="button" class="il-reset label" data-off>Put the lever back</button>
 </div>`;
 }
@@ -56,6 +56,8 @@ export function leverMarkup(id: string): string {
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const REST = -20;
 const THROWN = 20;
+/** Degrees of lever travel for one SVG unit of pointer movement at the handle. */
+const DEG_PER_UNIT = 0.3;
 
 const PIVOT = { x: 120, y: 204 };
 
@@ -209,7 +211,7 @@ export function wireLever(
     if (mergedStamp !== null) gsap.to(mergedStamp, { opacity: 0, duration: 0.2 });
     gsap.to(arm, { rotation: REST, duration: reduced() ? 0 : 0.32, ease: "power3.inOut" });
     status.textContent =
-      "Lever normal. Press the five check plates to pass them, then pull: you are the person who approves. Pull now and it refuses.";
+      "Lever normal. Press the five check plates to pass them, then pull the handle to the right: you are the person who approves. Pull now and it refuses.";
     reset.setAttribute("data-off", "");
     lever.focus();
   };
@@ -225,14 +227,72 @@ export function wireLever(
         { y: -7, duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1, stagger: 0.09 },
       );
   };
+  // The handle can be pulled by hand: it follows the pointer to the right, bites on the
+  // locked catch while a check is still normal, and throws past halfway once all have passed.
+  const svg = lever.querySelector("svg");
+  let drag: { x0: number; scale: number; moved: boolean; bit: boolean } | null = null;
+  let swallowClick = false;
+  const onDown = (e: PointerEvent) => {
+    if (thrown || e.button !== 0) return;
+    const w = svg?.getBoundingClientRect().width ?? 240;
+    drag = { x0: e.clientX, scale: 240 / (w || 240), moved: false, bit: false };
+    lever.setPointerCapture?.(e.pointerId);
+  };
+  const onMove = (e: PointerEvent) => {
+    if (drag === null) return;
+    const dx = (e.clientX - drag.x0) * drag.scale;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    drag.moved = true;
+    const free = pending().length === 0;
+    const want = REST + Math.max(0, dx) * DEG_PER_UNIT;
+    const limit = free ? THROWN : REST + 9;
+    if (!free && want > limit && !drag.bit) {
+      drag.bit = true;
+      root.classList.add("refusing");
+      if (catchBlock !== null) gsap.to(catchBlock, { y: -5, duration: 0.06 });
+    }
+    gsap.set(arm, { rotation: Math.min(want, limit) });
+  };
+  const onUp = () => {
+    if (drag === null) return;
+    const { moved } = drag;
+    drag = null;
+    if (!moved) return;
+    swallowClick = true;
+    window.setTimeout(() => {
+      swallowClick = false;
+    }, 80);
+    if (catchBlock !== null) gsap.to(catchBlock, { y: 0, duration: 0.12 });
+    const rot = Number(gsap.getProperty(arm, "rotation"));
+    if (pending().length > 0 || rot > (REST + THROWN) / 2) onPull();
+    else gsap.to(arm, { rotation: REST, duration: 0.25, ease: "power3.out" });
+  };
+  const onCancel = () => {
+    if (drag === null) return;
+    drag = null;
+    root.classList.remove("refusing");
+    gsap.to(arm, { rotation: REST, duration: 0.25, ease: "power3.out" });
+  };
+  const onClick = () => {
+    if (swallowClick) return;
+    onPull();
+  };
   for (const b of leads) b.addEventListener("click", onLead);
-  lever.addEventListener("click", onPull);
+  lever.addEventListener("click", onClick);
+  lever.addEventListener("pointerdown", onDown);
+  lever.addEventListener("pointermove", onMove);
+  lever.addEventListener("pointerup", onUp);
+  lever.addEventListener("pointercancel", onCancel);
   reset.addEventListener("click", onReset);
   root.addEventListener("lever-hint", onHint);
   return () => {
     root.removeEventListener("lever-hint", onHint);
     for (const b of leads) b.removeEventListener("click", onLead);
-    lever.removeEventListener("click", onPull);
+    lever.removeEventListener("click", onClick);
+    lever.removeEventListener("pointerdown", onDown);
+    lever.removeEventListener("pointermove", onMove);
+    lever.removeEventListener("pointerup", onUp);
+    lever.removeEventListener("pointercancel", onCancel);
     reset.removeEventListener("click", onReset);
   };
 }

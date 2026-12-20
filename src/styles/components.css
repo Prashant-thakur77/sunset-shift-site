@@ -3599,3 +3599,15 @@ pre.code[data-copy] code {
     font-size: 12.5px;
   }
 }
+
+/* ---------- Round 11: the lever is pulled by hand, and the stamp clears the handle ---------- */
+.il-lever {
+  touch-action: pan-y;
+}
+.il-frame {
+  width: 100%;
+  justify-content: center;
+}
+.il-frame .il-stamp {
+  font-size: clamp(20px, 2.2vw, 30px);
+}
