@@ -3377,9 +3377,17 @@ pre.code[data-copy] code {
   }
 }
 /* Hero figures as split-flap tiles, the same drum as the departures board. */
+/* Board characters are cream, as on a departures board; the figure's meaning is the lamp strip
+   under its tiles. */
 .hp-n[data-hp-flap] {
   display: flex;
   gap: 4px;
+  width: max-content;
+  padding-bottom: 7px;
+  color: var(--text);
+  background:
+    linear-gradient(var(--tone, var(--text)), var(--tone, var(--text))) left bottom / 100% 3px
+    no-repeat;
 }
 .hfl {
   display: inline-grid;
