@@ -41,10 +41,10 @@ export const BLOCK_STATES = [
     says: "Line clear. The Dispatcher offers the next module and the Characterizer accepts it.",
   },
   {
-    key: "train",
-    plate: "Train on line",
+    key: "running",
+    plate: "Module running",
     deg: 48,
-    says: "Train on line. The module is out with Codemod and the Migrator; nothing else may enter.",
+    says: "Module running. The module is out with Codemod and the Migrator; nothing else may enter.",
   },
 ] as const;
 
