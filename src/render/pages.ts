@@ -8,7 +8,7 @@ import { runStrip } from "../art/runs.ts";
 import { stamp } from "../art/stamp.ts";
 import { nightStrip } from "../art/strip.ts";
 import { esc, prose } from "../art/svg.ts";
-import { benchArms, registerPlate, soakTally } from "../art/tally.ts";
+import { benchArms, killLedger, soakTally } from "../art/tally.ts";
 import { board, type Section, sidingLabel } from "../art/track.ts";
 import type { JournalEntry, SiteData } from "../data/model.ts";
 import { REHEARSAL } from "../data/rehearsal.ts";
@@ -158,7 +158,7 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
   </dl>
   <p class="label">Source: results/chaos.csv, results/chaos-control.csv · read ${read}</p>
   </div>
-  ${soakTally(data.journal, data.soak, data.control)}
+  ${killLedger(data.soak, data.control) || soakTally(data.journal, data.soak, data.control)}
   </div>
 </div></section>
 <section class="section"><div class="wrap">
@@ -171,7 +171,6 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
     <div data-reveal><dt class="label">Tirion runs, failed ones included</dt><dd class="num">${f.runs}</dd></div>
     <div data-reveal><dt class="label">Tirion cost to build it, every run counted</dt><dd class="num">$${f.usd.toFixed(2)}</dd></div>
   </dl>
-  <div class="cov-wrap" data-reveal>${coverageStrip(data.journal)}</div>
   <p class="label">Source: docs/build-journal.md, docs/tirion-runs.md · read ${read}</p>
   <p><a class="btn" href="/built/">Every pull request <span class="arrow" aria-hidden="true">→</span></a></p>
 </div></section>
@@ -378,7 +377,7 @@ export function built(data: SiteData): string {
     })
     .join("");
   return `<main id="main">
-${pageHead("How it was built", "Built the same way it works.", `Every change to the crew was written by Tirion and merged only after the SonarQube gate and a Gitar review. ${f.prs} pull requests so far, newest first. Open one to see what the checks found and how it was fixed.`, registerPlate(f))}
+${pageHead("How it was built", "Built the same way it works.", `Every change to the crew was written by Tirion and merged only after the SonarQube gate and a Gitar review. ${f.prs} pull requests so far, newest first. Open one to see what the checks found and how it was fixed.`)}
 <section class="section"><div class="wrap">
   ${runStrip(data.runs)}
   ${coverageStrip(data.journal)}

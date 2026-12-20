@@ -206,3 +206,35 @@ export function wireKills(root: ParentNode = document): void {
     }
   }
 }
+
+const KILL_TARGET: Record<string, string> = {
+  crew: "Whole crew",
+  agent: "One agent",
+  tirion: "Tirion worker",
+};
+
+/** The step of a kill in plain words: `o/merged:gatekeeper` becomes `Gatekeeper`. */
+function killAt(step: string): string {
+  const agent = step.split(":")[1] ?? step;
+  return agent.charAt(0).toUpperCase() + agent.slice(1);
+}
+
+function ledgerRow(k: ChaosKill, control: boolean): string {
+  const back = k.recoverS === null ? "never" : `${k.recoverS.toFixed(1)} s`;
+  const twice = k.repeated === 0 ? "0" : `<strong>${k.repeated}</strong>`;
+  return `<tr${control ? ' class="kl-ctl"' : ""}${k.repeated > 0 ? ' data-twice=""' : ""}><td class="kl-n">${k.seed}</td><td class="kl-n">${back}</td><td class="kl-n kl-twice">${twice}</td><td>${esc(KILL_TARGET[k.target] ?? k.target)}</td><td>${esc(killAt(k.step))}</td><td>${esc(k.moment)} a write</td></tr>`;
+}
+
+/** Every kill of the soak and its control run, one row each, for the Proof page. */
+export function killLedger(soak: readonly ChaosKill[], control: readonly ChaosKill[]): string {
+  if (soak.length === 0) return "";
+  const head = `<thead><tr><th scope="col">Seed</th><th scope="col">Back in</th><th scope="col">Sent twice</th><th scope="col">Killed</th><th scope="col">At</th><th scope="col">When</th></tr></thead>`;
+  const ctl =
+    control.length === 0
+      ? ""
+      : `<tbody class="kl-ctlbody"><tr><th scope="rowgroup" colspan="6">Control run, asking the remote turned off</th></tr>${control.map((k) => ledgerRow(k, true)).join("")}</tbody>`;
+  return `<figure class="kledger" data-reveal>
+  <div class="kl-scroll"><table>${head}<tbody>${soak.map((k) => ledgerRow(k, false)).join("")}</tbody>${ctl}</table></div>
+  <figcaption class="label">One row per hard kill (SIGKILL). "Back in" is the time to the restarted crew's first event. From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>
+</figure>`;
+}

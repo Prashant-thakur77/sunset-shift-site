@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { JournalEntry } from "../data/model.ts";
-import { benchArms, readSoak, registerPlate, soakTally } from "./tally.ts";
+import type { ChaosKill, JournalEntry } from "../data/model.ts";
+import { benchArms, killLedger, readSoak, registerPlate, soakTally } from "./tally.ts";
 
 const entry = (pr: number, findings: JournalEntry["findings"]): JournalEntry => ({
   pr,
@@ -54,5 +54,44 @@ describe("tallies from the journal", () => {
     expect(
       registerPlate({ prs: 23, gateFailed: 4, findings: 101, fixed: 80, runs: 143 }),
     ).toContain(">23<");
+  });
+});
+
+describe("killLedger", () => {
+  const kill = (over: Partial<ChaosKill>): ChaosKill => ({
+    n: 1,
+    seed: 7,
+    target: "agent",
+    step: "o/merged:gatekeeper",
+    moment: "during",
+    recoverS: 4.1,
+    repeated: 0,
+    lost: 0,
+    ...over,
+  });
+
+  it("writes one row per kill in plain words", () => {
+    const html = killLedger(
+      [kill({}), kill({ seed: 8, target: "tirion", step: "o/refused:codemod" })],
+      [],
+    );
+    expect(html.match(/<tr>/g)?.length).toBe(3);
+    expect(html).toContain("One agent");
+    expect(html).toContain("Gatekeeper");
+    expect(html).toContain("Tirion worker");
+    expect(html).toContain("Codemod");
+    expect(html).toContain("4.1 s");
+    expect(html).not.toContain("kl-ctlbody");
+  });
+
+  it("marks control rows and writes sent twice", () => {
+    const html = killLedger([kill({})], [kill({ repeated: 2, recoverS: null })]);
+    expect(html).toContain("kl-ctlbody");
+    expect(html).toContain("<strong>2</strong>");
+    expect(html).toContain("never");
+  });
+
+  it("is empty without a soak", () => {
+    expect(killLedger([], [kill({})])).toBe("");
   });
 });

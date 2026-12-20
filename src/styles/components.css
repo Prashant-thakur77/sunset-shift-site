@@ -3698,3 +3698,54 @@ pre.code[data-copy] code {
     display: none;
   }
 }
+
+/* ---------- Kill ledger (Proof): one row per kill, a real table at every width ---------- */
+.kledger {
+  margin: 0;
+}
+.kl-scroll {
+  overflow-x: auto;
+}
+.kledger table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.kledger th,
+.kledger td {
+  text-align: left;
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.kledger thead th {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+.kledger td.kl-n {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.kledger tbody th[scope="rowgroup"] {
+  padding-top: var(--s5);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--refused);
+}
+.kledger tr.kl-ctl td {
+  color: var(--quiet);
+}
+.kledger tr[data-twice] td.kl-twice strong {
+  color: var(--refused);
+}
+.kledger figcaption {
+  margin-top: var(--s3);
+}
