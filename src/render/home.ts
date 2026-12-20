@@ -118,12 +118,6 @@ function heroBoard(data: SiteData): string {
 
 export function home(data: SiteData): string {
   const f = buildFacts(data);
-  const gates = GATE_ROWS.map((g, i) => {
-    const person = g.code === "AP";
-    const lamp = person ? "lv-lamp is-wait" : "lv-lamp";
-    const state = person ? "waits for a yes" : "must show clear";
-    return `<li class="lv" data-reveal style="--i:${i}"><div class="lv-badge"><span class="lv-no">${i + 1}</span><span class="lv-code">${g.code}</span><span class="${lamp}" role="img" aria-label="Lamp: ${state}"></span></div><h3 class="lv-name">${g.name}</h3><p class="quiet">${g.line}</p></li>`;
-  }).join("");
   const leads = LEADS.map(
     (l) =>
       `<div data-lead-def="${l.code}"><dt class="plate-t"><span class="ld-lamp" aria-hidden="true"></span>${l.code} · ${l.name}</dt><dd>${l.says}</dd></div>`,
@@ -156,11 +150,11 @@ export function home(data: SiteData): string {
 
 <section class="section" id="say-no" aria-labelledby="say-no-h">
   <div class="wrap">
-    <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>The interlock</span></div>
     <div class="split il-split">
       <div class="il-intro">
         <h2 class="h1" id="say-no-h" data-split>It is built to say no.</h2>
         <p class="lead">In a signal box, a lever cannot move until the levers it depends on have moved first. The plate above it names them. Sunset Shift merges the same way. Try it.</p>
+        <p><a class="btn" href="/gates/">Every gate, with a real refusal <span class="arrow" aria-hidden="true">→</span></a></p>
       </div>
       ${leverMarkup("home-lever")}
       <dl class="leads-dl">${leads}</dl>
@@ -168,19 +162,8 @@ export function home(data: SiteData): string {
   </div>
 </section>
 
-<section class="section" id="gates" aria-labelledby="gates-h">
-  <div class="wrap">
-    <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>The gates</span></div>
-    <h2 class="h1" id="gates-h" data-split>Five checks and a person between a patch and main.</h2>
-    <div class="lv-line"><span class="lv-end label" aria-hidden="true">Patch</span><ol class="lv-frame" data-lv-frame aria-label="The six signals, in the order a patch meets them">${gates}</ol><span class="lv-end lv-main label" aria-hidden="true">Main</span></div>
-    <p class="lv-key quiet"><span class="lv-k"><span class="lv-lamp" aria-hidden="true"></span> green: the check passed</span><span class="lv-k"><span class="lv-lamp is-wait" aria-hidden="true"></span> amber: waiting for a person</span><span class="lv-k">A merge needs all six.</span></p>
-    <p><a class="btn" href="/gates/">Every gate, with a real refusal <span class="arrow" aria-hidden="true">→</span></a></p>
-  </div>
-</section>
-
 <section class="section" id="plug" aria-labelledby="plug-h">
   <div class="wrap">
-    <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>Pull the plug</span></div>
     <h2 class="h1" id="plug-h" data-split>Kill it mid‑write. Nothing goes out twice.</h2>
     <div class="sec-split">
       <div>
@@ -197,7 +180,6 @@ export function home(data: SiteData): string {
 
 <section class="section sunrise" data-ground-switch="dawn" aria-labelledby="sun-h">
   <div class="wrap">
-    <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>Sunrise</span></div>
     <h2 class="h1" id="sun-h" data-split>Built the same way it works.</h2>
     <div class="sec-split">
     <div>
@@ -205,7 +187,7 @@ export function home(data: SiteData): string {
     <div class="stamps">${stamp("MERGED", `${f.prs} pull requests`)}${stamp("REFUSED", `SonarQube gate · ${f.gateFailed}`)}</div>
     <p class="ledger">${f.fixed} review and gate findings fixed before merge. Lowest coverage on new code at merge: ${f.minCov === null ? "not recorded" : `${f.minCov.toFixed(1)}%`}. Tirion's cost to build it, every run counted: $${f.usd.toFixed(2)}.</p>
     <p class="label">Source: docs/build-journal.md · read ${esc(data.generatedAt.slice(0, 10))}</p>
-    <p><a class="btn" href="/proof/">The benchmark and its negative result <span class="arrow" aria-hidden="true">→</span></a></p>
+    <p><a class="btn" href="/proof/">The proof, figure by figure <span class="arrow" aria-hidden="true">→</span></a></p>
     </div>
     ${registerPlate(f)}
     </div>
