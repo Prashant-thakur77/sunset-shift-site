@@ -182,7 +182,7 @@ export function parseNight(epoch: string, jsonl: string, logLimit = 400): Night 
 }
 
 const RUN_ROW =
-  /^\| (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \| `([^`]+)` run \d+ \| .* \| `((?:sess_[0-9a-f]+)?)` \| ([^|]+?) \| ([^|]+?) \| \$(\d+(?:\.\d+)?) \|$/;
+  /^\| (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \| `([^`]+)` run \d+ \| .* \| `((?:sess_[0-9a-f]+)?)` \| ([^|]*?) \| ([^|]+?) \| \$(\d+(?:\.\d+)?) \|$/;
 
 /** Reads every run row of `docs/tirion-runs.md`, in file order. Other lines are skipped. */
 export function parseRuns(text: string): TirionRun[] {
@@ -195,7 +195,7 @@ export function parseRuns(text: string): TirionRun[] {
       finished,
       brief,
       session,
-      model: model === "not reported" ? null : model,
+      model: model === "not reported" || model === "" ? null : model,
       result,
       sessionUsd: Number.parseFloat(usd),
     });

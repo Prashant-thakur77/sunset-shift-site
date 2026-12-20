@@ -145,6 +145,21 @@ describe("parseRuns", () => {
       },
     ]);
   });
+
+  it("reads a row whose model cell is empty as an unreported model", () => {
+    const row =
+      "| 2026-12-20 17:05 | `t039` run 1 | task `tasks/039` | `sess_22f22b3acde5cf72` |  | permission_fail | $0.00 |";
+    expect(parseRuns(row)).toEqual([
+      {
+        finished: "2026-12-20 17:05",
+        brief: "t039",
+        session: "sess_22f22b3acde5cf72",
+        model: null,
+        result: "permission_fail",
+        sessionUsd: 0,
+      },
+    ]);
+  });
 });
 
 describe("parseChaos", () => {

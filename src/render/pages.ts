@@ -126,7 +126,7 @@ export function gates(data: SiteData): string {
   }).join("");
   return `<main id="main">
 ${pageHead("The gates", "Nothing merges on one opinion.", "Five checks and a person stand between a patch and main. None of them is the agent that wrote the patch, and none of them can be loosened by it. Try the lever: it will not move until every lead is reversed.", leverMarkup("gates-lever"))}
-<section class="section"><div class="wrap">${sectionHead("The six levers")}
+<section class="section"><div class="wrap">${sectionHead("Six levers: five checks and a person")}
   <h2 class="h2" data-split>Each lever, and what it has refused.</h2>
   ${blocks}</div></section>
 </main>`;
