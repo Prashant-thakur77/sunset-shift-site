@@ -2338,20 +2338,26 @@ pre.code[data-copy] {
   font: 800 clamp(72px, 8vw, 120px) / 0.9 var(--font);
   letter-spacing: -0.03em;
 }
+/* Ledger rows: what is counted on the left, the count on the right. */
 .register dl > div {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s4);
+  padding: var(--s3) 0;
+  border-bottom: 1px dotted color-mix(in srgb, var(--inlay) 45%, transparent);
+}
+.register dl > div:last-child {
+  border-bottom: 0;
 }
 .register dl {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s4);
 }
 .register dd {
-  margin: var(--s1) 0 0;
+  margin: 0;
   font-size: var(--fs-num);
+  text-align: right;
 }
 .register dt.label {
   font-size: 12.5px;
