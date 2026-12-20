@@ -14,7 +14,17 @@ export interface FlapRow {
   tone: "merged" | "parked" | "refused" | "quiet";
 }
 
-const DRUM = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-→·";
+/**
+ * What a flap shows while it turns. Letters never appear mid-flip, so passing characters can
+ * never spell a word; the real character shows only on the last step.
+ */
+const SPIN = "·:-=+#%";
+
+/** The character shown at step `n` of `steps` for a flap settling on `target`. */
+export function flapFrame(target: string, n: number, steps: number, seed: number): string {
+  if (n >= steps) return target;
+  return SPIN[(seed + n) % SPIN.length] ?? "·";
+}
 
 function cells(text: string, width: number): string {
   const padded = text.toUpperCase().padEnd(width, " ").slice(0, width);
@@ -55,15 +65,13 @@ export function wireFlap(reduced: boolean): void {
     chars.forEach((el, i) => {
       const target = el.dataset.ch ?? " ";
       if (target === " ") return;
-      const end = DRUM.indexOf(target);
       const steps = 6 + (i % 9);
       let n = 0;
       const start = window.setTimeout(
         () => {
           const timer = window.setInterval(() => {
             n += 1;
-            const idx = n >= steps ? end : (end - steps + n + DRUM.length * 4) % DRUM.length;
-            const ch = DRUM[idx] ?? target;
+            const ch = flapFrame(target, n, steps, i);
             el.textContent = ch === " " ? "\u00a0" : ch;
             gsap.fromTo(el, { scaleY: 0.6 }, { scaleY: 1, duration: 0.06, ease: "power2.out" });
             if (n >= steps) {
@@ -97,15 +105,16 @@ export function wireHeroFlaps(reduced: boolean): void {
   if (reduced) return;
   const tiles = [...document.querySelectorAll<HTMLElement>("[data-hp-flap] .hfl")];
   tiles.forEach((el, i) => {
-    const target = Number(el.dataset.d ?? "0");
-    const steps = 8 + ((i * 3) % 7);
+    const target = el.dataset.d ?? "0";
+    // A figure never shows a wrong number while it turns: only marks, then the real digit.
+    const steps = 5 + ((i * 3) % 4);
     let n = 0;
-    el.textContent = "0";
+    el.textContent = "\u00a0";
     window.setTimeout(
       () => {
         const timer = window.setInterval(() => {
           n += 1;
-          el.textContent = String(n >= steps ? target : (target - steps + n + 40) % 10);
+          el.textContent = flapFrame(target, n, steps, i);
           gsap.fromTo(el, { scaleY: 0.55 }, { scaleY: 1, duration: 0.07, ease: "power2.out" });
           if (n >= steps) window.clearInterval(timer);
         }, 60);
