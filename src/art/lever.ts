@@ -32,12 +32,12 @@ export const LEADS = [
 export function leverMarkup(id: string): string {
   const leads = LEADS.map(
     (l) =>
-      `<button type="button" class="il-lead plate-t" aria-pressed="false" data-lead="${l.code}" aria-label="${l.code}, ${l.name}: normal. Press to reverse.">${l.code}</button>`,
+      `<button type="button" class="il-lead plate-t" aria-pressed="false" data-lead="${l.code}" aria-label="${l.code}, ${l.name}: not passed. Press to pass it.">${l.code}</button>`,
   ).join("");
   return `<div class="interlock" id="${id}">
   <div class="il-plate">
     <span class="il-title plate-t">Merge → Main</span>
-    <span class="il-leads" role="group" aria-label="Leads that must be reversed first">${leads}</span>
+    <span class="il-leads" role="group" aria-label="Checks that must pass first">${leads}</span>
   </div>
   <div class="il-frame">
     <span class="il-stamp plate-t" aria-hidden="true">Refused</span>
@@ -126,7 +126,7 @@ export function wireLever(
     def(b.dataset.lead)?.classList.toggle("on", on);
     b.setAttribute(
       "aria-label",
-      `${b.dataset.lead ?? ""}, ${lead?.name ?? b.textContent}: ${on ? "reversed" : "normal"}. Press to ${on ? "put back" : "reverse"}.`,
+      `${b.dataset.lead ?? ""}, ${lead?.name ?? b.textContent}: ${on ? "passed" : "not passed"}. Press to ${on ? "undo" : "pass it"}.`,
     );
   };
   const onLead = (event: Event) => {
@@ -144,7 +144,7 @@ export function wireLever(
     const left = pending();
     if (left.length > 0) {
       onSound?.("refuse");
-      status.textContent = `Refused. ${new Intl.ListFormat("en-GB").format(left.map((l) => l.dataset.lead ?? ""))} not reversed, so the lever will not move.`;
+      status.textContent = `Refused. ${new Intl.ListFormat("en-GB").format(left.map((l) => l.dataset.lead ?? ""))} ${left.length === 1 ? "has" : "have"} not passed, so the lever will not move.`;
       root.classList.add("refusing");
       if (!reduced()) {
         // The arm starts to move, hits the locked catch and stops dead, then settles back.
