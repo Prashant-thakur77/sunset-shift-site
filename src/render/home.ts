@@ -71,8 +71,19 @@ export const GATE_ROWS = [
 function readout(data: SiteData): string {
   const n = data.night;
   if (n === null)
-    return `<p class="readout label" data-readout><span>Java 8 → 17 · 21</span><span>Spring Boot 2 → 3</span><span>JUnit 4 → 5</span><span class="quiet">First night not logged yet</span></p>`;
+    return `<p class="readout label" data-readout><span>Java 8 → 17 · 21</span><span>Spring Boot 2 → 3</span><span>JUnit 4 → 5</span><span class="t-live">Next night 22:00 UTC</span></p>`;
   return `<p class="readout label" data-readout><span>Night ${esc(n.epoch)}</span><span>Clocked out ${esc(n.clockOut.slice(11, 16))}</span><span>${n.modules.length} modules</span><span class="s-merged">${n.counts.merged} merged</span><span class="s-refused">${n.counts.refused} refused</span><span class="s-parked">${n.counts.parked} parked</span></p>`;
+}
+
+/** Three numbers a visitor can check, read from the repository at build time. */
+function heroProof(data: SiteData): string {
+  const f = buildFacts(data);
+  const kills = data.soak.length;
+  const twice = data.soak.reduce((sum, k) => sum + k.repeated, 0);
+  const controlTwice = data.control.reduce((sum, k) => sum + k.repeated, 0);
+  const cell = (n: string, line: string, tone: string) =>
+    `<li class="hp-c ${tone}"><span class="hp-n">${n}</span><span class="hp-l">${line}</span></li>`;
+  return `<div class="hero-proof" data-intro><ul class="hp" aria-label="Checked so far">${cell(String(f.prs), "pull requests through the SonarQube gate", "t-merged")}${cell(String(f.gateFailed), "refused by it first, then fixed", "t-refused")}${cell(String(twice), `writes sent twice in ${kills} kills; ${controlTwice} with the journal off`, "t-live")}</ul><p class="hp-src label">Source: docs/build-journal.md, results/chaos.csv · <a class="link" href="/proof/">How to check →</a></p></div>`;
 }
 
 function heroBoard(data: SiteData): string {
@@ -120,27 +131,28 @@ export function home(data: SiteData): string {
       <div class="hero-cta" data-intro>
         ${
           data.night === null
-            ? `<a class="btn primary" href="#say-no">Pull the lever <span class="arrow" aria-hidden="true">↓</span></a>`
+            ? `<a class="btn primary" href="#home-lever">Pull the lever <span class="arrow" aria-hidden="true">↓</span></a>`
             : `<a class="btn primary" href="/watch/">Watch a night <span class="arrow" aria-hidden="true">→</span></a>`
         }
         <a class="btn" href="/run/">Run it on your repo</a>
       </div>
+      ${data.night === null ? heroProof(data) : ""}
+      <p class="hero-foot label"><span>Built on Omega</span><span>Migrations written by Tirion</span><span>Checked by SonarQube and Gitar</span></p>
     </div>
     ${heroBoard(data)}
   </div>
-  <div class="wrap"><p class="hero-foot label" data-intro><span>Built on Omega</span><span>Migrations written by Tirion</span><span>Checked by SonarQube and Gitar</span></p></div>
 </section>
 
 <section class="section" id="say-no" aria-labelledby="say-no-h">
   <div class="wrap">
     <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>The interlock</span></div>
-    <div class="split">
-      <div>
+    <div class="split il-split">
+      <div class="il-intro">
         <h2 class="h1" id="say-no-h" data-split>It is built to say no.</h2>
         <p class="lead">In a signal box, a lever cannot move until the levers it depends on have moved first. The plate above it names them. Sunset Shift merges the same way. Try it.</p>
-        <dl class="leads-dl">${leads}</dl>
       </div>
       ${leverMarkup("home-lever")}
+      <dl class="leads-dl">${leads}</dl>
     </div>
   </div>
 </section>

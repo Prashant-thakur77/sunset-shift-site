@@ -45,6 +45,20 @@ describe("parseTirion", () => {
   it("returns null for a line without a cost", () => {
     expect(parseTirion("Tirion: not recorded.")).toBeNull();
   });
+
+  it("reads a cost followed by a note in brackets", () => {
+    const parsed = parseTirion(
+      "Tirion: 2 runs, 2.61M input and 39K output tokens, $0.73 (Sonnet for the task, Haiku for the review fix).",
+    );
+    expect(parsed?.use.usd).toBe(0.73);
+    expect(parsed?.note).toBe("(Sonnet for the task, Haiku for the review fix).");
+  });
+
+  it("reads a cost that ends the sentence", () => {
+    const parsed = parseTirion("Tirion: 4 runs, 2.05M input and 42K output tokens, $0.98.");
+    expect(parsed?.use.usd).toBe(0.98);
+    expect(parsed?.note).toBe("");
+  });
 });
 
 const ev = (o: Record<string, unknown>) =>

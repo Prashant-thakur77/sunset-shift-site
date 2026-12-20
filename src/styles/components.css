@@ -160,7 +160,66 @@
   gap: 6px 28px;
   border-top: 1px solid var(--line);
   padding-top: var(--s4);
-  margin: var(--s8) 0 0;
+  margin: 0;
+}
+.hero-proof {
+  display: grid;
+  gap: var(--s3);
+}
+.hp {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line-strong);
+}
+.hp-c {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: var(--s4) var(--s3) 0 0;
+}
+.hp-c + .hp-c {
+  padding-left: var(--s3);
+  border-left: 1px solid var(--line);
+}
+.hp-n {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: clamp(34px, 3.4vw, 52px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--tone, var(--text));
+}
+.hp-c.t-merged {
+  --tone: var(--merged);
+}
+.hp-c.t-refused {
+  --tone: var(--refused);
+}
+.hp-c.t-live {
+  --tone: var(--amber);
+}
+.readout .t-live {
+  color: var(--amber);
+}
+.hp-l {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--quiet);
+}
+.hp-src {
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.nav-gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: var(--s4);
+  border-left: 1px solid var(--line);
 }
 @media (min-width: 1000px) {
   .hero-grid {
@@ -2602,5 +2661,103 @@ h3.st-plate {
   }
   .rs-t {
     font-size: 12px;
+  }
+}
+
+/* ---------- Round 7: the lever at full size ---------- */
+.il-split {
+  align-items: start;
+  row-gap: var(--s6);
+}
+.il-split .leads-dl {
+  margin: 0;
+}
+#home-lever {
+  scroll-margin-top: calc(var(--header) + 16px);
+}
+@media (min-width: 1000px) {
+  .il-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "intro panel" "defs panel";
+    grid-template-rows: auto 1fr;
+  }
+  .il-intro {
+    grid-area: intro;
+  }
+  .il-split .interlock {
+    grid-area: panel;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header) + 24px);
+  }
+  .il-split .leads-dl {
+    grid-area: defs;
+  }
+}
+.il-split .interlock {
+  padding: var(--s6) var(--s5);
+}
+.il-split .il-plate {
+  width: min(100%, 520px);
+}
+.il-split .il-lever {
+  width: min(400px, 74vw);
+}
+.il-split .il-frame {
+  width: min(100%, 560px);
+  justify-content: center;
+}
+/* The stamp lands beside the lever, never over it. */
+.il-frame .il-stamp {
+  top: 4%;
+  left: auto;
+  right: 0;
+  translate: none;
+}
+.il-frame .il-stamp.ok {
+  top: 18%;
+}
+@media (max-width: 599px) {
+  .il-frame .il-stamp {
+    top: -6px;
+    right: -6px;
+    font-size: 22px;
+    padding: 4px 10px;
+    border-width: 3px;
+  }
+}
+/* Leads still normal glow red while the lever refuses. */
+.interlock.refusing .il-lead[aria-pressed="false"] {
+  background: var(--plate-red);
+  outline-color: var(--refused);
+}
+.il-split .interlock {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 599px) {
+  .il-split .interlock {
+    padding: var(--s5) 12px;
+  }
+  .il-split .il-lever {
+    width: min(300px, 62vw);
+  }
+  .il-split .il-frame {
+    gap: 8px;
+  }
+  .il-split .il-lamp {
+    width: 20px;
+    height: 20px;
+  }
+}
+/* Thrown, the lever leans right, so the merged stamp lands on the left. */
+.il-frame .il-stamp.ok {
+  top: 4%;
+  right: auto;
+  left: 0;
+}
+@media (max-width: 599px) {
+  .il-frame .il-stamp.ok {
+    top: -6px;
+    left: -6px;
   }
 }

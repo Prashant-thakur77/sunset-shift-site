@@ -6,7 +6,11 @@ export function buildFacts(data: SiteData) {
   const withCov = data.journal.filter((e) => e.coverage !== null);
   const minCov = withCov.length === 0 ? null : Math.min(...withCov.map((e) => e.coverage ?? 100));
   const usd = data.journal.reduce((sum, e) => sum + (e.tirion?.usd ?? 0), 0);
-  const runs = data.journal.reduce((sum, e) => sum + (e.tirion?.runs ?? 0), 0);
+  // docs/tirion-runs.md lists every run, failed ones included; the journal only those behind a merge.
+  const runs =
+    data.runs.length > 0
+      ? data.runs.length
+      : data.journal.reduce((sum, e) => sum + (e.tirion?.runs ?? 0), 0);
   const findings = data.journal.reduce(
     (sum, e) =>
       sum +

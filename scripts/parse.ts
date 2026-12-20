@@ -23,7 +23,7 @@ export function parseTirion(line: string): { use: TirionUse; note: string } | nu
   const sessions = /in (\d+) sessions?/.exec(line);
   const input = /([\d.]+)([MK]?) input/.exec(line);
   const output = /([\d.]+)([MK]?) output/.exec(line);
-  const usd = /\$([\d.]+)\./.exec(line);
+  const usd = /\$(\d+(?:\.\d+)?)/.exec(line);
   if (runs === null || usd === null) return null;
   const end = line.indexOf(usd[0]) + usd[0].length;
   return {
@@ -34,7 +34,7 @@ export function parseTirion(line: string): { use: TirionUse; note: string } | nu
       outputTokens: output === null ? 0 : tokens(output[1] ?? "0", output[2] ?? ""),
       usd: Number(usd[1]),
     },
-    note: line.slice(end).trim(),
+    note: line.slice(end).replace(/^\./, "").trim(),
   };
 }
 

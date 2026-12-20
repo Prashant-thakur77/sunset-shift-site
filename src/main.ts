@@ -243,9 +243,9 @@ wireGauge();
 wireStationClock();
 wireToken();
 wirePlug(reduced);
-for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#say-no"]')) {
+for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#home-lever"]')) {
   a.addEventListener("click", () => {
-    const lever = document.querySelector("#say-no .interlock");
+    const lever = document.querySelector("#home-lever");
     window.setTimeout(() => lever?.dispatchEvent(new Event("lever-hint")), reduced ? 100 : 1100);
   });
 }
