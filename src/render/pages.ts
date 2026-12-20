@@ -73,7 +73,7 @@ ${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The cre
 </div></section>
 <section class="section"><div class="wrap">
   ${sectionHead("Section 04 · Pulling the plug")}
-  <h2 class="h2" data-split>Kill it anywhere. It finishes the night.</h2>
+  <h2 class="h2" data-split>Killed at any station, it still ends once.</h2>
   <div>
   <div class="prose">
     <p>Every outside write (a pushed branch, a pull request, a chat message, an email) goes through one function that writes a journal entry first and asks the remote afterwards whether it happened. A restart never sends the same thing twice.</p>
@@ -200,7 +200,7 @@ export function watch(data: SiteData): string {
 ${pageHead("Watch a night", "No night has run yet.", "This page replays a real night from its log: every module, every refusal, in order. The first real night has not been logged, so there is nothing to replay, and nothing here is staged.", stationClock("22:00", "05:00", "UTC"))}
 <section class="section" id="plug"><div class="wrap">
   ${sectionHead("Until then · pull the plug")}
-  <h2 class="h2" data-split>Kill it mid‑write. Watch it not repeat.</h2>
+  <h2 class="h2" data-split>One kill, replayed from its log.</h2>
   <p class="lead">This is one real run of the kill test, read from its own log. The crew was killed while it opened a pull request. When the same night started again it asked the remote first, found the pull request already open, and did not send it twice.</p>
   ${plugStrip()}
 </div></section>
@@ -244,7 +244,7 @@ export function run(_data: SiteData): string {
 ${pageHead("Run it", "Your repository, tonight.", "Try the kill test first: it needs no keys and no network. Then point the crew at your own repository and set a cap.", lineToken("NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch $(date +%F)"))}
 <section class="section run-sec"><div class="wrap">
   ${sectionHead("Section 01 · Try it with no keys")}
-  <h2 class="h2" data-split>Kill a night. Check nothing went out twice.</h2>
+  <h2 class="h2" data-split>Try to break it yourself.</h2>
   <div class="sec-split">
   <div class="prose">
     <p>This runs one night on the built-in fixtures against a local stand-in for GitHub and for Tirion, kills the whole crew at a moment drawn from the seed, starts the same night again, and prints what happened. It exits with 1 if a write went out twice, a finished step ran again, or a module was lost.</p>

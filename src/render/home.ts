@@ -100,13 +100,11 @@ function heroBoard(data: SiteData): string {
           label: r.label,
           state: r.state,
         }))
-      : n.modules
-          .slice(0, 10)
-          .map((m, i) => ({
-            id: String(i + 1).padStart(2, "0"),
-            label: sidingLabel(m.module),
-            state: m.state,
-          }));
+      : n.modules.slice(0, 10).map((m, i) => ({
+          id: String(i + 1).padStart(2, "0"),
+          label: sidingLabel(m.module),
+          state: m.state,
+        }));
   const caption =
     n === null
       ? `Replay: kill test, ${REHEARSAL.ranAt.slice(0, 10)}, seed ${REHEARSAL.seed}, on the three fixture repositories, one module each. Killed mid-write, started again, nothing sent twice. A real night's log replaces this board after its first night.`
