@@ -91,3 +91,26 @@ export function wireFlap(reduced: boolean): void {
   for (const el of chars) if ((el.dataset.ch ?? " ") !== " ") el.textContent = "\u00a0";
   io.observe(board);
 }
+
+/** The hero's three figures are split-flap tiles: each digit runs through the drum and settles. */
+export function wireHeroFlaps(reduced: boolean): void {
+  if (reduced) return;
+  const tiles = [...document.querySelectorAll<HTMLElement>("[data-hp-flap] .hfl")];
+  tiles.forEach((el, i) => {
+    const target = Number(el.dataset.d ?? "0");
+    const steps = 8 + ((i * 3) % 7);
+    let n = 0;
+    el.textContent = "0";
+    window.setTimeout(
+      () => {
+        const timer = window.setInterval(() => {
+          n += 1;
+          el.textContent = String(n >= steps ? target : (target - steps + n + 40) % 10);
+          gsap.fromTo(el, { scaleY: 0.55 }, { scaleY: 1, duration: 0.07, ease: "power2.out" });
+          if (n >= steps) window.clearInterval(timer);
+        }, 60);
+      },
+      700 + i * 90,
+    );
+  });
+}

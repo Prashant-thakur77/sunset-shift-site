@@ -2,7 +2,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { wireCap } from "./art/cap.ts";
-import { wireFlap } from "./art/flap.ts";
+import { wireFlap, wireHeroFlaps } from "./art/flap.ts";
 import { wireHeroReplay } from "./art/heroReplay.ts";
 import { wireBlock, wireGauge, wireStationClock, wireToken } from "./art/instruments.ts";
 import { wireLever } from "./art/lever.ts";
@@ -246,6 +246,7 @@ wireStationClock();
 wireToken();
 wirePlug(reduced);
 wireHeroReplay(reduced);
+wireHeroFlaps(reduced);
 wireKills();
 for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#home-lever"]')) {
   a.addEventListener("click", () => {
