@@ -83,7 +83,7 @@ function heroProof(data: SiteData): string {
   const controlTwice = data.control.reduce((sum, k) => sum + k.repeated, 0);
   const cell = (n: string, line: string, tone: string, against = "") =>
     `<li class="hp-c ${tone}"><span class="hp-n" data-hp-flap><span class="sr-only">${n}</span>${[...n].map((d) => `<span class="hfl" aria-hidden="true" data-d="${d}">${d}</span>`).join("")}</span><span class="hp-l">${line}</span>${against === "" ? "" : `<span class="hp-x">${against}</span>`}</li>`;
-  return `<div class="hero-proof" data-intro><ul class="hp" aria-label="Checked so far">${cell(String(f.prs), "pull requests that built this crew, each through the SonarQube gate", "t-merged")}${cell(String(f.gateFailed), "refused by it first, then fixed", "t-refused")}${cell(String(twice), `writes sent twice in ${kills} kills`, "t-merged", `Journal off: ${controlTwice} in ${data.control.length} kills`)}</ul><p class="hp-src label">Source: docs/build-journal.md, results/chaos.csv · <a class="link" href="/proof/">How to check →</a></p></div>`;
+  return `<div class="hero-proof" data-intro><ul class="hp" aria-label="Checked so far">${cell(String(f.prs), "pull requests that built this crew, each through the SonarQube gate", "t-merged")}${cell(String(f.gateFailed), "of them refused by the SonarQube gate first, then fixed", "t-refused")}${cell(String(twice), `writes sent twice in ${kills} kills`, "t-merged", `Without the journal: ${controlTwice} sent twice in ${data.control.length} kills`)}</ul><p class="hp-src label">Source: docs/build-journal.md, results/chaos.csv · <a class="link" href="/proof/">How to check →</a></p></div>`;
 }
 
 const REPLAY_ROWS: { label: string; state: Section["state"] }[] = REHEARSAL.stops

@@ -148,12 +148,17 @@ export function wireLever(
       onSound?.("refuse");
       status.textContent = `Refused. ${new Intl.ListFormat("en-GB").format(left.map((l) => l.dataset.lead ?? ""))} ${left.length === 1 ? "has" : "have"} not passed, so the lever will not move.`;
       root.classList.add("refusing");
+      // Under reduced motion the stamp is simply set, then lifted with the refusal.
+      if (reduced() && refusedStamp !== null) {
+        gsap.set(refusedStamp, { opacity: 1 });
+        window.setTimeout(() => gsap.set(refusedStamp, { opacity: 0 }), 1600);
+      }
       if (!reduced()) {
         // The arm starts to move, hits the locked catch and stops dead, then settles back.
         gsap
           .timeline()
           .to(catchBlock, { y: -5, duration: 0.06, ease: "power2.out" })
-          .to(arm, { rotation: REST + 9, duration: 0.07, ease: "power2.in" }, "<")
+          .to(arm, { rotation: REST + 12, duration: 0.07, ease: "power2.in" }, "<")
           .to(root, { x: 3, duration: 0.03, ease: "none" })
           .to(root, { x: -2, duration: 0.04, ease: "none" })
           .to(root, { x: 0, duration: 0.05, ease: "none" })
@@ -168,10 +173,11 @@ export function wireLever(
               { opacity: 1, scale: 1, duration: 0.12, ease: "power4.in" },
             )
             .to(refusedStamp, { opacity: 0, duration: 0.3, ease: "power2.in" }, "+=0.9");
+        // The plates still normal blink twice at full red and stay lit.
         gsap.fromTo(
           left,
           { opacity: 1 },
-          { opacity: 0.35, duration: 0.09, repeat: 5, yoyo: true, ease: "steps(1)" },
+          { opacity: 0.6, duration: 0.1, repeat: 3, yoyo: true, ease: "steps(1)" },
         );
       }
       window.setTimeout(() => root.classList.remove("refusing"), 900);

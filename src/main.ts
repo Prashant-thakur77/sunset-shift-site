@@ -37,6 +37,8 @@ window.addEventListener(
   },
   { passive: true },
 );
+// A header that holds keyboard focus is always on screen.
+hdr?.addEventListener("focusin", () => hdr.classList.remove("hidden"));
 
 /* Menu: text button, page goes inert, Escape closes, focus moves in and back. */
 const btn = document.querySelector<HTMLButtonElement>("[data-menu-btn]");

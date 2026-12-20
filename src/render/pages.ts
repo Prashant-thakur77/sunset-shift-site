@@ -245,7 +245,7 @@ export function run(_data: SiteData): string {
   const plate = (what: string, why: string, by: string) =>
     `<li class="nv-plate" data-reveal><span class="nv-co">Sunset Shift · notice</span><h3 class="nv-h">${what}</h3><p>${why}</p><span class="nv-by">By order · ${by}</span></li>`;
   return `<main id="main">
-${pageHead("Run it", "Your repository, tonight.", "Try the kill test first: it needs no keys and no network. Then point the crew at your own repository and set a cap.", lineToken("NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch $(date +%F)"))}
+${pageHead("Run it", "Your repository, tonight.", "Try the kill test first: it needs no keys and no network. Then point the crew at your own repository and set a cap.", lineToken("scripts/judge-kill.sh --seed 12"))}
 <section class="section run-sec"><div class="wrap">
   ${sectionHead("Section 01 · Try it with no keys")}
   <h2 class="h2" data-split>Try to break it yourself.</h2>

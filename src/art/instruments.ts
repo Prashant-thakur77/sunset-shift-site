@@ -295,7 +295,7 @@ export function wireStationClock(
 
 /* ---------- Single-line token (Run it) ---------- */
 
-/** A brass single-line token: taking it copies the command that starts a night. */
+/** A brass single-line token: taking it copies the kill test command. */
 export function lineToken(command: string): string {
   const cx = 150;
   const cy = 150;
@@ -317,9 +317,9 @@ export function lineToken(command: string): string {
       <text x="${cx}" y="${cy + 46}" class="t-t" text-anchor="middle">ONE CREW ON THE LINE</text>
       <text x="${cx}" y="${cy + 80}" class="t-n" text-anchor="middle">No 1</text>
     </svg>
-    <span class="sr-only">Take the token: copy the command that starts a night</span>
+    <span class="sr-only">Take the token: copy the command that runs the kill test</span>
   </button>
-  <p class="label instr-cap" id="token-say" role="status" aria-live="polite" data-token-say>Take the token: it copies the command that starts a night.</p>
+  <p class="label instr-cap" id="token-say" role="status" aria-live="polite" data-token-say>Take the token: it copies the kill test, which needs no keys.</p>
 </div>`;
 }
 
