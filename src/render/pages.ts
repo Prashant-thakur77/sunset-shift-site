@@ -244,7 +244,15 @@ export function run(_data: SiteData): string {
   const plate = (what: string, why: string, by: string) =>
     `<li class="nv-plate" data-reveal><span class="nv-co">Sunset Shift · notice</span><h3 class="nv-h">${what}</h3><p>${why}</p><span class="nv-by">By order · ${by}</span></li>`;
   return `<main id="main">
-${pageHead("Run it", "Your repository, tonight.", "Try the kill test first: it needs no keys and no network. Then point the crew at your own repository and set a cap.", lineToken("scripts/judge-kill.sh --seed 12"))}
+${pageHead(
+  "Run it",
+  "Your repository, tonight.",
+  "Try the kill test first: four commands, no keys, no network, about two minutes. Then point the crew at your own repository and set a cap.",
+  `<div class="run-hero"><pre class="code keep" data-copy><code>git clone ${REPO_URL}
+cd sunset-shift
+pnpm install --frozen-lockfile
+scripts/judge-kill.sh --seed 12</code></pre></div>`,
+)}
 <section class="section run-sec"><div class="wrap">
   ${sectionHead("Section 01 · Try it with no keys")}
   <h2 class="h2" data-split>Try to break it yourself.</h2>
@@ -253,10 +261,7 @@ ${pageHead("Run it", "Your repository, tonight.", "Try the kill test first: it n
     <p>This runs one night on the built-in fixtures against a local stand-in for GitHub and for Tirion, kills the whole crew at a moment drawn from the seed, starts the same night again, and prints what happened. It exits with 1 if a write went out twice, a finished step ran again, or a module was lost.</p>
     <p class="label">Needs Node 22.18 or later and pnpm 12</p>
   </div>
-  <pre class="code keep" data-copy><code>git clone ${REPO_URL}
-cd sunset-shift
-pnpm install --frozen-lockfile
-scripts/judge-kill.sh --seed 12</code></pre>
+  ${lineToken("scripts/judge-kill.sh --seed 12")}
   </div>
 </div></section>
 <section class="section run-sec"><div class="wrap">

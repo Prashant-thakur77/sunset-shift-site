@@ -3777,3 +3777,38 @@ pre.code[data-copy] code {
 .kledger figcaption {
   margin-top: var(--s3);
 }
+
+/* ---------- Run page: the commands are the hero ---------- */
+@media (min-width: 900px) {
+  .phead.has-art:has(.run-hero) .phead-g {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+.phead-art:has(.run-hero) {
+  width: 100%;
+  justify-self: stretch;
+}
+.run-hero pre.code {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+  box-shadow:
+    0 0 0 1px var(--amber),
+    0 24px 60px -30px var(--amber);
+}
+@media (min-width: 1200px) {
+  .run-hero pre.code {
+    font-size: 17px;
+  }
+}
+@media (max-width: 899px) {
+  .phead-art:has(.run-hero) {
+    width: 100%;
+  }
+  .run-hero pre.code {
+    font-size: 14px;
+  }
+}
