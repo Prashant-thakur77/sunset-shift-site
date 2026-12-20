@@ -104,10 +104,11 @@
 - Lenis smooth scroll runs with `lerp 0.12` from the GSAP ticker.
 - Nothing pins for longer than one screen on phones.
 
-**Page transition (signal-box blind):**
+**Page transition (the next carriage):**
 
-- A panel in the ground colour drops from the top over `blind`, with a 2 px amber lamp line on its edge.
-- The page swaps, then the panel lifts down over `blind`.
+- View Transitions API, same-document and cross-document (`@view-transition { navigation: auto }`).
+- The new page pulls in from the right with a hard clip edge over 560 ms (`--e-out`), like the next carriage; the old page is drawn back 8% and dimmed, never faded, so the night and paper grounds never mix into grey.
+- The amber nav marker (`nav-here`) slides to the new page's link over 480 ms.
 - Headings start 0.3 s after the swap.
 
 **Reduced motion:**
