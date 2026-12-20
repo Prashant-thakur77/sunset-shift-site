@@ -3822,3 +3822,50 @@ pre.code[data-copy] code {
   justify-self: center;
   align-self: center;
 }
+
+/* ---------- Gates: the lever frame ---------- */
+.phead-art:has(.lever-frame) {
+  width: min(100%, 580px);
+}
+.lever-frame {
+  margin: 0;
+}
+.lever-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.lf-lever {
+  cursor: pointer;
+}
+.lf-lever:focus {
+  outline: none;
+}
+.lf-lever:focus-visible .lf-plate {
+  stroke: var(--amber);
+  stroke-width: 3;
+}
+.lf-arm {
+  transform: rotate(-7deg);
+  transition: transform var(--t-ui, 0.3s) var(--e-ui, ease-out);
+}
+.lf-lever:hover .lf-arm,
+.lf-lever:focus-visible .lf-arm {
+  transform: rotate(9deg);
+}
+.lf-plate {
+  fill: var(--inlay);
+}
+.lf-code {
+  fill: var(--plate);
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-arm {
+    transition: none;
+  }
+}

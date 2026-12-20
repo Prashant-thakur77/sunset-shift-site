@@ -1,8 +1,8 @@
 import { bufferStop } from "../art/buffer.ts";
 import { capPlay } from "../art/cap.ts";
+import { leverFrame } from "../art/frame.ts";
 import { blockInstrument, coverageGauge, lineToken, stationClock } from "../art/instruments.ts";
 import { killPoints } from "../art/kill.ts";
-import { leverMarkup } from "../art/lever.ts";
 import { plugStrip } from "../art/plug.ts";
 import { runStrip } from "../art/runs.ts";
 import { stamp } from "../art/stamp.ts";
@@ -124,7 +124,7 @@ export function gates(data: SiteData): string {
 </article>`;
   }).join("");
   return `<main id="main">
-${pageHead("The gates", "Nothing merges on one opinion.", "Five checks and a person stand between a patch and main. None of them is the agent that wrote the patch, and none of them can be loosened by it. Try the lever: it will not move until every check has passed.", leverMarkup("gates-lever"))}
+${pageHead("The gates", "Nothing merges on one opinion.", "Five checks and a person stand between a patch and main. None of them is the agent that wrote the patch, and none of them can be loosened by it. Pick a lever to read what its gate checks and what it has refused.", leverFrame(GATE_ROWS.map((g) => ({ code: g.code, name: g.name, refused: g.code !== "AP" && refusalFor(g.code, data.journal) !== "" }))))}
 <section class="section"><div class="wrap">${sectionHead("Six levers: five checks and a person")}
   <h2 class="h2" data-split>Each lever, and what it has refused.</h2>
   ${blocks}</div></section>
