@@ -159,9 +159,10 @@ export function wireLever(
         gsap
           .timeline()
           .to(catchBlock, { y: -5, duration: 0.06, ease: "power2.out" })
-          .to(arm, { rotation: REST + 12, duration: 0.07, ease: "power2.in" }, "<")
-          .to(root, { x: 3, duration: 0.03, ease: "none" })
-          .to(root, { x: -2, duration: 0.04, ease: "none" })
+          .to(arm, { rotation: REST + 18, duration: 0.07, ease: "power2.in" }, "<")
+          .to(root, { x: 8, duration: 0.03, ease: "none" })
+          .to(root, { x: -6, duration: 0.04, ease: "none" })
+          .to(root, { x: 3, duration: 0.04, ease: "none" })
           .to(root, { x: 0, duration: 0.05, ease: "none" })
           .to(arm, { rotation: REST, duration: 0.18, ease: "power3.out" }, "+=0.05")
           .to(catchBlock, { y: 0, duration: 0.12, ease: "power3.in" }, "<");

@@ -353,6 +353,34 @@
 .il-lead[aria-pressed="true"] {
   background: var(--plate-green);
 }
+/* Until the first plate is pressed, a slow amber pass runs across the plates to show they are buttons. */
+@media (prefers-reduced-motion: no-preference) {
+  .il-leads:not(:has([aria-pressed="true"])) .il-lead {
+    animation: il-beckon 3.2s var(--e-ui) infinite;
+  }
+  .il-leads .il-lead:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .il-leads .il-lead:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  .il-leads .il-lead:nth-child(4) {
+    animation-delay: 0.36s;
+  }
+  .il-leads .il-lead:nth-child(5) {
+    animation-delay: 0.48s;
+  }
+}
+@keyframes il-beckon {
+  0%,
+  70%,
+  100% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  80% {
+    box-shadow: inset 0 0 0 2px var(--amber);
+  }
+}
 .il-lead:active {
   transform: scale(0.95);
 }
