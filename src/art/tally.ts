@@ -113,7 +113,7 @@ export function soakTally(
   ${csvRow("With the journal and the reconcile step", soak, "ok")}
   ${csvRow("Control run, reconcile turned off", control, "bad")}
   <p class="k-detail" aria-live="polite" data-kill-detail>Tap a cross to read which kill it was.</p>
-  <figcaption class="label">Each cross is one SIGKILL, from seed ${seed ?? "?"}: of the whole crew, one agent or the Tirion worker, before, during or after a write. Tap or hover a cross for its details.${timing} From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>
+  <figcaption class="label">Each cross is one SIGKILL, from seed ${seed ?? "?"}: of the whole crew, one agent or the Tirion worker, before, during or after a write. Tap or hover a cross for its details; with a keyboard, tab to a row and use the arrow keys.${timing} From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>
 </figure>`;
   }
   const s = readSoak(journal);
@@ -169,10 +169,31 @@ export function wireKills(root: ParentNode = document): void {
       b.classList.add("on");
       out.textContent = b.dataset.kill ?? "";
     };
-    for (const b of fig.querySelectorAll<HTMLElement>(".k-btn")) {
-      b.addEventListener("click", () => show(b));
-      b.addEventListener("focus", () => show(b));
-      b.addEventListener("mouseenter", () => show(b));
+    // One tab stop per row of crosses; the arrow keys move along the row.
+    for (const row of fig.querySelectorAll<HTMLElement>(".k-marks")) {
+      const btns = [...row.querySelectorAll<HTMLElement>(".k-btn")];
+      btns.forEach((b, i) => {
+        b.tabIndex = i === 0 ? 0 : -1;
+        b.addEventListener("click", () => show(b));
+        b.addEventListener("focus", () => show(b));
+        b.addEventListener("mouseenter", () => show(b));
+        b.addEventListener("keydown", (e) => {
+          const step =
+            e.key === "ArrowRight" || e.key === "ArrowDown"
+              ? 1
+              : e.key === "ArrowLeft" || e.key === "ArrowUp"
+                ? -1
+                : 0;
+          const to =
+            e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : step === 0 ? -1 : i + step;
+          const next = btns[to];
+          if (next === undefined) return;
+          e.preventDefault();
+          b.tabIndex = -1;
+          next.tabIndex = 0;
+          next.focus();
+        });
+      });
     }
   }
 }

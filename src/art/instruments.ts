@@ -54,7 +54,7 @@ export function blockInstrument(): string {
   const sectors = BLOCK_STATES.map((s, i) => {
     const fill = ["var(--plate-red)", "var(--plate-green)", "var(--amber)"][i];
     const [lx, ly] = at(cx, cy, 82, s.deg);
-    return `<path d="${band(cx, cy, 70, 96, s.deg - 21, s.deg + 21)}" fill="${fill}" opacity="0.9"/>
+    return `<path d="${band(cx, cy, 68, 98, s.deg - 23, s.deg + 23)}" fill="${fill}" opacity="0.9"/>
     <text x="${f1(lx)}" y="${f1(ly + 4)}" class="bi-t${i === 2 ? " on-amber" : ""}" text-anchor="middle" transform="rotate(${s.deg} ${f1(lx)} ${f1(ly)})">${esc(s.key)}</text>`;
   }).join("");
   return `<div class="instr block-i" data-block>

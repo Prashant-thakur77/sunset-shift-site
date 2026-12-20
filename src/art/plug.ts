@@ -46,6 +46,9 @@ export function wirePlug(reduced: boolean, root: ParentNode = document): void {
     };
     btn.addEventListener("click", () => {
       clear();
+      // On a phone the line sits below the button: bring it into view before the lamps light.
+      if (window.innerWidth < 700)
+        el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
       el.classList.add("playing");
       if (reduced) {
         for (const s of stops) s.classList.add("lit");

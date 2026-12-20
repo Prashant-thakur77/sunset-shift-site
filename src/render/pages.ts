@@ -46,7 +46,7 @@ ${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The cre
   <div class="bigclock" aria-label="Default night window 22:00 to 05:00 UTC">
     <span class="num">22<i></i>00</span><span class="bc-arrow" aria-hidden="true">→</span><span class="num">05<i></i>00</span>
   </div>
-  <p class="label">Default window from config/nightly.json · UTC · change it to your own night</p>
+  <p class="label cap-src">Default window from config/nightly.json · UTC · change it to your own night</p>
 </div></section>
 <section class="section"><div class="wrap">
   ${sectionHead("Section 02 · The stations")}
@@ -291,11 +291,12 @@ function stripSvg(rows: readonly JournalEntry[], w: number, every: number, cls: 
   const base = 130;
   const lo = 60;
   const y = (v: number) => base - ((Math.max(v, lo) - lo) / (100 - lo)) * (base - top);
-  const step = (w - 40) / rows.length;
+  const lm = w < 600 ? 50 : 40;
+  const step = (w - lm - 4) / rows.length;
   const bw = Math.min(26, step * 0.6);
   const bars = rows
     .map((e, i) => {
-      const x = 40 + i * step + (step - bw) / 2;
+      const x = lm + i * step + (step - bw) / 2;
       const by = e.coverage === null ? base : y(e.coverage);
       const bar =
         e.coverage === null
@@ -305,9 +306,10 @@ function stripSvg(rows: readonly JournalEntry[], w: number, every: number, cls: 
       const cap = e.gateFailed
         ? `<rect x="${(x - 2).toFixed(1)}" y="${capY.toFixed(1)}" width="${(bw + 4).toFixed(1)}" height="5" fill="var(--refused)"/>`
         : "";
+      const lastBar = i === rows.length - 1;
       const label =
-        i % every === 0
-          ? `<text x="${(x + bw / 2).toFixed(1)}" y="${base + 18}" text-anchor="middle" class="cs-t">${e.pr}</text>`
+        lastBar || (i % every === 0 && i < rows.length - 1 - every)
+          ? `<text x="${(lastBar ? x + bw : x + bw / 2).toFixed(1)}" y="${base + 18}" text-anchor="${lastBar ? "end" : "middle"}" class="cs-t">${e.pr}</text>`
           : "";
       return `<g>${bar}${cap}${label}</g>`;
     })
@@ -316,7 +318,7 @@ function stripSvg(rows: readonly JournalEntry[], w: number, every: number, cls: 
   const min = Math.min(...rows.map((e) => e.coverage ?? 100));
   const stated = rows.filter((e) => e.coverage !== null).length;
   return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Coverage on new code at merge for ${stated} of ${rows.length} pull requests, lowest ${min.toFixed(1)}%, against the 80% gate">
-    <line x1="34" x2="${w}" y1="${gate.toFixed(1)}" y2="${gate.toFixed(1)}" stroke="var(--text)" stroke-dasharray="4 4" stroke-width="1"/>
+    <line x1="${lm - 6}" x2="${w}" y1="${gate.toFixed(1)}" y2="${gate.toFixed(1)}" stroke="var(--text)" stroke-dasharray="4 4" stroke-width="1"/>
     <text x="0" y="${(gate + 4).toFixed(1)}" class="cs-t">80%</text>
     <text x="0" y="${(top + 4).toFixed(1)}" class="cs-t">100%</text>
     ${bars}

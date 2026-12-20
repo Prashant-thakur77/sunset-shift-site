@@ -393,6 +393,7 @@
     0 0 22px color-mix(in srgb, var(--merged) 70%, transparent);
 }
 .il-status {
+  font-size: 15px;
   text-align: center;
   min-height: 3em;
   max-width: 44ch;
@@ -1227,7 +1228,8 @@ pre.code code {
 }
 .bi-t {
   fill: var(--plate);
-  font-size: 12.5px;
+  font-size: 12px;
+  letter-spacing: 0;
 }
 .bi-t.on-amber {
   fill: var(--inlay);
@@ -3170,16 +3172,16 @@ figcaption.label {
   color: var(--text);
 }
 .rt-stop.here .rt-dot {
-  background: var(--merged);
-  border-color: var(--merged);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--merged) 25%, transparent);
+  background: var(--amber);
+  border-color: var(--text);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--amber) 25%, transparent);
 }
 .rt-stop.here .rt-name {
   color: var(--text);
   font-weight: 700;
 }
 .rt-here {
-  color: var(--merged);
+  color: var(--amber);
 }
 .ftr-ext {
   list-style: none;
@@ -3252,4 +3254,37 @@ figcaption.label {
   font-family: var(--mono);
   font-weight: 700;
   letter-spacing: 0.08em;
+}
+/* Instrument captions and notes read as sentences. */
+.instr-cap,
+.cap-src {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+  text-wrap: pretty;
+}
+.hp-x {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--refused);
+}
+/* Register plate on phones: one row per figure, label left, number right. */
+@media (max-width: 599px) {
+  .register dl {
+    grid-template-columns: 1fr;
+    gap: var(--s2);
+  }
+  .register dl > div {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--s3);
+  }
+  .register dd {
+    margin: 0;
+    flex: none;
+  }
 }
