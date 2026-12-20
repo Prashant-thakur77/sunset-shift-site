@@ -139,7 +139,7 @@ export function proof(data: SiteData): string {
   const twice = data.soak.reduce((sum, k) => sum + k.repeated, 0);
   const controlTwice = data.control.reduce((sum, k) => sum + k.repeated, 0);
   return `<main id="main">
-${pageHead("Proof", "Numbers, with where they came from.", "Every number on this page is read from a file in the repository when the site is built. If a number is not there yet, the page says so instead of guessing.", coverageGauge(f.minCov, f.prs))}
+${pageHead("Proof", "Numbers, with where they came from.", "Every number on this page is read from a file in the repository when the site is built. If a number is not there yet, the page says so instead of guessing.", soakTally(data.journal, data.soak, data.control))}
 <section class="section"><div class="wrap">
   ${sectionHead("Section 01 · Pull the plug")}
   <h2 class="h2" data-split>${kills} forced crashes. ${twice} duplicate writes.</h2>
@@ -158,12 +158,13 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
   </dl>
   <p class="label">Source: results/chaos.csv, results/chaos-control.csv · read ${read}</p>
   </div>
-  ${killLedger(data.soak, data.control) || soakTally(data.journal, data.soak, data.control)}
+  ${killLedger(data.soak, data.control)}
   </div>
 </div></section>
 <section class="section"><div class="wrap">
   ${sectionHead("Section 02 · How it was built")}
   <h2 class="h2" data-split>The gate refused us too.</h2>
+  <div class="sec-split">
   <dl class="facts">
     <div data-reveal><dt class="label">Pull requests merged through the gate</dt><dd class="num">${f.prs}</dd></div>
     <div data-reveal><dt class="label">Times the SonarQube gate refused our own code first</dt><dd class="num">${f.gateFailed}</dd></div>
@@ -171,6 +172,8 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
     <div data-reveal><dt class="label">Tirion runs, failed ones included</dt><dd class="num">${f.runs}</dd></div>
     <div data-reveal><dt class="label">Tirion cost to build it, every run counted</dt><dd class="num">$${f.usd.toFixed(2)}</dd></div>
   </dl>
+  <div class="proof-gauge" data-reveal>${coverageGauge(f.minCov, f.prs)}</div>
+  </div>
   <p class="label">Source: docs/build-journal.md, docs/tirion-runs.md · read ${read}</p>
   <p><a class="btn" href="/built/">Every pull request <span class="arrow" aria-hidden="true">→</span></a></p>
 </div></section>

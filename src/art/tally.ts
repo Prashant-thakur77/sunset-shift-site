@@ -51,7 +51,7 @@ function killRow(label: string, run: SoakRun, tone: "ok" | "bad"): string {
   return `<div class="k-row" data-tone="${tone}">
   <p class="label">${label}</p>
   <ol class="k-marks" aria-label="${run.kills} kills">${marks}</ol>
-  <p class="k-out"><span class="k-lamps" aria-hidden="true">${lamps}</span><span class="num">${run.repeated}</span> ${run.repeated === 1 ? "write" : "writes"} sent twice</p>
+  <p class="k-out"><span class="k-lamps" aria-hidden="true">${lamps}</span><span class="num">${run.repeated}</span> duplicate ${run.repeated === 1 ? "write" : "writes"}</p>
 </div>`;
 }
 
@@ -80,7 +80,7 @@ function csvRow(label: string, kills: readonly ChaosKill[], tone: "ok" | "bad"):
   return `<div class="k-row" data-tone="${tone}">
   <p class="label">${label}</p>
   <ol class="k-marks" aria-label="${kills.length} kills, ${repeated} writes sent twice">${marks}</ol>
-  <p class="k-out"><span class="k-lamps" aria-hidden="true">${lamps}</span><span class="num">${repeated}</span> ${repeated === 1 ? "write" : "writes"} sent twice</p>
+  <p class="k-out"><span class="k-lamps" aria-hidden="true">${lamps}</span><span class="num">${repeated}</span> duplicate ${repeated === 1 ? "write" : "writes"}</p>
 </div>`;
 }
 
@@ -110,7 +110,7 @@ export function soakTally(
         ? ""
         : ` Back up in ${med.toFixed(1)} s at the median, ${max.toFixed(1)} s at worst.`;
     return `<figure class="soak" data-reveal>
-  ${csvRow("With the journal, asking the remote before any resend", soak, "ok")}
+  ${csvRow("With the journal: GitHub is asked before any resend", soak, "ok")}
   ${csvRow("Control run, asking turned off", control, "bad")}
   <p class="k-detail" aria-live="polite" data-kill-detail>Tap a cross to read which kill it was.</p>
   <figcaption class="label">Each cross is one hard kill (SIGKILL), from seed ${seed ?? "?"}: of the whole crew, one agent or the Tirion worker, before, during or after a write. Tap or hover a cross for its details; with a keyboard, tab to a row and use the arrow keys.${timing} From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>
@@ -119,7 +119,7 @@ export function soakTally(
   const s = readSoak(journal);
   if (s === null) return "";
   return `<figure class="soak" data-reveal>
-  ${killRow("With the journal, asking the remote before any resend", s.soak, "ok")}
+  ${killRow("With the journal: GitHub is asked before any resend", s.soak, "ok")}
   ${killRow("Control run, asking turned off", s.control, "bad")}
   <figcaption class="label">Each cross is one hard kill (SIGKILL) of the night controller${s.seed === null ? "" : `, seed ${s.seed}`}. Red lamps count the writes that went out twice. From the build journal, pull request #${s.pr}.</figcaption>
 </figure>`;
@@ -232,7 +232,7 @@ export function killLedger(soak: readonly ChaosKill[], control: readonly ChaosKi
   const ctl =
     control.length === 0
       ? ""
-      : `<tbody class="kl-ctlbody"><tr><th scope="rowgroup" colspan="6">Control run, asking the remote turned off</th></tr>${control.map((k) => ledgerRow(k, true)).join("")}</tbody>`;
+      : `<tbody class="kl-ctlbody"><tr><th scope="rowgroup" colspan="6">Control run, with that check turned off</th></tr>${control.map((k) => ledgerRow(k, true)).join("")}</tbody>`;
   return `<figure class="kledger" data-reveal>
   <div class="kl-scroll"><table>${head}<tbody>${soak.map((k) => ledgerRow(k, false)).join("")}</tbody>${ctl}</table></div>
   <figcaption class="label">One row per hard kill (SIGKILL). "Restarted after" is the time to the restarted crew's first event. From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>

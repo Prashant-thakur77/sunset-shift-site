@@ -3812,3 +3812,13 @@ pre.code[data-copy] code {
     font-size: 14px;
   }
 }
+
+/* ---------- Proof: the crash tally leads; the coverage gauge sits with the build facts ---------- */
+.phead-art:has(.k-row) {
+  width: min(100%, 520px);
+}
+.proof-gauge {
+  width: min(100%, 340px);
+  justify-self: center;
+  align-self: center;
+}
