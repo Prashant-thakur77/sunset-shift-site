@@ -45,14 +45,44 @@ export function header(current: string): string {
 </header>`;
 }
 
-export function footer(data: SiteData): string {
+const ROUTE: [string, string][] = [
+  ["Home", "/"],
+  ["How a night runs", "/night/"],
+  ["The gates", "/gates/"],
+  ["Proof", "/proof/"],
+  ["Watch a night", "/watch/"],
+  ["Run it", "/run/"],
+  ["How it was built", "/built/"],
+];
+
+/** The next page in reading order, shown as the footer board's next departure. Dest fits 15 cells, via 18. */
+const NEXT: Record<string, { dest: string; via: string; href: string; cta: string }> = {
+  "/": { dest: "Night runs", via: "Seven stations", href: "/night/", cta: "How a night runs" },
+  "/night/": { dest: "The gates", via: "Five checks", href: "/gates/", cta: "Meet the gates" },
+  "/gates/": { dest: "Proof", via: "Pull the plug", href: "/proof/", cta: "See the proof" },
+  "/proof/": {
+    dest: "Watch a night",
+    via: "Kill test replay",
+    href: "/watch/",
+    cta: "Watch a run",
+  },
+  "/watch/": { dest: "Run it", via: "No keys needed", href: "/run/", cta: "How to run it" },
+  "/run/": {
+    dest: "The build",
+    via: "Every pull request",
+    href: "/built/",
+    cta: "How it was built",
+  },
+  "/built/": { dest: "Home", via: "Back to sunset", href: "/", cta: "Back to the start" },
+};
+
+export function footer(data: SiteData, path = "/"): string {
+  const next = NEXT[path] ?? NEXT["/"];
   const night = data.night;
   const live =
     night === null
       ? "No night logged yet"
       : `Last night ${night.epoch} · ${night.counts.merged} merged · ${night.counts.refused} refused · ${night.counts.parked} parked`;
-  const col = (title: string, links: [string, string][]) =>
-    `<div><h2 class="label f-h">${title}</h2><ul>${links.map(([t, h]) => `<li><a class="link" href="${h}">${t}</a></li>`).join("")}</ul></div>`;
   const last: FlapRow =
     night === null
       ? {
@@ -80,10 +110,10 @@ export function footer(data: SiteData): string {
     },
     last,
     {
-      time: "--:--",
-      dest: "Build of crew",
-      via: `${data.journal.length} pull requests`,
-      status: "Merged",
+      time: "Next",
+      dest: next?.dest ?? "",
+      via: next?.via ?? "",
+      status: "Boarding",
       tone: "merged",
     },
   ];
@@ -92,26 +122,18 @@ export function footer(data: SiteData): string {
     <div class="ftr-board">
       <div class="fb-title"><span class="ftr-mark" data-ftr-mark>${mark("normal", "Sunset Shift")}</span><span class="plate-t">Sunset Shift</span><span class="label fb-sub">Departures · UTC</span></div>
       ${flapBoard(rows)}
-      <div class="ftr-cta"><p class="lead">Your repository can board tonight. Set a cap, clock out, read the report at sunrise.</p><a class="btn primary" href="/run/">How to run it <span class="arrow" aria-hidden="true">→</span></a></div>
+      <div class="ftr-cta"><p class="lead">Your repository can board tonight. Set a cap, clock out, read the report at sunrise.</p><div class="ftr-go"><a class="btn primary" href="${next?.href ?? "/"}">Next: ${next?.cta ?? ""} <span class="arrow" aria-hidden="true">→</span></a>${path === "/run/" ? "" : `<a class="btn" href="/run/">Run it</a>`}</div></div>
     </div>
-    <div class="ftr-cols">
-      ${col("The crew", [
-        ["How a night runs", "/night/"],
-        ["The gates", "/gates/"],
-        ["Watch a night", "/watch/"],
-      ])}
-      ${col("Evidence", [
-        ["Proof", "/proof/"],
-        ["How it was built", "/built/"],
-        ["Build journal", `${REPO_URL}/blob/main/docs/build-journal.md`],
-      ])}
-      ${col("Use it", [
-        ["Run it", "/run/"],
-        ["Source", REPO_URL],
-        ["Licence: Apache-2.0", `${REPO_URL}/blob/main/LICENSE`],
-      ])}
-      ${col("Night Shift 2026", [["Built for the Night Shift hackathon", "/built/"]])}
-    </div>
+    <nav class="ftr-route" aria-label="Every page, in reading order">
+      <p class="label f-h">The line, in reading order</p>
+      <ol class="rt">${ROUTE.map(([t, h]) => `<li class="rt-stop${h === path ? " here" : ""}"><a href="${h}"${h === path ? ` aria-current="page"` : ""}><span class="rt-dot" aria-hidden="true"></span><span class="rt-name">${t}</span>${h === path ? `<span class="rt-here label">You are here</span>` : ""}</a></li>`).join("")}</ol>
+    </nav>
+    <ul class="ftr-ext">
+      <li><a class="link" href="${REPO_URL}">Source on GitHub</a></li>
+      <li><a class="link" href="${REPO_URL}/blob/main/docs/build-journal.md">Build journal</a></li>
+      <li><a class="link" href="${REPO_URL}/blob/main/LICENSE">Licence: Apache-2.0</a></li>
+      <li>Built for the Night Shift hackathon, 2026</li>
+    </ul>
     <p class="ftr-live label"><span class="lamp s-running"></span> ${live}</p>
     <p class="ftr-legal label"><span>Sunset Shift · open source under Apache-2.0</span><span>Site data read from the repository on ${data.generatedAt.slice(0, 10)}</span></p>
   </div>

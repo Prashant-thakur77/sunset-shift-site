@@ -40,9 +40,10 @@ function render(): Plugin {
       order: "pre",
       handler(html) {
         const data = loadData();
+        const path = /<!--@header (\S+)-->/.exec(html)?.[1] ?? "/";
         return html
-          .replace(/<!--@header (\S+)-->/, (_m, path: string) => header(path))
-          .replace("<!--@footer-->", () => footer(data))
+          .replace(/<!--@header (\S+)-->/, () => header(path))
+          .replace("<!--@footer-->", () => footer(data, path))
           .replace(/<!--@render (\w+)-->/, (_m, name: string) => {
             const fn = RENDER[name];
             if (fn === undefined) throw new Error(`no renderer named ${name}`);
