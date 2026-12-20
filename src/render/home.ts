@@ -166,7 +166,7 @@ export function home(data: SiteData): string {
   <div class="wrap">
     <div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>The gates</span></div>
     <h2 class="h1" id="gates-h" data-split>Five checks and a person between a patch and main.</h2>
-    <ol class="lv-frame" data-lv-frame>${gates}</ol>
+    <div class="lv-line"><span class="lv-end label" aria-hidden="true">Patch</span><ol class="lv-frame" data-lv-frame aria-label="The six signals, in the order a patch meets them">${gates}</ol><span class="lv-end lv-main label" aria-hidden="true">Main</span></div>
     <p class="lv-key quiet"><span class="lv-k"><span class="lv-lamp" aria-hidden="true"></span> green: the check passed</span><span class="lv-k"><span class="lv-lamp is-wait" aria-hidden="true"></span> amber: waiting for a person</span><span class="lv-k">A merge needs all six.</span></p>
     <p><a class="btn" href="/gates/">Every gate, with a real refusal <span class="arrow" aria-hidden="true">→</span></a></p>
   </div>

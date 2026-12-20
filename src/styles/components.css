@@ -3288,3 +3288,87 @@ figcaption.label {
     flex: none;
   }
 }
+/* The six signals as one line: a patch meets them in order and reaches main only past the last. */
+.lv-line {
+  position: relative;
+  margin: var(--s8) 0 var(--s5);
+  --rail-y: 28px;
+}
+.lv-line .lv-frame {
+  position: relative;
+  margin: 0;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--s6) var(--s4);
+}
+.lv-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--rail-y) + 26px);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+.lv-end {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--quiet);
+}
+.lv-main {
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: var(--text);
+  font-weight: 700;
+}
+.lv-line .lv-badge {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 170px;
+  padding-right: 34px;
+}
+.lv-line .lv p {
+  font-size: 15px;
+}
+@media (max-width: 1099px) {
+  .lv-line .lv-frame {
+    grid-template-columns: 1fr;
+    gap: var(--s5);
+    padding-left: 0;
+  }
+  .lv-line::before {
+    left: 30px;
+    right: auto;
+    top: 30px;
+    bottom: 30px;
+    width: 4px;
+    height: auto;
+  }
+  .lv-main {
+    position: static;
+    margin: var(--s4) 0 0;
+  }
+  .lv-line .lv {
+    grid-template-columns: 170px 1fr;
+    column-gap: var(--s5);
+    align-items: start;
+  }
+  .lv-line .lv-badge {
+    grid-row: span 2;
+  }
+}
+@media (max-width: 639px) {
+  .lv-line .lv {
+    grid-template-columns: 1fr;
+  }
+  .lv-line .lv-badge {
+    grid-row: auto;
+  }
+  .lv-line .lv p,
+  .lv-line .lv h3 {
+    padding-left: 64px;
+  }
+}
