@@ -281,7 +281,7 @@ scripts/judge-kill.sh --seed 12</code></pre>
     ${plate("Change the quality gate", "The gate lives in SonarQube Cloud. The crew reads its verdict and has no way to set it.", "the gate's owner, in SonarQube Cloud")}
     ${plate("Edit your frozen tests", "The original tests are frozen before the first change. A patch that edits them is refused.", "packages/tools/src/guard/frozen-paths.ts")}
     ${plate("Spend past the cap", "The lower of the two caps wins, and the night stops at it.", "packages/core/src/budget.ts")}
-    ${plate("Merge without the leads", "Every merge needs the gate, the review, the oracle and the behaviour checks.", "packages/crew/src/agents/gatekeeper.ts")}
+    ${plate("Merge without the checks", "Every merge needs the gate, the review, the oracle and the behaviour checks.", "packages/crew/src/agents/gatekeeper.ts")}
   </ul>
 </div></section>
 </main>`;

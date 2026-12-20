@@ -32,7 +32,7 @@ export const LEADS = [
 export function leverMarkup(id: string): string {
   const leads = LEADS.map(
     (l) =>
-      `<button type="button" class="il-lead plate-t" aria-pressed="false" data-lead="${l.code}" aria-label="${l.code}, ${l.name}: not passed. Press to pass it.">${l.code}</button>`,
+      `<button type="button" class="il-lead plate-t" aria-pressed="false" data-lead="${l.code}" title="${l.name}" aria-label="${l.code}, ${l.name}: not passed. Press to pass it.">${l.code}</button>`,
   ).join("");
   return `<div class="interlock" id="${id}">
   <div class="il-plate">
@@ -180,7 +180,7 @@ export function wireLever(
     thrown = true;
     onSound?.("clunk");
     root.classList.add("clear");
-    status.textContent = "Line clear. Every lead agreed, so the change merges into main.";
+    status.textContent = "Line clear. Every check agreed, so the change merges into main.";
     if (reduced()) gsap.set(arm, { rotation: THROWN });
     else
       gsap
