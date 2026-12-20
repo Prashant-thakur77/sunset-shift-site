@@ -18,7 +18,7 @@ function navLinks(current: string): string {
   return [...PAGES, BUILT]
     .map(
       (p) =>
-        `<a class="link nav-a" href="${p.path}"${p.path === current ? ' aria-current="page"' : ""}><span class="n-l">${p.title}</span><span class="n-s" aria-hidden="true">${p.short}</span></a>`,
+        `<a class="link nav-a" href="${p.path}"${p.path === current ? ' aria-current="page"' : ""}><span class="n-l">${p.title}</span><span class="n-s" aria-hidden="true">${p.short}</span>${p.path === current ? '<span class="n-here" aria-hidden="true"></span>' : ""}</a>`,
     )
     .join("");
 }
