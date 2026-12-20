@@ -76,12 +76,13 @@ export function leverArt(): string {
     `<rect x="-6" y="-7" width="12" height="14" rx="1.5" fill="var(--inset)" transform="translate(${polar(118, deg).replace(" ", ",")}) rotate(${deg})"/>`;
   const mark = (deg: number, text: string) => {
     const [x, y] = polar(118, deg).split(" ");
-    return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" class="il-nr">${text}</text>`;
+    // Set just below the end of the quadrant, clear of its outline.
+    return `<text x="${x}" y="${Number(y) + 24}" text-anchor="middle" dominant-baseline="middle" class="il-nr">${text}</text>`;
   };
   return `<svg viewBox="0 0 240 230" aria-hidden="true">
         <path d="${band}" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
         ${notch(REST)}${notch(THROWN)}
-        ${mark(-39, "N")}${mark(39, "R")}
+        ${mark(-39, "HOLD")}${mark(39, "MERGE")}
         <g class="il-arm">
           <path d="M113 212 L127 212 L124.5 58 L115.5 58 Z" fill="var(--amber)"/>
           <path d="M120 212 L127 212 L124.5 58 L120 58 Z" fill="var(--inlay)" opacity=".18"/>
