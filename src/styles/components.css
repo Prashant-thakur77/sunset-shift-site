@@ -2874,3 +2874,105 @@ h3.st-plate {
     font-size: 16px;
   }
 }
+
+/* ---------- Run it: steps and enamel notices ---------- */
+.run-sec .sec-split {
+  align-items: start;
+}
+.run-sec .code {
+  margin: 0;
+}
+.run-steps {
+  list-style: none;
+  margin: var(--s6) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s6);
+}
+.run-steps li {
+  display: grid;
+  gap: var(--s3);
+}
+.run-steps .quiet {
+  margin: 0;
+  max-width: 70ch;
+}
+.rs-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.rs-no {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--plate);
+  color: var(--inlay);
+  font-family: var(--mono);
+  font-size: 15px;
+}
+@media (min-width: 1000px) {
+  .run-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+/* Vitreous enamel: white ground, dark letters, a red rim and black rivets. */
+.nv-plate {
+  color: var(--inlay);
+  background: var(--plate);
+  box-shadow:
+    inset 0 0 0 3px var(--plate),
+    inset 0 0 0 7px var(--plate-red),
+    0 10px 24px rgb(0 0 0 / 0.35);
+}
+.nv-plate::before,
+.nv-plate::after {
+  background: radial-gradient(circle at 35% 35%, #6b6f7a 0 25%, #15161c 70%);
+}
+.nv-co,
+.nv-h,
+.nv-by {
+  text-shadow: none;
+}
+.nv-co {
+  color: var(--plate-red);
+}
+.nv-h {
+  color: var(--inlay);
+}
+.nv-plate p {
+  color: #3d2a1d;
+}
+.nv-by {
+  color: #5d4a3c;
+  border-top-color: rgb(42 19 6 / 0.2);
+}
+/* Steps read as rows: what to do on the left, the command on the right. */
+@media (min-width: 1000px) {
+  .run-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .run-steps li {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: var(--s6);
+    align-items: start;
+  }
+  .run-steps li > .quiet {
+    grid-column: 2;
+  }
+}
+.run-sec .code code {
+  display: block;
+  padding-right: 64px;
+}
+.run-sec .code:not(.keep) code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

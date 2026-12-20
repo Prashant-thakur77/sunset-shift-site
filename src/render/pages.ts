@@ -227,35 +227,46 @@ ${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `Clocked o
 
 /* ---------- Run it ---------- */
 export function run(_data: SiteData): string {
+  const plate = (what: string, why: string, by: string) =>
+    `<li class="nv-plate" data-reveal><span class="nv-co">Sunset Shift · notice</span><h3 class="nv-h">${what}</h3><p>${why}</p><span class="nv-by">By order · ${by}</span></li>`;
   return `<main id="main">
-${pageHead("Run it", "Your repository, tonight.", "You need Node 22.18 or later, pnpm 12, JDK 8 and 17, a GitHub token for the repositories you list, a SonarQube Cloud project, Gitar on the repository, and an Anthropic API key for Tirion.", lineToken("NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch $(date +%F)"))}
-<section class="section"><div class="wrap">
-  ${sectionHead("Section 01 · Install")}
-  <pre class="code" data-copy><code>git clone ${REPO_URL}
+${pageHead("Run it", "Your repository, tonight.", "Try the kill test first: it needs no keys and no network. Then point the crew at your own repository and set a cap.", lineToken("NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch $(date +%F)"))}
+<section class="section run-sec"><div class="wrap">
+  ${sectionHead("Section 01 · Try it with no keys")}
+  <h2 class="h2" data-split>Kill a night. Check nothing went out twice.</h2>
+  <div class="sec-split">
+  <div class="prose">
+    <p>This runs one night on the built-in fixtures against a local stand-in for GitHub and for Tirion, kills the whole crew at a moment drawn from the seed, starts the same night again, and prints what happened. It exits with 1 if a write went out twice, a finished step ran again, or a module was lost.</p>
+    <p class="label">Needs Node 22.18 or later and pnpm 12</p>
+  </div>
+  <pre class="code keep" data-copy><code>git clone ${REPO_URL}
 cd sunset-shift
 pnpm install --frozen-lockfile
-cp .env.example .env   # fill in the values</code></pre>
+scripts/judge-kill.sh --seed 12</code></pre>
+  </div>
 </div></section>
-<section class="section"><div class="wrap">
-  ${sectionHead("Section 02 · Tell it what to migrate")}
-  <p class="lead">List the repositories and packs in <code>config/roster.yml</code>.</p>
-  <pre class="code keep" data-copy><code>repos:
+<section class="section run-sec"><div class="wrap">
+  ${sectionHead("Section 02 · On your own repository")}
+  <h2 class="h2" data-split>Three steps, then clock out.</h2>
+  <p class="lead">You need JDK 8 and 17, a GitHub token for the repositories you list, a SonarQube Cloud project, Gitar on the repository, and an Anthropic API key for Tirion.</p>
+  <ol class="run-steps">
+    <li data-reveal><h3 class="rs-h"><span class="rs-no">1</span>Fill in the keys</h3><pre class="code" data-copy><code>cp .env.example .env   # then fill in the values</code></pre></li>
+    <li data-reveal><h3 class="rs-h"><span class="rs-no">2</span><span>List what to migrate in <code>config/roster.yml</code></span></h3><pre class="code keep" data-copy><code>repos:
   - repo: your-org/billing-service
     packs: [java17, junit5]
-    skipModules: [legacy-reports]</code></pre>
+    skipModules: [legacy-reports]</code></pre></li>
+    <li data-reveal><h3 class="rs-h"><span class="rs-no">3</span>Set a cap and start the night</h3><pre class="code" data-copy><code>NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch $(date +%F)</code></pre>
+    <p class="quiet">No cap, no night: the command refuses to start without one. <code>pnpm sunset status</code> shows where the night is; <code>pnpm dashboard</code> opens the live board on your machine.</p></li>
+  </ol>
 </div></section>
 <section class="section"><div class="wrap">
-  ${sectionHead("Section 03 · Set a cap, then clock out")}
-  <pre class="code" data-copy><code>NIGHT_BUDGET_USD=25 REPO_BUDGET_USD=10 pnpm sunset night --epoch $(date +%F)</code></pre>
-  <p>No cap, no night: the command refuses to start without one. <code>pnpm sunset status</code> shows where the night is; <code>pnpm dashboard</code> opens the live board on your machine.</p>
-</div></section>
-<section class="section"><div class="wrap">
-  ${sectionHead("Section 04 · What it will never do")}
+  ${sectionHead("Section 03 · What it will never do")}
+  <h2 class="h2" data-split>The crew will never</h2>
   <ul class="never">
-    <li class="nv-plate" data-reveal><span class="nv-co">Sunset Shift</span><h3 class="nv-h"><span>The crew will never</span> change the quality gate</h3><p>The gate lives in SonarQube Cloud. The crew reads its verdict and has no way to set it.</p><span class="nv-by">By order · the gate's owner, in SonarQube Cloud</span></li>
-    <li class="nv-plate" data-reveal><span class="nv-co">Sunset Shift</span><h3 class="nv-h"><span>The crew will never</span> edit your frozen tests</h3><p>The original tests are frozen before the first change. A patch that edits them is refused.</p><span class="nv-by">By order · packages/tools/src/guard/frozen-paths.ts</span></li>
-    <li class="nv-plate" data-reveal><span class="nv-co">Sunset Shift</span><h3 class="nv-h"><span>The crew will never</span> spend past the cap</h3><p>The lower of the two caps wins, and the night stops at it.</p><span class="nv-by">By order · packages/core/src/budget.ts</span></li>
-    <li class="nv-plate" data-reveal><span class="nv-co">Sunset Shift</span><h3 class="nv-h"><span>The crew will never</span> merge without the leads</h3><p>Every merge needs the gate, the review, the oracle and the behaviour checks.</p><span class="nv-by">By order · packages/crew/src/agents/gatekeeper.ts</span></li>
+    ${plate("Change the quality gate", "The gate lives in SonarQube Cloud. The crew reads its verdict and has no way to set it.", "the gate's owner, in SonarQube Cloud")}
+    ${plate("Edit your frozen tests", "The original tests are frozen before the first change. A patch that edits them is refused.", "packages/tools/src/guard/frozen-paths.ts")}
+    ${plate("Spend past the cap", "The lower of the two caps wins, and the night stops at it.", "packages/core/src/budget.ts")}
+    ${plate("Merge without the leads", "Every merge needs the gate, the review, the oracle and the behaviour checks.", "packages/crew/src/agents/gatekeeper.ts")}
   </ul>
 </div></section>
 </main>`;
