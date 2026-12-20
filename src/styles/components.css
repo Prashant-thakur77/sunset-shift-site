@@ -205,7 +205,7 @@
   color: var(--amber);
 }
 .hp-l {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.35;
   color: var(--quiet);
 }
@@ -402,7 +402,7 @@
     0 0 22px color-mix(in srgb, var(--merged) 70%, transparent);
 }
 .il-status {
-  font-size: 15px;
+  font-size: 16px;
   text-align: center;
   min-height: 3em;
   max-width: 44ch;
@@ -1567,7 +1567,7 @@ pre.code[data-copy] {
   color: var(--text);
 }
 .pl-says {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   color: var(--quiet);
   text-wrap: pretty;
@@ -1736,7 +1736,7 @@ pre.code[data-copy] {
 }
 .st-stop p {
   margin: 18px 0 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
   text-wrap: pretty;
 }
@@ -2230,7 +2230,7 @@ pre.code[data-copy] {
 .k-detail {
   margin: 0;
   min-height: 3em;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text);
 }
 .k-mark svg {
@@ -3106,7 +3106,7 @@ h3.st-plate {
 /* Long captions read as sentences, not as uppercase mono labels. */
 figcaption.label {
   font-family: var(--font);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
   letter-spacing: 0;
   text-transform: none;
@@ -3118,7 +3118,7 @@ figcaption.label {
   font-size: 16px;
 }
 .cmd-note {
-  font-size: 15px;
+  font-size: 16px;
   max-width: 62ch;
 }
 .cmd-note code {
@@ -3258,7 +3258,7 @@ pre.code[data-copy] code {
   display: flex;
   align-items: center;
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
   color: var(--text);
 }
@@ -3286,7 +3286,7 @@ pre.code[data-copy] code {
 .instr-cap,
 .cap-src {
   font-family: var(--font);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   letter-spacing: 0;
   text-transform: none;
@@ -3358,7 +3358,7 @@ pre.code[data-copy] code {
   padding-right: 34px;
 }
 .lv-line .lv p {
-  font-size: 15px;
+  font-size: 16px;
 }
 @media (max-width: 1099px) {
   .lv-line .lv-frame {
@@ -3444,7 +3444,7 @@ pre.code[data-copy] code {
 .kill-key dd {
   margin: 0;
   color: var(--quiet);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
 }
 .kill-key code {
