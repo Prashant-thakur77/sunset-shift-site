@@ -4,6 +4,8 @@ The website of [Sunset Shift](https://github.com/Prashant-thakur77/sunset-shift)
 Java 8 repositories to Java 17 one module at a time and merges only what SonarQube, Gitar and the frozen tests
 accept.
 
+Live at https://sunset-shift.prashantthakur.dev
+
 Every number on the site is read from the main repository at build time (`scripts/data.ts`): the night logs in
 `runs/`, the Tirion run list, the pull request evidence and the benchmark table. Nothing is typed in by hand.
 
@@ -33,3 +35,8 @@ pnpm lint && pnpm typecheck && pnpm test
 ## Licence
 
 Apache-2.0, as the main repository.
+
+## Deploy
+
+`pnpm build`, then `wrangler deploy`. `wrangler.jsonc` serves `dist/` as static assets on Cloudflare at
+sunset-shift.prashantthakur.dev.
