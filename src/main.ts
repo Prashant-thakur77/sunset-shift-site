@@ -4,6 +4,7 @@ import Lenis from "lenis";
 import { wireCap } from "./art/cap.ts";
 import { wireFlap, wireHeroFlaps } from "./art/flap.ts";
 import { wireHeroReplay } from "./art/heroReplay.ts";
+import { wireHorizon } from "./art/horizon.ts";
 import { wireBlock, wireGauge, wireStationClock, wireToken } from "./art/instruments.ts";
 import { wireLever } from "./art/lever.ts";
 import { wirePlug } from "./art/plug.ts";
@@ -252,6 +253,7 @@ wireToken();
 wirePlug(reduced);
 wireHeroReplay(reduced);
 wireHeroFlaps(reduced);
+wireHorizon(reduced);
 wireKills();
 for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#home-lever"]')) {
   a.addEventListener("click", () => {

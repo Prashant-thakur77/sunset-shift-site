@@ -116,43 +116,114 @@
   flex-wrap: wrap;
 }
 
-/* Hero */
+/* Hero: words above, the horizon the night ends on below. */
 .hero {
-  padding: calc(var(--header) + var(--s7)) 0 var(--s8);
+  position: relative;
   min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.hero-grid {
   display: grid;
-  gap: var(--s6);
-  align-items: end;
+  grid-template-rows: 1fr auto auto;
+  padding-top: calc(var(--header) + clamp(24px, 4vh, 56px));
+  overflow: hidden;
 }
+.hero-top {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  gap: clamp(20px, 3vh, 36px);
+  padding-bottom: clamp(16px, 3vh, 40px);
+}
+.hero-kick,
 .readout {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 22px;
   margin: 0;
 }
+.hero-kick .t-live,
+.readout .t-live {
+  color: var(--amber);
+}
+.hero-kick .t-live::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--amber);
+  vertical-align: 1px;
+  box-shadow: 0 0 0 4px rgb(242 163 60 / 0.18);
+}
+.hero-t {
+  font-size: clamp(52px, min(8.6vw, 13.2vh), 156px);
+  line-height: 0.88;
+  max-width: none;
+}
+.hero-row {
+  display: grid;
+  gap: var(--s6);
+  align-items: end;
+}
 .hero-sub {
   display: grid;
   gap: var(--s5);
   align-content: end;
+}
+.hero-sub .lead {
+  max-width: 50ch;
+  margin: 0;
 }
 .hero-cta {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s3);
 }
-.hero-art {
+.hero-scene {
+  position: relative;
   margin: 0;
 }
-.hero-art figcaption {
-  margin-top: var(--s3);
+/* The sun's glow rises behind the words. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 90%;
+  background: radial-gradient(60% 70% at 68% 100%, rgb(242 163 60 / 0.16), rgb(242 163 60 / 0) 70%);
+  pointer-events: none;
+}
+.hz {
+  display: block;
+  width: 100%;
+  height: clamp(220px, min(19vw, 32vh), 360px);
+  /* The glow may rise past the top edge, behind the words. */
+  overflow: visible;
+}
+.hz-cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s3) var(--s6);
+  padding-top: var(--s4);
+  padding-bottom: var(--s4);
+  background: var(--inset);
+}
+.hz-say {
+  margin: 0;
   text-transform: none;
   letter-spacing: 0;
-  max-width: 52ch;
+  color: var(--text);
+  min-height: 1.4em;
+}
+.hz-tag {
+  color: var(--quiet);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 6px;
+}
+.hero-built {
+  background: var(--inset);
+  padding-bottom: var(--s5);
 }
 .hero-foot {
   display: flex;
@@ -201,11 +272,8 @@
 .hp-c.t-live {
   --tone: var(--amber);
 }
-.readout .t-live {
-  color: var(--amber);
-}
 .hp-l {
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.35;
   color: var(--quiet);
 }
@@ -221,36 +289,23 @@
   padding-left: var(--s4);
   border-left: 1px solid var(--line);
 }
-/* Phones read one column: words, figures, then the board. */
-.hero-l,
-.hero-r {
-  display: contents;
-}
-@media (max-width: 999px) {
-  .hero-r .hero-art {
-    order: 2;
-  }
-  .hero-r .hero-proof {
-    order: 1;
-  }
-}
 @media (min-width: 1000px) {
-  .hero-grid {
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
+  .hero-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
     column-gap: var(--s8);
   }
-  .hero-l,
-  .hero-r {
-    display: grid;
-    align-content: start;
-    gap: var(--s5);
+}
+@media (max-width: 999px) {
+  .hz {
+    height: 180px;
   }
-  .hero-r {
-    gap: var(--s6);
+  .hz-gate text,
+  .hz-main-t {
+    font-size: 30px;
   }
-  .hero-t {
-    font-size: clamp(52px, 6.6vw, 118px);
+  .hz-small,
+  .hk-more {
+    display: none;
   }
 }
 .ln {

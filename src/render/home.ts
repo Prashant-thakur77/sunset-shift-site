@@ -1,8 +1,8 @@
+import { horizonMarkup } from "../art/horizon.ts";
 import { LEADS, leverMarkup } from "../art/lever.ts";
 import { stamp } from "../art/stamp.ts";
 import { esc } from "../art/svg.ts";
 import { registerPlate, soakTally } from "../art/tally.ts";
-import { board, type Section, sidingLabel } from "../art/track.ts";
 import type { SiteData } from "../data/model.ts";
 import { REHEARSAL } from "../data/rehearsal.ts";
 import { buildFacts } from "./facts.ts";
@@ -72,7 +72,7 @@ function readout(data: SiteData): string {
   const n = data.night;
   if (n === null)
     return `<p class="readout label" data-readout><span>Java 8 → 17 or 21</span><span>Spring Boot 2 → 3</span><span>JUnit 4 → 5</span><span class="t-live">Next night 22:00 UTC</span></p>`;
-  return `<p class="readout label" data-readout><span>Night ${esc(n.epoch)}</span><span>Clocked out ${esc(n.clockOut.slice(11, 16))}</span><span>${n.modules.length} modules</span><span class="s-merged">${n.counts.merged} merged</span><span class="s-refused">${n.counts.refused} refused</span><span class="s-parked">${n.counts.parked} parked</span></p>`;
+  return `<p class="readout label" data-readout><a class="link" href="/watch/">Last night, ${esc(n.epoch)}</a><span>Clocked out ${esc(n.clockOut.slice(11, 16))}</span><span>${n.modules.length} modules</span><span class="s-merged">${n.counts.merged} merged</span><span class="s-refused">${n.counts.refused} refused</span><span class="s-parked">${n.counts.parked} parked</span></p>`;
 }
 
 /** Three numbers a visitor can check, read from the repository at build time. */
@@ -86,38 +86,6 @@ function heroProof(data: SiteData): string {
   return `<div class="hero-proof" data-intro><ul class="hp" aria-label="Checked so far">${cell(String(twice), `duplicate pull requests or messages in ${kills} forced crashes`, "t-merged", `With the journal off: ${controlTwice} duplicates in ${data.control.length} crashes`)}${cell(String(f.prs), "pull requests built this crew, each through the SonarQube gate", "t-merged")}${cell(String(f.gateFailed), "of them refused by the gate first, then fixed", "t-refused")}</ul><p class="hp-src label">Source: results/chaos.csv, docs/build-journal.md · <a class="link" href="/proof/">How to check →</a></p></div>`;
 }
 
-const REPLAY_ROWS: { label: string; state: Section["state"] }[] = REHEARSAL.stops
-  .filter((s) => s.tone === "merged" || s.tone === "parked" || s.tone === "refused")
-  .map((s) => ({ label: s.label, state: s.tone as Section["state"] }));
-
-function heroBoard(data: SiteData): string {
-  const n = data.night;
-  const sections: Section[] =
-    n === null
-      ? // No night yet: light the board from the kill test's own log, the three fixture repositories.
-        REPLAY_ROWS.map((r, i) => ({
-          id: String(i + 1).padStart(2, "0"),
-          label: r.label,
-          state: r.state,
-        }))
-      : n.modules.slice(0, 10).map((m, i) => ({
-          id: String(i + 1).padStart(2, "0"),
-          label: sidingLabel(m.module),
-          state: m.state,
-        }));
-  const caption =
-    n === null
-      ? `Replay: kill test, ${REHEARSAL.ranAt.slice(0, 10)}, seed ${REHEARSAL.seed}, on the three fixture repositories, one module each. Killed mid-write, started again, nothing sent twice. A real night's log replaces this board after its first night.`
-      : `Night ${n.epoch}, as logged. Green merged, red refused, yellow parked.`;
-  const replay =
-    n === null
-      ? `<div class="hr-bar"><p class="hr-say" data-hero-say>${esc(`${REHEARSAL.stops.find((x) => x.tone === "merged")?.label ?? ""}: merged once. ${REHEARSAL.repeated} duplicate writes.`)}</p><button type="button" class="btn hr-again" data-hero-again>Replay</button></div>`
-      : "";
-  const key =
-    "SQ GT OR BH RG: the five checks (SonarQube, Gitar, original tests, behaviour, release gate). ";
-  return `<figure class="hero-art"${n === null ? " data-hero-replay" : ""}>${board(sections, 620, { fontSize: 15, rowH: 54, cls: "board-d", sun: true })}${board(sections, 720, { fontSize: 27, rowH: 60, cls: "board-m", sun: true })}${replay}<figcaption class="label">${esc(key + caption)}</figcaption></figure>`;
-}
-
 export function home(data: SiteData): string {
   const f = buildFacts(data);
   const leads = LEADS.map(
@@ -125,28 +93,30 @@ export function home(data: SiteData): string {
       `<div data-lead-def="${l.code}"><dt class="plate-t"><span class="ld-lamp" aria-hidden="true"></span>${l.code} · ${l.name}</dt><dd>${l.says}</dd></div>`,
   ).join("");
   return `<main id="main">
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-l">
-    ${readout(data)}
+<section class="hero" data-horizon>
+  <div class="wrap hero-top">
+    <p class="hero-kick label" data-intro><span>Java 8 → 17</span><span class="hk-more">Packs for Java 21, JUnit 5, Spring Boot 3</span><span class="t-live">Runs overnight, unattended</span></p>
     <h1 class="hero-t" data-split><span class="ln">Clock out at sunset.</span> <span class="ln">Wake up migrated.</span></h1>
-    <div class="hero-sub">
-      <p class="lead" data-intro>An overnight crew moves your code off end-of-life runtimes, one module at a time. It merges only what every check accepts. Everything else it refuses, and writes down why.</p>
-      <div class="hero-cta" data-intro>
-        ${
-          data.night === null
-            ? `<a class="btn primary" href="#home-lever">Pull the lever <span class="arrow" aria-hidden="true">↓</span></a>`
-            : `<a class="btn primary" href="/watch/">Watch a night <span class="arrow" aria-hidden="true">→</span></a>`
-        }
-        <a class="btn" href="/run/">Run it on your repo</a>
+    <div class="hero-row">
+      <div class="hero-sub">
+        <p class="lead" data-intro>An overnight crew of agents moves your code off end-of-life runtimes, one module at a time. It merges only what every check accepts. Everything else it refuses, and writes down why.</p>
+        <div class="hero-cta" data-intro>
+          <a class="btn primary" href="/watch/">Watch a night <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href="#home-lever">Try the merge lever <span class="arrow" aria-hidden="true">↓</span></a>
+        </div>
       </div>
-      <p class="hero-foot label"><span>Crew built on Omega, an agent framework</span><span>Migrations written by Tirion, a coding agent</span><span>Checked by SonarQube and Gitar review</span></p>
+      ${heroProof(data)}
     </div>
-    </div>
-    <div class="hero-r">
-    ${heroBoard(data)}
-    ${heroProof(data)}
-    </div>
+  </div>
+  <figure class="hero-scene">
+    ${horizonMarkup()}
+    <figcaption class="hz-cap wrap">
+      <p class="hz-say label"><span class="hz-tag">Diagram</span> <span data-hz-say>Every module passes five checks before it reaches main.</span></p>
+      ${readout(data)}
+    </figcaption>
+  </figure>
+  <div class="wrap hero-built">
+    <p class="hero-foot label"><span>Crew built on Omega, an agent framework</span><span>Migrations written by Tirion, a coding agent</span><span>Checked by SonarQube and Gitar review</span></p>
   </div>
 </section>
 
@@ -164,7 +134,7 @@ export function home(data: SiteData): string {
   </div>
 </section>
 
-<section class="section" id="plug" aria-labelledby="plug-h">
+<section class="section sunrise" id="plug" data-ground-switch="dawn" aria-labelledby="plug-h">
   <div class="wrap">
     <h2 class="h1" id="plug-h" data-split>Kill it mid‑write. Nothing goes out twice.</h2>
     <div class="sec-split">
@@ -180,7 +150,7 @@ export function home(data: SiteData): string {
   </div>
 </section>
 
-<section class="section sunrise" data-ground-switch="dawn" aria-labelledby="sun-h">
+<section class="section" aria-labelledby="sun-h">
   <div class="wrap">
     <h2 class="h1" id="sun-h" data-split>Built the same way it works.</h2>
     <div class="sec-split">
