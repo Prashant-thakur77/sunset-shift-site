@@ -163,12 +163,13 @@
 .hero-row {
   display: grid;
   gap: var(--s6);
-  align-items: end;
+  align-items: start;
 }
 .hero-sub {
   display: grid;
   gap: var(--s5);
-  align-content: end;
+  align-content: start;
+  padding-top: var(--s4);
 }
 .hero-sub .lead {
   max-width: 50ch;
