@@ -4062,3 +4062,85 @@ pre.code[data-copy] code {
 .hero-built {
   background: linear-gradient(to bottom, var(--inset), var(--ground));
 }
+
+/* Half night, half paper: on wide screens a split section is printed on both grounds, meeting at
+   the middle of the screen. The paper half carries its own sunrise and sunset. */
+.duo-bg {
+  display: none;
+}
+@media (min-width: 1000px) {
+  .duo {
+    --duo-gap: clamp(40px, 5vw, 96px);
+    --band: clamp(110px, 10vw, 180px);
+    background: #0b0d1a;
+  }
+  .duo > .band {
+    display: none;
+  }
+  .duo-bg {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: -1;
+    background: #efe7d6;
+  }
+  .duo-r .duo-bg {
+    left: 50%;
+    right: 0;
+  }
+  .duo-l .duo-bg {
+    left: 0;
+    right: 50%;
+  }
+  .duo .sec-split,
+  .duo .il-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: calc(2 * var(--duo-gap));
+  }
+  /* Words above the columns stay on their own half. */
+  .duo > .wrap > :not(.sec-split, .il-split) {
+    max-width: calc(50% - var(--duo-gap));
+  }
+  /* duo-r: night section, paper right column. duo-l: paper section, night right column. */
+  .duo-r,
+  .duo-l .sec-split > :last-child,
+  .duo-l .il-split > .interlock {
+    --ground: #0b0d1a;
+    --surface: #16182b;
+    --inset: #05060f;
+    --text: #ece6da;
+    --quiet: #a9a39a;
+    --line: rgb(236 230 218 / 0.12);
+    --line-strong: rgb(236 230 218 / 0.28);
+    --amber: #f2a33c;
+    --merged: #3fe0b6;
+    --refused: #ff6b7d;
+    --parked: #e5c062;
+    --on-amber: #1a0d02;
+    --sun: #f2a33c;
+    color: var(--text);
+    color-scheme: dark;
+  }
+  .duo-r .sec-split > :last-child,
+  .duo-r .il-split > .interlock {
+    --ground: #efe7d6;
+    --surface: #f7f2e8;
+    --inset: #e2d8c3;
+    --text: #2a1306;
+    --quiet: #6b5644;
+    --line: rgb(42 19 6 / 0.14);
+    --line-strong: rgb(42 19 6 / 0.32);
+    --amber: #7a5634;
+    --merged: #0a6650;
+    --refused: #b51d39;
+    --parked: #7a5634;
+    --on-amber: #f7f2e8;
+    --sun: #d58404;
+    color: var(--text);
+    color-scheme: light;
+  }
+  :root .duo-r .stamp {
+    mix-blend-mode: normal;
+  }
+}
