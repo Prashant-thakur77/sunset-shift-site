@@ -152,7 +152,7 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
   <pre class="code keep" data-copy><code>${esc(REHEARSAL.command)}</code></pre>
   <dl class="kill-key" aria-label="The kill tests on this site">
     <div><dt>Single kill</dt><dd>One kill, seed ${REHEARSAL.seed}: the command above, and the replay on the home page. ${REHEARSAL.repeated} writes sent twice.</dd></div>
-    <div><dt>Soak</dt><dd>${kills} kills, one per seed from 7: <code>${esc(REHEARSAL.soakCommand)}</code>. ${twice} writes sent twice.</dd></div>
+    <div><dt>Soak</dt><dd>${kills} kills, one per seed from 7: <code>${esc(REHEARSAL.soakCommand)}</code>. ${data.soak.filter((k) => k.moment === "during").length} landed during a write and ${data.soak.filter((k) => k.moment === "after").length} just after one; the rest before any write. ${twice} writes sent twice.</dd></div>
     <div><dt>Control</dt><dd>${data.control.length} kills with the reconcile step off: <code>${esc(REHEARSAL.controlCommand)}</code>. ${controlTwice} writes sent twice.</dd></div>
     <div><dt>Kill points</dt><dd>7 kills at fixed points of a write, in the test suite: <code>packages/crew/src/night.kill.test.ts</code>. Every module ends once.</dd></div>
   </dl>
@@ -166,7 +166,7 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
   <h2 class="h2" data-split>The gate refused us too.</h2>
   <div class="sec-split">
   <dl class="facts">
-    <div data-reveal><dt class="label">Pull requests merged through the gate</dt><dd class="num">${f.prs}</dd></div>
+    <div data-reveal><dt class="label">Code pull requests merged through the gate</dt><dd class="num">${f.prs}</dd></div>
     <div data-reveal><dt class="label">Times the SonarQube gate refused our own code first</dt><dd class="num">${f.gateFailed}</dd></div>
     <div data-reveal><dt class="label">Lowest coverage on new code at merge</dt><dd class="num">${f.minCov === null ? "–" : `${f.minCov.toFixed(1)}%`}</dd></div>
     <div data-reveal><dt class="label">Tirion runs, failed ones included</dt><dd class="num">${f.runs}</dd></div>
@@ -253,6 +253,12 @@ ${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `Clocked o
     <div class="replay" role="group" aria-label="Replay"><button class="btn" type="button" data-replay="hold" aria-pressed="false">Hold</button><button class="btn" type="button" data-replay="step">Step</button><button class="btn primary" type="button" data-replay="run">Run</button></div>
   </div>
   <ol class="register mono" tabindex="0" aria-label="Log of night ${esc(n.epoch)}">${lines}</ol>
+</div></section>
+<section class="section" id="plug"><div class="wrap">
+  ${sectionHead("Pull the plug")}
+  <h2 class="h2" data-split>One kill, replayed from its log.</h2>
+  <p class="lead">This is one real run of the kill test, read from its own log. The crew was killed while it opened a pull request. When the same night started again it asked the remote first, found the pull request already open, and did not send it twice.</p>
+  ${plugStrip()}
 </div></section>
 </main>`;
 }
@@ -400,7 +406,7 @@ export function built(data: SiteData): string {
     })
     .join("");
   return `<main id="main">
-${pageHead("How it was built", "Built the same way it works.", `Every change to the crew was written by Tirion and merged only after the SonarQube gate and a Gitar review. ${f.prs} pull requests so far, newest first. Open one to see what the checks found and how it was fixed.`)}
+${pageHead("How it was built", "Built the same way it works.", `Every code change to the crew was written by Tirion and merged only after the SonarQube gate and a Gitar review. Docs and this site are not counted here. ${f.prs} code pull requests so far, newest first. Open one to see what the checks found and how it was fixed.`)}
 <section class="section"><div class="wrap">
   ${runStrip(data.runs)}
   ${coverageStrip(data.journal)}

@@ -154,7 +154,7 @@ ${pageHead(
   <div class="sec-split">
   <div class="prose">
     <p>Every pull request the crew opens is scanned by SonarQube Cloud on the exact commit it wants to merge. If the quality gate fails, the module does not merge, and the reason goes into the morning report. The gate lives in SonarQube; the crew can read its verdict and has no way to change it.</p>
-    <p>Sonar stands on both sides of each patch: Tirion writes it and SonarQube judges it, and neither can overrule the other. The crew was built under the same gate. ${f.prs} pull requests went through it, and it refused ${f.gateFailed} of them before they were fixed. The panel shows the main branch today.</p>
+    <p>Sonar stands on both sides of each patch: Tirion writes it and SonarQube judges it, and neither can overrule the other. The crew was built under the same gate. ${f.prs} code pull requests went through it, and it refused ${f.gateFailed} of them before they were fixed. The panel shows the main branch today.</p>
     <p><a class="btn" href="/gates/">All six gates <span class="arrow" aria-hidden="true">→</span></a></p>
   </div>
   ${sonarPanel(data.sonar)}

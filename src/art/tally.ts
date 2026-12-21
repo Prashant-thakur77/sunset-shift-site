@@ -167,7 +167,7 @@ export function registerPlate(r: Register): string {
     `<div><dt class="label">${k}</dt><dd class="num">${v}</dd></div>`;
   return `<div class="reg-plate">
   <p class="label rg-h">Register of the line</p>
-  <p class="rg-big"><span class="num">${r.prs}</span><span class="label">pull requests through the gate</span></p>
+  <p class="rg-big"><span class="num">${r.prs}</span><span class="label">code pull requests through the gate</span></p>
   <dl>${row("Refused by the SonarQube gate first", r.gateFailed)}${row(`Review and gate findings, ${r.fixed} fixed before merge`, r.findings)}${row("Tirion runs, failed ones included", r.runs)}</dl>
 </div>`;
 }
