@@ -196,7 +196,7 @@ export function home(data: SiteData): string {
     </figcaption>
   </figure>
   <div class="wrap hero-built">
-    <p class="hero-foot label"><a class="link" href="/stack/#omega">Crew built on Omega from Future AGI</a><a class="link" href="/stack/#tirion">Migrations written by Tirion, a coding agent</a><a class="link" href="/stack/#sonarqube">Checked by SonarQube and Gitar review</a></p>
+    <p class="hero-foot label"><a class="link" href="/stack/#omega">Crew built on Omega from Future AGI</a><a class="link" href="/stack/#tirion">Migrations written by Tirion from Sonar</a><a class="link" href="/stack/#sonarqube">Checked by SonarQube and Gitar review</a></p>
   </div>
 </section>
 
@@ -250,7 +250,7 @@ export function home(data: SiteData): string {
     <div class="sec-split">
       <div>
         <h2 class="h1" id="carries-h" data-split>Five parts. Three can say no.</h2>
-        <p class="lead">Omega from Future AGI runs the crew: one durable run per module, a ledger for every outside write, a spend ledger for every model call. Tirion writes the patches. SonarQube and Gitar check every pull request, and a person approves the first merge.</p>
+        <p class="lead">Omega from Future AGI runs the crew: one durable run per module, a ledger for every outside write, a spend ledger for every model call. Tirion, Sonar's coding agent, writes the patches; SonarQube and Gitar check every pull request, and a person approves the first merge.</p>
         ${sonarLine(data)}
         <p><a class="btn primary" href="/stack/">What carries the night <span class="arrow" aria-hidden="true">→</span></a></p>
       </div>

@@ -37,9 +37,9 @@ export function rack(): string {
   const row = (tone: string, name: string, job: string, veto: boolean) =>
     `<li class="rk"><span class="lamp ${tone}" aria-hidden="true"></span><span class="rk-n plate-t">${name}</span><span class="rk-j">${job}</span>${veto ? `<span class="rk-v label">Can say no</span>` : ""}</li>`;
   return `<ol class="rack" aria-label="What each part does">
-${row("s-running", "Omega", "Runs the crew: durable runs, journal, memory, spend", false)}
-${row("s-idle", "Tirion", "Writes the patch the recipes cannot", false)}
-${row("s-merged", "SonarQube", "Quality gate on every pull request", true)}
+${row("s-running", "Omega", "From Future AGI: runs the crew, its journal, memory and spend", false)}
+${row("s-idle", "Tirion", "Sonar's coding agent: writes what the recipes cannot", false)}
+${row("s-merged", "SonarQube", "Sonar's quality gate on every pull request", true)}
 ${row("s-merged", "Gitar", "Reviews every pull request", true)}
 ${row("s-parked", "A person", "Says yes to the first merge", true)}
 </ol>`;
@@ -92,7 +92,7 @@ export function stack(data: SiteData): string {
 ${pageHead(
   "What carries the night",
   "Five parts. Three of them can say no.",
-  "Omega from Future AGI runs the crew. Tirion writes the patches. SonarQube and Gitar check every pull request, and a person approves the first merge. Here is what each one does on a night, with a link to the code that calls it.",
+  "Omega from Future AGI runs the crew. Tirion, Sonar's coding agent, writes the patches, and SonarQube and Gitar check every pull request before a person approves the first merge. Here is what each one does on a night, with a link to the code that calls it.",
   rack(),
 )}
 <section class="section" id="omega"><div class="wrap">
@@ -103,12 +103,12 @@ ${pageHead(
   <p class="label">Source: docs/omega-map.md · read ${read} · <a class="link" href="${REPO_URL}/blob/main/docs/omega-map.md">Open the map</a></p>
 </div></section>
 <section class="section" id="sonarqube"><div class="wrap">
-  ${sectionHead("SonarQube · the quality gate")}
+  ${sectionHead("SonarQube · Sonar's quality gate")}
   <h2 class="h2" data-split>SonarQube decides what merges.</h2>
   <div class="sec-split">
   <div class="prose">
     <p>Every pull request the crew opens is scanned by SonarQube Cloud on the exact commit it wants to merge. If the quality gate fails, the module does not merge, and the reason goes into the morning report. The gate lives in SonarQube; the crew can read its verdict and has no way to change it.</p>
-    <p>The crew was built under the same gate. ${f.prs} pull requests went through it, and it refused ${f.gateFailed} of them before they were fixed. The panel shows the main branch today.</p>
+    <p>Sonar stands on both sides of each patch: Tirion writes it and SonarQube judges it, and neither can overrule the other. The crew was built under the same gate. ${f.prs} pull requests went through it, and it refused ${f.gateFailed} of them before they were fixed. The panel shows the main branch today.</p>
     <p><a class="btn" href="/gates/">All six gates <span class="arrow" aria-hidden="true">→</span></a></p>
   </div>
   ${sonarPanel(data.sonar)}
@@ -131,7 +131,7 @@ ${pageHead(
   </div>
 </div></section>
 <section class="section" id="tirion"><div class="wrap">
-  ${sectionHead("Tirion · the coding agent")}
+  ${sectionHead("Tirion · Sonar's coding agent")}
   <h2 class="h2" data-split>Tirion writes what the recipes cannot.</h2>
   <div class="prose">
     <p>Known changes are made by recipes first, with no model. What is left goes to Tirion, one module at a time, headless under Omega's supervisor, inside the module's worktree and under the module's cost cap. A second agent challenges the patch before the gates see it. Tirion also wrote this crew: ${f.runs} runs for $${f.usd.toFixed(2)}, every run counted.</p>
