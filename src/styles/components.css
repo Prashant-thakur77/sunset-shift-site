@@ -1052,6 +1052,13 @@ pre.code code {
   gap: var(--s4);
   padding: 0 0 var(--s6);
 }
+.entry-body > a.link {
+  justify-self: start;
+  padding: 13px 0;
+  margin: -13px 0;
+  background-origin: content-box;
+  background-clip: content-box;
+}
 @media (min-width: 900px) {
   .entry summary {
     grid-template-columns: 64px minmax(0, 1fr) auto auto;

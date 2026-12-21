@@ -127,7 +127,32 @@ function faqSection(): string {
     </div>
     <div class="faq-list">${items}</div>
   </div>
-</section>`;
+</section>
+<script type="application/ld+json">${faqJsonLd()}</script>`;
+}
+
+/** Structured data for the FAQ and the tool itself, built from the same text the page shows. */
+export function faqJsonLd(): string {
+  const graph = [
+    {
+      "@type": "SoftwareSourceCode",
+      name: "Sunset Shift",
+      description:
+        "An overnight crew of agents that moves code off end-of-life runtimes one module at a time, and merges only what every check accepts.",
+      codeRepository: "https://github.com/Prashant-thakur77/sunset-shift",
+      license: "https://www.apache.org/licenses/LICENSE-2.0",
+      url: "https://sunset-shift.prashantthakur.dev/",
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQ.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ];
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 }
 
 export function home(data: SiteData): string {

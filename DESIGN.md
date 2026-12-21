@@ -24,7 +24,7 @@
   - ground `#0b0d1a`, surface `#16182b`, inset `#05060f`;
   - text `#ece6da`, quiet `#a9a39a`;
   - line at 12% and 28% of the text colour.
-- **Dawn (Proof, the sunrise report):**
+- **Dawn (Proof, and every `.paper` section):**
   - ground `#efe7d6`, surface `#f7f2e8`, inset `#e2d8c3`;
   - ink `#2a1306`, quiet `#6b5644`;
   - carbon `#292b50` for raw log lines.
@@ -116,6 +116,13 @@
 - No Lenis, no blind, no reveals, no auto-motion.
 - Levers jump straight to their end state, and the board shows its final state.
 
+## Grounds and transitions
+
+- **Alternation:** at build time `src/render/paper.ts` walks each page's sections. Plain sections alternate paper (odd) and night (even). A section marked `data-night` stays night (the watch board). Proof is all paper and skips the walk.
+- **Sky bands:** each paper section opens with a sunrise band and closes with a sunset band (`src/art/band.ts`): night to plum to amber to cream, a sun and a few stars. Scrolling scrubs them: the sun rises out of the horizon and the stars fade on the way in; on the way out the sun sinks and the stars return. Reduced motion shows the sun half up, still.
+- **Split sections:** a section whose content is two columns (the lever, the split rows) is printed half night and half paper on desktop (1000 px and up), the two halves meeting at the middle of the screen. The paper side swaps from right to left on each split section down a page. On phones the section is a full paper section with bands.
+- **Never:** grey fades between the grounds, or text that sits across the seam.
+
 ## Signature: the interlocked merge lever
 
 - **Plate:** `MERGE → MAIN`, with the leads `SQ · GT · OR · BH` (SonarQube gate, Gitar review, frozen oracle, behaviour checks).
@@ -132,21 +139,22 @@
 
 ## Home page score
 
-1. **Hero (night):**
-   - The readout row reads the last real night. It is hidden until the data loads.
-   - The headline rises in 2 lines, then the lead, the CTAs and the foot strip follow, 80 ms apart, all done by about 1.1 s.
-   - The track board draws its lines (stroke dash, 1.2 s `out`), and its lamps light in log order.
-   - Idle: the occupied section's lamp breathes every 2.5 s.
+1. **Hero (night, a sunset over the five gates):**
+   - The kicker names the runtime move and the packs; the headline rises in 2 lines, then the lead, the CTAs and the proof strip follow, 80 ms apart, all done by about 1.1 s.
+   - The scene (`src/art/horizon.ts`): a sun sets behind five gate signals (SQ GT OR BH RG) with four sidings that join one ladder into MAIN. Lines draw on load; the sun sinks as the hero scrolls away (scrub).
+   - Idle: a loop runs two passes. A module passes all five gates and MAIN turns green; then a module is refused at one gate (red lamp, the reason line). The caption under the scene says which, in plain words. It pauses off screen and when the tab is hidden.
+   - The readout row reads the last real night and links to `/watch/`.
 2. **Section 01, the lever:** the plate and its leads (the signature). On scroll entry the plate is stamped down (`stamp`).
 3. **Section 02, a night:**
    - The route Scout → Plan → Migrate → SQ · GT · OR · BH → MAIN is a straight track with signals.
    - Bell-code pulses travel along it at the times the run log records.
 4. **Section 03, the gates:** index rows, one per gate, each tied to a real refused or merged PR.
-5. **Section 04, sunrise (the ground turns to dawn paper here):**
+5. **Section 04, sunrise (a paper section):**
    - The proof numbers, each with its source file and date.
    - The sunrise report as a time card, with `MERGED` / `REFUSED` stamps that land with `stamp` as they enter.
 6. **CTA band:** "Run it on your repo?" with the install line.
-7. **Footer:**
+7. **Questions people ask:** six answers in `details` rows (tests, a broken merge, cost, what leaves the machine, a crash, languages). The heading column stays put while the answers scroll; each row opens with a height transition (off under reduced motion).
+8. **Footer:**
    - The plate mark at large size; four link columns.
    - The live line `● ON WATCH · NIGHT n · SUNRISE hh:mm` from the last real run.
    - Finale: the footer plate's lever throws when the footer enters, once.
@@ -182,6 +190,7 @@
 ## Art
 
 - **Drawing:** everything is SVG drawn in code from `src/art/`.
+- **Horizon (home hero):** a sun disc clipped at the horizon, a blurred glow (no gradient box), gate posts with lamps, sidings drawn as one curve each into the ladder.
 - **Track board:**
   - 3 px strokes, junctions as cubic curves, lamps as solid (done) or hollow (queued) circles;
   - signals are a post and a lamp;
