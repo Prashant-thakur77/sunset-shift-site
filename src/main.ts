@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { wireBands } from "./art/band.ts";
 import { wireCap } from "./art/cap.ts";
 import { wireFlap, wireHeroFlaps } from "./art/flap.ts";
 import { wireHeroReplay } from "./art/heroReplay.ts";
@@ -254,6 +255,7 @@ wirePlug(reduced);
 wireHeroReplay(reduced);
 wireHeroFlaps(reduced);
 wireHorizon(reduced);
+wireBands(reduced);
 wireKills();
 for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#home-lever"]')) {
   a.addEventListener("click", () => {
