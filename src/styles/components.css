@@ -4144,3 +4144,100 @@ pre.code[data-copy] code {
     mix-blend-mode: normal;
   }
 }
+
+/* Questions people ask: plates that open like a drawer. */
+.faq {
+  display: grid;
+  gap: var(--s7);
+}
+@media (min-width: 1000px) {
+  .faq {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--s9);
+    align-items: start;
+  }
+  .faq > div:first-child {
+    position: sticky;
+    top: calc(var(--header) + 32px);
+  }
+}
+.faq-list {
+  border-top: 1px solid var(--line-strong);
+  interpolate-size: allow-keywords;
+}
+.faq-i {
+  border-bottom: 1px solid var(--line-strong);
+}
+.faq-i summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s5);
+  padding: var(--s5) 0;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.25;
+  transition: color var(--t-fast) var(--e-ui);
+}
+.faq-i summary::-webkit-details-marker {
+  display: none;
+}
+.faq-i summary:hover {
+  color: var(--amber);
+}
+.faq-i summary:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 4px;
+}
+.faq-x {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.faq-x::before,
+.faq-x::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 2px;
+  background: currentColor;
+  transition: transform var(--t-ui) var(--e-out);
+}
+.faq-x::after {
+  transform: rotate(90deg);
+}
+.faq-i[open] .faq-x::after {
+  transform: rotate(0deg);
+}
+.faq-i::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size var(--t-ui) var(--e-out),
+    content-visibility var(--t-ui) allow-discrete;
+}
+.faq-i[open]::details-content {
+  block-size: auto;
+}
+.faq-a p {
+  margin: 0 0 var(--s5);
+  max-width: 60ch;
+  color: var(--quiet);
+  font-size: var(--fs-body);
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-i::details-content,
+  .faq-x::before,
+  .faq-x::after {
+    transition: none;
+  }
+}
+.faq .lead {
+  margin: var(--s5) 0 var(--s6);
+}

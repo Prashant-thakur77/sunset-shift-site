@@ -86,6 +86,50 @@ function heroProof(data: SiteData): string {
   return `<div class="hero-proof" data-intro><ul class="hp" aria-label="Checked so far">${cell(String(twice), `duplicate pull requests or messages in ${kills} forced crashes`, "t-merged", `With the journal off: ${controlTwice} duplicates in ${data.control.length} crashes`)}${cell(String(f.prs), "pull requests built this crew, each through the SonarQube gate", "t-merged")}${cell(String(f.gateFailed), "of them refused by the gate first, then fixed", "t-refused")}</ul><p class="hp-src label">Source: results/chaos.csv, docs/build-journal.md · <a class="link" href="/proof/">How to check →</a></p></div>`;
 }
 
+const FAQ: { q: string; a: string }[] = [
+  {
+    q: "Can it edit my tests to make them pass?",
+    a: "No. The original tests are frozen before any change. A hook refuses edits to them while Tirion works, and the Challenger checks them again afterwards. A patch that deletes an assertion, skips a test or swaps an expected value is refused by name.",
+  },
+  {
+    q: "Will it merge something broken?",
+    a: "A module merges only when SonarQube, Gitar, the frozen tests, the behaviour checks and the release gate all accept the same commit. The first merge into a repository also waits for a person. Everything else is refused, and the reason goes into the morning report.",
+  },
+  {
+    q: "What does it cost?",
+    a: "You set the cap, and the crew refuses to start without one. It stops starting new modules at 80% of the cap. Mechanical changes are made by recipes and cost nothing; only what the recipes leave goes to Tirion.",
+  },
+  {
+    q: "What leaves my machine?",
+    a: "The commands Tirion runs have no network and work in a disposable copy of the repository. Tirion itself sends the code it works on to its model. Pushes, pull requests, comments and chat messages go out through one gateway that records each of them.",
+  },
+  {
+    q: "What if the machine dies in the middle of the night?",
+    a: "Start it again and it carries on. Every outside write is journaled first and checked against the remote after a restart, so nothing is sent twice.",
+  },
+  {
+    q: "Which languages does it support?",
+    a: "Java today: Java 8 to 17, with packs for Java 21, JUnit 5 and Spring Boot 3. Packs for Node and Python are planned but not built.",
+  },
+];
+
+function faqSection(): string {
+  const items = FAQ.map(
+    (f) =>
+      `<details class="faq-i"><summary><span>${esc(f.q)}</span><span class="faq-x" aria-hidden="true"></span></summary><div class="faq-a"><p>${esc(f.a)}</p></div></details>`,
+  ).join("");
+  return `<section class="section" id="faq" aria-labelledby="faq-h">
+  <div class="wrap faq">
+    <div>
+      <h2 class="h1" id="faq-h" data-split>Questions people ask.</h2>
+      <p class="lead">Before you hand it a repository.</p>
+      <p><a class="btn" href="/run/">Run it on your repo <span class="arrow" aria-hidden="true">→</span></a></p>
+    </div>
+    <div class="faq-list">${items}</div>
+  </div>
+</section>`;
+}
+
 export function home(data: SiteData): string {
   const f = buildFacts(data);
   const leads = LEADS.map(
@@ -165,5 +209,6 @@ export function home(data: SiteData): string {
     </div>
   </div>
 </section>
+${faqSection()}
 </main>`;
 }
