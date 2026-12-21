@@ -6,11 +6,13 @@ import { home } from "./src/render/home.ts";
 import { built, gates, night, notFound, proof, run, watch } from "./src/render/pages.ts";
 import { alternate } from "./src/render/paper.ts";
 import { footer, header } from "./src/render/site.ts";
+import { stack } from "./src/render/stack.ts";
 
 const PAGES: Record<string, string> = {
   main: "index.html",
   night: "night/index.html",
   gates: "gates/index.html",
+  stack: "stack/index.html",
   proof: "proof/index.html",
   watch: "watch/index.html",
   run: "run/index.html",
@@ -22,6 +24,7 @@ const RENDER: Record<string, (data: SiteData) => string> = {
   home,
   night,
   gates,
+  stack,
   proof,
   watch,
   run,

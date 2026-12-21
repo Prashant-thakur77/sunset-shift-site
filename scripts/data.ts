@@ -5,11 +5,32 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Night, SiteData } from "../src/data/model.ts";
-import { parseChaos, parseJournal, parseNight, parseNightly, parseRuns } from "./parse.ts";
+import {
+  parseBench,
+  parseChaos,
+  parseJournal,
+  parseNight,
+  parseNightly,
+  parseOmegaMap,
+  parseRuns,
+  parseSonar,
+} from "./parse.ts";
 
 const REPO = "Prashant-thakur77/sunset-shift";
 const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
 const API = `https://api.github.com/repos/${REPO}/contents`;
+const SONAR =
+  "https://sonarcloud.io/api/measures/component?component=Prashant-thakur77_sunset-shift&metricKeys=alert_status,coverage,bugs,vulnerabilities,code_smells,security_hotspots,duplicated_lines_density,ncloc";
+
+/** The main branch's SonarQube Cloud measures; null when the API cannot be reached. */
+async function sonar(): Promise<SiteData["sonar"]> {
+  try {
+    const res = await fetch(SONAR, { signal: AbortSignal.timeout(15000) });
+    return res.ok ? parseSonar(await res.json(), new Date().toISOString()) : null;
+  } catch {
+    return null;
+  }
+}
 
 async function remote(path: string): Promise<string | null> {
   const res = await fetch(`${RAW}/${path}`);
@@ -62,11 +83,17 @@ async function main(): Promise<void> {
     soak: parseChaos((await read("results/chaos.csv")) ?? ""),
     control: parseChaos((await read("results/chaos-control.csv")) ?? ""),
     nightly: parseNightly(await read("config/nightly.json")),
+    omega: parseOmegaMap(
+      (await read("docs/omega-map.md")) ?? "",
+      `https://github.com/${REPO}/blob/main`,
+    ),
+    sonar: await sonar(),
+    bench: parseBench((await read("results/eval-heldout-1-ABD.csv")) ?? ""),
   };
   mkdirSync("src/data/generated", { recursive: true });
   writeFileSync("src/data/generated/site-data.json", `${JSON.stringify(data, null, 1)}\n`);
   console.log(
-    `site data: ${data.journal.length} journal entries, ${data.runs.length} Tirion runs, ${data.soak.length} soak kills, night ${night === null ? "none" : night.epoch}`,
+    `site data: ${data.journal.length} journal entries, ${data.runs.length} Tirion runs, ${data.soak.length} soak kills, night ${night === null ? "none" : night.epoch}, ${data.omega.reduce((n, g) => n + g.rows.length, 0)} Omega rows, SonarQube ${data.sonar === null ? "unreachable" : data.sonar.gate}`,
   );
 }
 

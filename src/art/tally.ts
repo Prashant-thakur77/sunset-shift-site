@@ -2,7 +2,7 @@
  * Small drawn tallies made from the build journal: the kill soak against its control run, the
  * benchmark's empty grid and the register plate on the build page.
  */
-import type { ChaosKill, JournalEntry } from "../data/model.ts";
+import type { BenchArm, ChaosKill, JournalEntry } from "../data/model.ts";
 import { esc } from "./svg.ts";
 
 export interface SoakRun {
@@ -137,15 +137,19 @@ export const BENCH_ARMS = [
   },
 ] as const;
 
-/** The benchmark's three arms, each still waiting for its first scored run. */
-export function benchArms(repos: number): string {
-  const rows = BENCH_ARMS.map(
-    (a, i) =>
-      `<li class="ba-row"><span class="ba-no num">${i + 1}</span><span class="ba-name">${esc(a.name)}</span><span class="ba-does">${esc(a.does)}</span><span class="ba-state label">Not run</span></li>`,
-  ).join("");
+/** The benchmark's three arms: each one's minimal-migration score, or "Not run" until it has rows. */
+export function benchArms(repos: number, results: readonly BenchArm[] = []): string {
+  const rows = BENCH_ARMS.map((a, i) => {
+    const r = results[i];
+    const state =
+      r === undefined || r.repos === 0
+        ? `<span class="ba-state label">Not run</span>`
+        : `<span class="ba-score"><span class="num">${r.passed}</span><span class="label">of ${r.scored}</span></span>`;
+    return `<li class="ba-row"><span class="ba-no num">${i + 1}</span><span class="ba-name">${esc(a.name)}</span><span class="ba-does">${esc(a.does)}${r !== undefined && r.repos > 0 ? `<span class="ba-cost label">Maximal ${r.passedMaximal} of ${r.scored} · $${r.usd.toFixed(2)}</span>` : ""}</span>${state}</li>`;
+  }).join("");
   return `<figure class="bench-arms" data-reveal>
   <ol class="ba">${rows}</ol>
-  <figcaption class="label">${BENCH_ARMS.length} setups × ${repos} repositories, same checkouts, same time and cost limits.</figcaption>
+  <figcaption class="label">${BENCH_ARMS.length} setups × ${repos} repositories, same checkouts, same time and cost limits. Score: minimal migration, passed.</figcaption>
 </figure>`;
 }
 

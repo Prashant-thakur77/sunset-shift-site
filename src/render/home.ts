@@ -6,6 +6,7 @@ import { registerPlate, soakTally } from "../art/tally.ts";
 import type { SiteData } from "../data/model.ts";
 import { REHEARSAL } from "../data/rehearsal.ts";
 import { buildFacts } from "./facts.ts";
+import { rack, SONAR_URL } from "./stack.ts";
 
 export const STATIONS = [
   {
@@ -113,6 +114,13 @@ const FAQ: { q: string; a: string }[] = [
   },
 ];
 
+/** One line of today's SonarQube Cloud verdict on main, or nothing when it could not be read. */
+function sonarLine(data: SiteData): string {
+  const m = data.sonar;
+  if (m === null) return "";
+  return `<p class="sq-line label"><span class="lamp ${m.gate === "OK" ? "s-merged" : "s-refused"}" aria-hidden="true"></span><a class="link" href="${SONAR_URL}">SonarQube gate on main: ${m.gate === "OK" ? "passed" : "failed"}</a><span>${m.coverage.toFixed(1)}% coverage</span><span>${m.bugs} bugs</span><span>${m.vulnerabilities} vulnerabilities</span><span>read ${esc(m.readAt.slice(0, 10))}</span></p>`;
+}
+
 function faqSection(): string {
   const items = FAQ.map(
     (f) =>
@@ -152,7 +160,10 @@ export function faqJsonLd(): string {
       })),
     },
   ];
-  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(
+    /</g,
+    "\\u003c",
+  );
 }
 
 export function home(data: SiteData): string {
@@ -185,7 +196,7 @@ export function home(data: SiteData): string {
     </figcaption>
   </figure>
   <div class="wrap hero-built">
-    <p class="hero-foot label"><span>Crew built on Omega, an agent framework</span><span>Migrations written by Tirion, a coding agent</span><span>Checked by SonarQube and Gitar review</span></p>
+    <p class="hero-foot label"><a class="link" href="/stack/#omega">Crew built on Omega from Future AGI</a><a class="link" href="/stack/#tirion">Migrations written by Tirion, a coding agent</a><a class="link" href="/stack/#sonarqube">Checked by SonarQube and Gitar review</a></p>
   </div>
 </section>
 
@@ -231,6 +242,19 @@ export function home(data: SiteData): string {
     <p><a class="btn" href="/proof/">The proof, figure by figure <span class="arrow" aria-hidden="true">→</span></a></p>
     </div>
     ${registerPlate(f)}
+    </div>
+  </div>
+</section>
+<section class="section" id="carries" aria-labelledby="carries-h">
+  <div class="wrap">
+    <div class="sec-split">
+      <div>
+        <h2 class="h1" id="carries-h" data-split>Five parts. Three can say no.</h2>
+        <p class="lead">Omega from Future AGI runs the crew: one durable run per module, a ledger for every outside write, a spend ledger for every model call. Tirion writes the patches. SonarQube and Gitar check every pull request, and a person approves the first merge.</p>
+        ${sonarLine(data)}
+        <p><a class="btn primary" href="/stack/">What carries the night <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+      ${rack()}
     </div>
   </div>
 </section>

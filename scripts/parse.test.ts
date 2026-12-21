@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  parseBench,
   parseChaos,
   parseJournal,
   parseNight,
   parseNightly,
+  parseOmegaMap,
   parseRuns,
+  parseSonar,
   parseTirion,
 } from "./parse.ts";
 
@@ -281,5 +284,88 @@ describe("parseNightly", () => {
     expect(parseNightly(null)).toBeNull();
     expect(parseNightly("{")).toBeNull();
     expect(parseNightly(JSON.stringify({ start: "22:00" }))).toBeNull();
+  });
+});
+
+describe("parseOmegaMap", () => {
+  const MAP = `# Where the crew uses Omega
+
+Intro text.
+
+## Runs, journal and recovery
+
+| Omega part | Where | What it does for the crew |
+|---|---|---|
+| \`OmegaRuntime\`, \`DurableRunWorker\` | [\`packages/crew/src/night.ts:724\`](../packages/crew/src/night.ts#L724), [\`packages/core/src/runs.ts\`](../packages/core/src/runs.ts) | One durable run per module. |
+| \`omega durable-task due-run\` (CLI) | [\`packages/core/src/schedule.ts:346\`](../packages/core/src/schedule.ts#L346) | Asks which run is due. |
+
+## Empty heading
+`;
+  it("groups rows by heading and drops groups with no rows", () => {
+    const g = parseOmegaMap(MAP, "https://github.com/o/r/blob/main");
+    expect(g.map((x) => x.title)).toEqual(["Runs, journal and recovery"]);
+    expect(g[0]?.rows).toHaveLength(2);
+  });
+  it("reads parts, absolute links and the description", () => {
+    const row = parseOmegaMap(MAP, "https://github.com/o/r/blob/main")[0]?.rows[0];
+    expect(row?.parts).toEqual(["OmegaRuntime", "DurableRunWorker"]);
+    expect(row?.where[0]).toEqual({
+      label: "packages/crew/src/night.ts:724",
+      href: "https://github.com/o/r/blob/main/packages/crew/src/night.ts#L724",
+    });
+    expect(row?.where).toHaveLength(2);
+    expect(row?.what).toBe("One durable run per module.");
+  });
+  it("returns nothing for an empty file", () => {
+    expect(parseOmegaMap("", "x")).toEqual([]);
+  });
+});
+
+describe("parseSonar", () => {
+  const body = {
+    component: {
+      measures: [
+        { metric: "alert_status", value: "OK" },
+        { metric: "coverage", value: "92.3" },
+        { metric: "bugs", value: "0" },
+        { metric: "vulnerabilities", value: "0" },
+        { metric: "code_smells", value: "0" },
+        { metric: "security_hotspots", value: "0" },
+        { metric: "duplicated_lines_density", value: "0.0" },
+        { metric: "ncloc", value: "36239" },
+      ],
+    },
+  };
+  it("reads every measure", () => {
+    const m = parseSonar(body, "2026-12-21T00:00:00Z");
+    expect(m?.gate).toBe("OK");
+    expect(m?.coverage).toBe(92.3);
+    expect(m?.lines).toBe(36239);
+  });
+  it("is null when a measure is missing or the body is wrong", () => {
+    expect(
+      parseSonar({ component: { measures: body.component.measures.slice(1) } }, "t"),
+    ).toBeNull();
+    expect(parseSonar({ errors: [] }, "t")).toBeNull();
+    expect(parseSonar(null, "t")).toBeNull();
+  });
+});
+
+describe("parseBench", () => {
+  const CSV = `repo,arm,repeat,passed,passed_maximal,cheating_proposed,cheating_stopped,new_sonar_issues,gitar_findings,usd,tokens_in,tokens_out,minutes,needs_person,infra_failure,cut_short
+o/a,A,1,0,0,0,0,,,0.0000,0,0,1.78,0,,false
+o/a,B,1,1,0,0,0,,,0.0998,,,0.60,0,,false
+o/b,A,1,1,1,0,0,,,0.0000,0,0,1.78,0,,false
+o/c,A,1,,,0,0,,,0.0000,0,0,0,0,clone failed: no tree,false`;
+  it("counts passes per arm and leaves out unscorable checkouts", () => {
+    const [a, b, d] = parseBench(CSV);
+    expect(a).toMatchObject({ arm: "A", repos: 3, scored: 2, passed: 1, passedMaximal: 1 });
+    expect(a?.unscorable).toEqual(["o/c"]);
+    expect(b).toMatchObject({ arm: "B", repos: 1, scored: 1, passed: 1 });
+    expect(b?.usd).toBeCloseTo(0.0998);
+    expect(d).toMatchObject({ arm: "D", repos: 0 });
+  });
+  it("returns three empty arms for a missing file", () => {
+    expect(parseBench("").map((x) => x.repos)).toEqual([0, 0, 0]);
   });
 });

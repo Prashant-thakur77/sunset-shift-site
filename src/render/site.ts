@@ -7,6 +7,7 @@ export const REPO_URL = "https://github.com/Prashant-thakur77/sunset-shift";
 export const PAGES = [
   { path: "/night/", title: "How a night runs", short: "Night" },
   { path: "/gates/", title: "The gates", short: "Gates" },
+  { path: "/stack/", title: "What carries it", short: "Stack" },
   { path: "/proof/", title: "Proof", short: "Proof" },
   { path: "/watch/", title: "Watch a night", short: "Watch" },
   { path: "/run/", title: "Run it", short: "Run it" },
@@ -49,6 +50,7 @@ const ROUTE: [string, string][] = [
   ["Home", "/"],
   ["How a night runs", "/night/"],
   ["The gates", "/gates/"],
+  ["What carries it", "/stack/"],
   ["Proof", "/proof/"],
   ["Watch a night", "/watch/"],
   ["Run it", "/run/"],
@@ -59,7 +61,13 @@ const ROUTE: [string, string][] = [
 const NEXT: Record<string, { dest: string; via: string; href: string; cta: string }> = {
   "/": { dest: "Night runs", via: "Seven stations", href: "/night/", cta: "How a night runs" },
   "/night/": { dest: "The gates", via: "Five checks", href: "/gates/", cta: "Meet the gates" },
-  "/gates/": { dest: "Proof", via: "Pull the plug", href: "/proof/", cta: "See the proof" },
+  "/gates/": {
+    dest: "The stack",
+    via: "Omega, SonarQube",
+    href: "/stack/",
+    cta: "What carries the night",
+  },
+  "/stack/": { dest: "Proof", via: "Pull the plug", href: "/proof/", cta: "See the proof" },
   "/proof/": {
     dest: "Watch a night",
     via: "Kill test replay",

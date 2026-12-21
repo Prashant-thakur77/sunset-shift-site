@@ -1,4 +1,5 @@
 import type {
+  BenchArm,
   ChaosKill,
   Finding,
   JournalEntry,
@@ -7,6 +8,9 @@ import type {
   Night,
   NightlyLimits,
   NightModule,
+  OmegaGroup,
+  OmegaRow,
+  SonarMeasures,
   TirionRun,
   TirionUse,
 } from "../src/data/model.ts";
@@ -281,4 +285,111 @@ export function parseNightly(text: string | null): NightlyLimits | null {
   const maxAttempts = num("maxAttemptsPerModule");
   if (start === null || end === null || maxModules === null || maxAttempts === null) return null;
   return { timezone: str("timezone") ?? "UTC", start, end, maxModules, maxAttempts };
+}
+
+/**
+ * Reads the tables of `docs/omega-map.md`. Each `## ` heading starts a group; each table row names
+ * the Omega parts in backticks, the call sites as links relative to `docs/`, and what they do.
+ * Links become absolute GitHub URLs under `blobBase` (such as `https://github.com/o/r/blob/main`).
+ */
+export function parseOmegaMap(text: string, blobBase: string): OmegaGroup[] {
+  const groups: OmegaGroup[] = [];
+  let current: OmegaGroup | null = null;
+  for (const line of text.split("\n")) {
+    const h = /^## (.+)$/.exec(line);
+    if (h !== null) {
+      current = { title: (h[1] ?? "").trim(), rows: [] };
+      groups.push(current);
+      continue;
+    }
+    if (current === null || !line.startsWith("|")) continue;
+    const cells = line
+      .slice(1, line.endsWith("|") ? -1 : undefined)
+      .split(" | ")
+      .map((c) => c.trim());
+    if (cells.length < 3 || /^-+$/.test(cells[0] ?? "") || cells[0] === "Omega part") continue;
+    const parts = [...(cells[0] ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1] ?? "");
+    const where = [...(cells[1] ?? "").matchAll(/\[`?([^\]`]+)`?\]\(([^)]+)\)/g)].map((m) => ({
+      label: m[1] ?? "",
+      href: `${blobBase}/${(m[2] ?? "").replace(/^(\.\.\/)+/, "")}`,
+    }));
+    const row: OmegaRow = { parts, where, what: cells.slice(2).join(" | ") };
+    if (parts.length > 0) current.rows.push(row);
+  }
+  return groups.filter((g) => g.rows.length > 0);
+}
+
+/** Reads SonarQube Cloud's `api/measures/component` answer. Null when a measure is missing. */
+export function parseSonar(json: unknown, readAt: string): SonarMeasures | null {
+  const measures = (json as { component?: { measures?: { metric: string; value: string }[] } })
+    ?.component?.measures;
+  if (!Array.isArray(measures)) return null;
+  const v = new Map(measures.map((m) => [m.metric, m.value]));
+  const num = (k: string): number | null => {
+    const x = v.get(k);
+    return x === undefined || Number.isNaN(Number(x)) ? null : Number(x);
+  };
+  const gate = v.get("alert_status");
+  const nums = {
+    coverage: num("coverage"),
+    bugs: num("bugs"),
+    vulnerabilities: num("vulnerabilities"),
+    codeSmells: num("code_smells"),
+    hotspots: num("security_hotspots"),
+    duplication: num("duplicated_lines_density"),
+    lines: num("ncloc"),
+  };
+  if (gate === undefined || Object.values(nums).some((n) => n === null)) return null;
+  return {
+    readAt,
+    gate,
+    coverage: nums.coverage ?? 0,
+    bugs: nums.bugs ?? 0,
+    vulnerabilities: nums.vulnerabilities ?? 0,
+    codeSmells: nums.codeSmells ?? 0,
+    hotspots: nums.hotspots ?? 0,
+    duplication: nums.duplication ?? 0,
+    lines: nums.lines ?? 0,
+  };
+}
+
+/**
+ * Reads a MigrationBench results file: one row per repository and arm. A row with an
+ * `infra_failure` could not be scored and is left out of `scored`, `passed` and `passedMaximal`.
+ * Arms A, B and D are always returned, in that order; an arm with no rows has `repos` 0.
+ */
+export function parseBench(text: string): BenchArm[] {
+  const lines = text.trim().split("\n");
+  const head = (lines[0] ?? "").split(",");
+  const col = (name: string) => head.indexOf(name);
+  const [cArm, cRepo, cPass, cMax, cUsd, cInfra] = [
+    col("arm"),
+    col("repo"),
+    col("passed"),
+    col("passed_maximal"),
+    col("usd"),
+    col("infra_failure"),
+  ];
+  const arms = new Map<string, BenchArm>(
+    ["A", "B", "D"].map((a) => [
+      a,
+      { arm: a, repos: 0, scored: 0, passed: 0, passedMaximal: 0, usd: 0, unscorable: [] },
+    ]),
+  );
+  if (cArm < 0 || cPass < 0) return [...arms.values()];
+  for (const line of lines.slice(1)) {
+    const c = line.split(",");
+    const a = arms.get(c[cArm] ?? "");
+    if (a === undefined) continue;
+    a.repos += 1;
+    a.usd += Number(c[cUsd] ?? 0) || 0;
+    if ((c[cInfra] ?? "") !== "") {
+      a.unscorable.push(c[cRepo] ?? "");
+      continue;
+    }
+    a.scored += 1;
+    if (c[cPass] === "1") a.passed += 1;
+    if (c[cMax] === "1") a.passedMaximal += 1;
+  }
+  return [...arms.values()];
 }

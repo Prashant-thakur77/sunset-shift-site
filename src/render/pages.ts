@@ -18,7 +18,7 @@ import { REPO_URL } from "./site.ts";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
-function pageHead(label: string, title: string, lead: string, art = ""): string {
+export function pageHead(label: string, title: string, lead: string, art = ""): string {
   return `<section class="phead${art === "" ? "" : " has-art"}"><div class="wrap phead-g">
   <div class="phead-t">
   <p class="label" data-intro>${label}</p>
@@ -29,7 +29,7 @@ function pageHead(label: string, title: string, lead: string, art = ""): string 
 }
 
 /** A section label, set on a small signal-arm mark; numbering prefixes are dropped. */
-function sectionHead(label: string): string {
+export function sectionHead(label: string): string {
   const text = label.replace(/^Section \d+ · /, "");
   return `<div class="shead"><span class="label"><svg class="arm" viewBox="0 0 22 12" aria-hidden="true"><rect x="0" y="3" width="16" height="6" rx="1"/><circle cx="19" cy="6" r="3"/></svg>${text}</span></div>`;
 }
@@ -185,12 +185,27 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
   <div class="prose">
     <p>The sample is drawn with a published seed from the Java 8 repositories of MigrationBench's selected set, leaving out any whose licence does not allow forking. Three setups run on the same checkouts, time limits and cost limits: the recipes alone, one Tirion run without the crew, and Sunset Shift. MigrationBench's own evaluator scores all three; the crew never grades itself.</p>
   </div>
-  <div class="pending" data-reveal>${stamp("PARKED", `not run as of ${read}`)}<p>The benchmark has not run yet. Its results, the interval over repositories and the measure where Sunset Shift does worst appear here when <code>results/</code> holds them.</p></div>
+  ${benchNote(data, read)}
   </div>
-  ${benchArms(30)}
+  ${benchArms(30, data.bench)}
   </div>
 </div></section>
 </main>`;
+}
+
+/** What the benchmark has shown so far, in words, from the results file. */
+function benchNote(data: SiteData, read: string): string {
+  const [a, b, d] = data.bench;
+  if (a === undefined || b === undefined || (a.repos === 0 && b.repos === 0))
+    return `<div class="pending" data-reveal>${stamp("PARKED", `not run as of ${read}`)}<p>The benchmark has not run yet. Its results, the interval over repositories and the measure where Sunset Shift does worst appear here when <code>results/</code> holds them.</p></div>`;
+  const lost = [...new Set([...a.unscorable, ...b.unscorable])];
+  const dDone = d !== undefined && d.repos > 0;
+  const maxNone = a.passedMaximal + b.passedMaximal + (dDone ? (d?.passedMaximal ?? 0) : 0) === 0;
+  return `<div class="prose bench-now" data-reveal>
+    <p>First results, scored by MigrationBench's evaluator: the recipes alone pass minimal migration on ${a.passed} of ${a.scored} repositories, and one Tirion run on ${b.passed} of ${b.scored}, for $${b.usd.toFixed(2)}. ${dDone ? `Sunset Shift passes ${d?.passed} of ${d?.scored}.` : "Sunset Shift's own arm has not run yet; its row fills in when it does."}${maxNone ? " No arm passes maximal migration, which also asks for every dependency at the versions MigrationBench lists, on any repository." : ""}</p>
+    ${lost.length > 0 ? `<p class="quiet">${lost.map((r) => `<code>${esc(r)}</code>`).join(", ")} could not be scored: its base commit could not be checked out.</p>` : ""}
+    <p class="label">Source: results/eval-heldout-1-ABD.csv · read ${read}</p>
+  </div>`;
 }
 
 /* ---------- Watch a night ---------- */

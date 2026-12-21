@@ -92,6 +92,42 @@ export interface NightlyLimits {
   maxAttempts: number;
 }
 
+/** One row of `docs/omega-map.md`: the Omega parts, where the crew calls them, and what they do. */
+export interface OmegaRow {
+  parts: string[];
+  where: { label: string; href: string }[];
+  what: string;
+}
+
+export interface OmegaGroup {
+  title: string;
+  rows: OmegaRow[];
+}
+
+/** SonarQube Cloud measures for the main branch, read at build time. Null when the API was unreachable. */
+export interface SonarMeasures {
+  readAt: string;
+  gate: string;
+  coverage: number;
+  bugs: number;
+  vulnerabilities: number;
+  codeSmells: number;
+  hotspots: number;
+  duplication: number;
+  lines: number;
+}
+
+/** One arm of the benchmark, from `results/eval-heldout-1-ABD.csv`. `scored` leaves out checkouts that failed. */
+export interface BenchArm {
+  arm: string;
+  repos: number;
+  scored: number;
+  passed: number;
+  passedMaximal: number;
+  usd: number;
+  unscorable: string[];
+}
+
 export interface SiteData {
   generatedAt: string;
   source: string;
@@ -101,4 +137,7 @@ export interface SiteData {
   soak: ChaosKill[];
   control: ChaosKill[];
   nightly: NightlyLimits | null;
+  omega: OmegaGroup[];
+  sonar: SonarMeasures | null;
+  bench: BenchArm[];
 }

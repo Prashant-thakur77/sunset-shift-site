@@ -3265,7 +3265,7 @@ pre.code[data-copy] code {
   margin: var(--s5) 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   position: relative;
 }
 .rt::before {
@@ -4262,4 +4262,219 @@ pre.code[data-copy] code {
 }
 .faq .lead {
   margin: var(--s5) 0 var(--s6);
+}
+
+/* What carries the night: the rack of parts, the Omega map, SonarQube and Gitar panels */
+.rack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.rk {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  grid-template-areas: "l n v" ". j j";
+  align-items: center;
+  column-gap: var(--s3);
+  row-gap: 4px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+.rk .lamp {
+  grid-area: l;
+}
+.rk-n {
+  grid-area: n;
+}
+.rk-j {
+  grid-area: j;
+  color: var(--quiet);
+}
+.rk-v {
+  grid-area: v;
+  align-self: center;
+  color: var(--refused);
+}
+.om {
+  display: grid;
+  gap: var(--s8);
+  margin: var(--s8) 0 var(--s6);
+}
+@media (min-width: 1000px) {
+  .om {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s9);
+  }
+}
+.om-h {
+  margin-bottom: var(--s4);
+}
+.om-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.om-r {
+  border-top: 1px solid var(--line-strong);
+  padding: var(--s4) 0;
+}
+.om-p {
+  margin: 0 0 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.om-p code,
+.om-w code {
+  font-family: var(--mono);
+  font-size: 0.82em;
+  overflow-wrap: anywhere;
+}
+.om-p code {
+  color: var(--amber);
+}
+.om-w {
+  margin: 0 0 6px;
+}
+.om-at {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.om-at a {
+  display: inline-block;
+  padding: 6px 0;
+}
+.sq-panel {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: var(--s6);
+}
+.sq-gate {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0 0 var(--s5);
+  font-size: 1.2rem;
+}
+.sq-gate.ok .lamp {
+  background: var(--merged);
+}
+.sq-gate.bad .lamp {
+  background: var(--refused);
+}
+.sq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s5);
+  margin: 0 0 var(--s5);
+}
+@media (min-width: 640px) {
+  .sq-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.sq-c {
+  border-top: 1px solid var(--line-strong);
+  padding-top: var(--s3);
+}
+.sq-c dd {
+  margin: 6px 0 0;
+  font-size: clamp(28px, 3vw, 40px);
+}
+.sq-c.ok dd {
+  color: var(--merged);
+}
+.gt-tally {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.gt-tally div {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s3);
+}
+.gt-tally dt {
+  text-transform: capitalize;
+}
+.gt-tally dd {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.2em;
+  align-items: center;
+  gap: var(--s3);
+}
+.gt-tally .num {
+  font-size: 22px;
+  text-align: right;
+}
+.gt-bar {
+  display: block;
+  height: 14px;
+  width: calc(var(--n) * 100%);
+  min-width: 4px;
+  background: var(--amber);
+  border-radius: 2px;
+}
+.beyond {
+  list-style: none;
+  margin: var(--s7) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s7);
+}
+@media (min-width: 1000px) {
+  .beyond {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.beyond li {
+  border-top: 3px solid var(--amber);
+  padding-top: var(--s4);
+}
+.beyond .h3 {
+  margin-bottom: var(--s3);
+}
+.ba-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ba-score .num {
+  font-size: clamp(26px, 2.6vw, 36px);
+  color: var(--merged);
+}
+.ba-cost {
+  display: block;
+  margin-top: 4px;
+}
+.sq-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: var(--s5) 0;
+}
+.sq-line a {
+  padding: 10px 0;
+}
+.hero-foot a {
+  color: inherit;
+}
+.sq-c {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.sq-panel > .label a,
+.om-at a {
+  display: inline-block;
+  padding: 12px 0;
 }
