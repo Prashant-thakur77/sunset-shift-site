@@ -84,7 +84,7 @@ function heroProof(data: SiteData): string {
   const controlTwice = data.control.reduce((sum, k) => sum + k.repeated, 0);
   const cell = (n: string, line: string, tone: string, against = "") =>
     `<li class="hp-c ${tone}"><span class="hp-n" data-hp-flap><span class="sr-only">${n}</span>${[...n].map((d) => `<span class="hfl" aria-hidden="true" data-d="${d}">${d}</span>`).join("")}</span><span class="hp-l">${line}</span>${against === "" ? "" : `<span class="hp-x">${against}</span>`}</li>`;
-  return `<div class="hero-proof" data-intro><ul class="hp" aria-label="Checked so far">${cell(String(twice), `duplicate pull requests or messages in ${kills} forced crashes`, "t-merged", `With the journal off: ${controlTwice} duplicates in ${data.control.length} crashes`)}${cell(String(f.prs), "pull requests built this crew, each through the SonarQube gate", "t-merged")}${cell(String(f.gateFailed), "of them refused by the gate first, then fixed", "t-refused")}</ul><p class="hp-src label">Source: results/chaos.csv, docs/build-journal.md · <a class="link" href="/proof/">How to check →</a></p></div>`;
+  return `<div class="hero-proof" data-intro><ul class="hp" aria-label="Checked so far">${cell(String(twice), `duplicate pull requests or messages in ${kills} forced crashes`, "t-merged", `With the reconcile step off: ${controlTwice} duplicates in ${data.control.length} crashes`)}${cell(String(f.prs), "pull requests built this crew, each through the SonarQube gate", "t-merged")}${cell(String(f.gateFailed), "of them refused by the gate first, then fixed", "t-refused")}</ul><p class="hp-src label">Source: results/chaos.csv, docs/build-journal.md · <a class="link" href="/proof/">How to check →</a></p></div>`;
 }
 
 const FAQ: { q: string; a: string }[] = [

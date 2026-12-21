@@ -83,10 +83,7 @@ function sonarPanel(m: SonarMeasures | null): string {
 export function stack(data: SiteData): string {
   const f = buildFacts(data);
   const g = gitarTally(data.journal);
-  const omegaParts = data.omega.reduce(
-    (n, x) => n + x.rows.reduce((m, r) => m + r.parts.length, 0),
-    0,
-  );
+  const omegaParts = new Set(data.omega.flatMap((x) => x.rows.flatMap((r) => r.parts))).size;
   const read = esc(data.generatedAt.slice(0, 10));
   return `<main id="main">
 ${pageHead(
@@ -119,10 +116,10 @@ ${pageHead(
   <h2 class="h2" data-split>Gitar reads every pull request.</h2>
   <div class="sec-split">
   <div class="prose">
-    <p>Gitar reviews each pull request the crew opens, and a blocking finding stops the merge. Building the crew, it reviewed ${g.reviewed} pull requests and raised ${g.findings} findings; ${g.fixed} of them were fixed before merge. Its suggestions are never applied on their own: a fix is a new commit that goes through the gate again.</p>
+    <p>Gitar reviews each pull request the crew opens, and a blocking finding stops the merge. Building the crew, it reviewed ${g.reviewed} pull requests. The build journal lists its findings in ${g.findings} rows, some grouping several findings, and ${g.fixed} of those rows are marked fixed before merge. Its suggestions are never applied on their own: a fix is a new commit that goes through the gate again.</p>
     <p class="label">Source: docs/build-journal.md · read ${read}</p>
   </div>
-  <dl class="gt-tally" data-reveal>${g.kinds
+  <dl class="gt-tally" data-reveal aria-label="Rows of Gitar findings in the build journal, by kind">${g.kinds
     .map(
       ([k, n]) =>
         `<div><dt>${esc(k)}</dt><dd><span class="gt-bar" style="--n:${(n / Math.max(1, g.kinds[0]?.[1] ?? 1)).toFixed(3)}"></span><span class="num">${n}</span></dd></div>`,

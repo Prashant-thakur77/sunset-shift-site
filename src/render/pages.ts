@@ -146,14 +146,14 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
   <div class="sec-split">
   <div>
   <div class="prose">
-    <p>The soak kills the whole crew, one of its agents, or the Tirion worker under it, before, during or after an outside write, at a moment drawn from a seed. After every kill the same night starts again. With the journal on, the crew asks the remote before it sends anything a second time. With it off, the control run repeats ${controlTwice} writes in ${data.control.length} kills.</p>
+    <p>The soak kills the whole crew, one of its agents, or the Tirion worker under it, before, during or after an outside write, at a moment drawn from a seed. After every kill the same night starts again. After a restart, the crew's reconcile step asks the remote before it sends anything a second time. The control run turns that step off, and repeats ${controlTwice} writes in ${data.control.length} kills.</p>
     <p>You can run one kill yourself. It uses the built-in fixtures, a local remote and a stand-in for Tirion: no key, no network.</p>
   </div>
   <pre class="code keep" data-copy><code>${esc(REHEARSAL.command)}</code></pre>
   <dl class="kill-key" aria-label="The kill tests on this site">
     <div><dt>Single kill</dt><dd>One kill, seed ${REHEARSAL.seed}: the command above, and the replay on the home page. ${REHEARSAL.repeated} writes sent twice.</dd></div>
     <div><dt>Soak</dt><dd>${kills} kills, one per seed from 7: <code>${esc(REHEARSAL.soakCommand)}</code>. ${twice} writes sent twice.</dd></div>
-    <div><dt>Control</dt><dd>${data.control.length} kills with the journal off: <code>${esc(REHEARSAL.controlCommand)}</code>. ${controlTwice} writes sent twice.</dd></div>
+    <div><dt>Control</dt><dd>${data.control.length} kills with the reconcile step off: <code>${esc(REHEARSAL.controlCommand)}</code>. ${controlTwice} writes sent twice.</dd></div>
     <div><dt>Kill points</dt><dd>7 kills at fixed points of a write, in the test suite: <code>packages/crew/src/night.kill.test.ts</code>. Every module ends once.</dd></div>
   </dl>
   <p class="label">Source: results/chaos.csv, results/chaos-control.csv · read ${read}</p>
