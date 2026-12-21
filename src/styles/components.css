@@ -979,11 +979,21 @@ pre.code code {
 .register li {
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
-  opacity: 0.35;
-  transition: opacity var(--t-fast) var(--e-ui);
+  color: var(--quiet);
+  transition: color var(--t-fast) var(--e-ui);
+}
+.register li b {
+  font-weight: 400;
 }
 .register li.seen {
-  opacity: 1;
+  color: var(--text);
+}
+.register li.seen b {
+  font-weight: 700;
+}
+.register:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 4px;
 }
 .register li.now {
   color: var(--amber);
@@ -2433,7 +2443,7 @@ pre.code[data-copy] {
 }
 
 /* The register plate on the build page */
-.register {
+.reg-plate {
   background: var(--plate);
   color: var(--inlay);
   border-radius: 12px;
@@ -2445,7 +2455,7 @@ pre.code[data-copy] {
   display: grid;
   gap: var(--s4);
 }
-.register .label {
+.reg-plate .label {
   color: var(--inlay);
   margin: 0;
 }
@@ -2461,7 +2471,7 @@ pre.code[data-copy] {
   letter-spacing: -0.03em;
 }
 /* Ledger rows: what is counted on the left, the count on the right. */
-.register dl > div {
+.reg-plate dl > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
@@ -2469,19 +2479,19 @@ pre.code[data-copy] {
   padding: var(--s3) 0;
   border-bottom: 1px dotted color-mix(in srgb, var(--inlay) 45%, transparent);
 }
-.register dl > div:last-child {
+.reg-plate dl > div:last-child {
   border-bottom: 0;
 }
-.register dl {
+.reg-plate dl {
   margin: 0;
   display: grid;
 }
-.register dd {
+.reg-plate dd {
   margin: 0;
   font-size: var(--fs-num);
   text-align: right;
 }
-.register dt.label {
+.reg-plate dt.label {
   font-size: 12.5px;
 }
 
@@ -3403,16 +3413,16 @@ pre.code[data-copy] code {
 }
 /* Register plate on phones: one row per figure, label left, number right. */
 @media (max-width: 599px) {
-  .register dl {
+  .reg-plate dl {
     grid-template-columns: 1fr;
     gap: var(--s2);
   }
-  .register dl > div {
+  .reg-plate dl > div {
     flex-direction: row;
     align-items: baseline;
     gap: var(--s3);
   }
-  .register dd {
+  .reg-plate dd {
     margin: 0;
     flex: none;
   }
@@ -3795,6 +3805,10 @@ pre.code[data-copy] code {
 /* ---------- Kill ledger (Proof): one row per kill, a real table at every width ---------- */
 .kledger {
   margin: 0;
+}
+.kl-scroll:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 4px;
 }
 .kl-scroll {
   overflow-x: auto;

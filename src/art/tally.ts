@@ -161,7 +161,7 @@ export interface Register {
 export function registerPlate(r: Register): string {
   const row = (k: string, v: number) =>
     `<div><dt class="label">${k}</dt><dd class="num">${v}</dd></div>`;
-  return `<div class="register">
+  return `<div class="reg-plate">
   <p class="label rg-h">Register of the line</p>
   <p class="rg-big"><span class="num">${r.prs}</span><span class="label">pull requests through the gate</span></p>
   <dl>${row("Refused by the SonarQube gate first", r.gateFailed)}${row(`Review and gate findings, ${r.fixed} fixed before merge`, r.findings)}${row("Tirion runs, failed ones included", r.runs)}</dl>
@@ -234,7 +234,7 @@ export function killLedger(soak: readonly ChaosKill[], control: readonly ChaosKi
       ? ""
       : `<tbody class="kl-ctlbody"><tr><th scope="rowgroup" colspan="6">Control run, with that check turned off</th></tr>${control.map((k) => ledgerRow(k, true)).join("")}</tbody>`;
   return `<figure class="kledger" data-reveal>
-  <div class="kl-scroll"><table>${head}<tbody>${soak.map((k) => ledgerRow(k, false)).join("")}</tbody>${ctl}</table></div>
+  <div class="kl-scroll" tabindex="0" role="region" aria-label="Kill ledger, scrolls sideways"><table>${head}<tbody>${soak.map((k) => ledgerRow(k, false)).join("")}</tbody>${ctl}</table></div>
   <figcaption class="label">One row per hard kill (SIGKILL). "Restarted after" is the time to the restarted crew's first event. From <code>results/chaos.csv</code> and <code>results/chaos-control.csv</code>.</figcaption>
 </figure>`;
 }

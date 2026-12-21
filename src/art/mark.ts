@@ -6,7 +6,8 @@
 export function mark(state: "normal" | "thrown" = "thrown", title = "Sunset Shift"): string {
   const angle = state === "thrown" ? 23 : -23;
   const tab = state === "thrown" ? "var(--plate-green)" : "var(--plate-red)";
-  return `<svg class="mark" viewBox="0 0 100 100" role="img" aria-label="${title}">
+  const a11y = title ? `role="img" aria-label="${title}"` : `aria-hidden="true" focusable="false"`;
+  return `<svg class="mark" viewBox="0 0 100 100" ${a11y}>
   <rect x="6" y="6" width="88" height="88" rx="10" fill="var(--plate)"/>
   <rect x="11" y="11" width="78" height="78" rx="6" fill="none" stroke="var(--inlay)" stroke-width="2.5"/>
   <path d="M26 66a24 24 0 0 1 48 0z" fill="var(--sun)"/>

@@ -237,7 +237,7 @@ ${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `Clocked o
   <div class="watch-board">${board(sections, 720, { fontSize: 14, rowH: 40, cls: "board-d" })}${board(sections, 720, { fontSize: 27, rowH: 60, cls: "board-m" })}
     <div class="replay" role="group" aria-label="Replay"><button class="btn" type="button" data-replay="hold" aria-pressed="false">Hold</button><button class="btn" type="button" data-replay="step">Step</button><button class="btn primary" type="button" data-replay="run">Run</button></div>
   </div>
-  <ol class="register mono" aria-label="Log of night ${esc(n.epoch)}">${lines}</ol>
+  <ol class="register mono" tabindex="0" aria-label="Log of night ${esc(n.epoch)}">${lines}</ol>
 </div></section>
 </main>`;
 }
