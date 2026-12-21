@@ -11,15 +11,15 @@ Every number on the site is read from the main repository at build time (`script
 
 ## Pages
 
-| Page | What it shows |
-|---|---|
-| `/` | The whole story on one page: the idea, a night, the checks and the proof |
+| Page      | What it shows                                                                              |
+| --------- | ------------------------------------------------------------------------------------------ |
+| `/`       | The whole story on one page: the idea, a night, the checks and the proof                   |
 | `/night/` | The night window, the stations every module goes through, the limits, and pulling the plug |
-| `/gates/` | The six checks between a patch and main, each with a real refusal |
-| `/proof/` | The benchmark and the numbers behind how the crew was built |
-| `/built/` | Every pull request that built the crew, what the checks found and what it cost |
-| `/run/` | Install it, list your repositories, set a cap and clock out |
-| `/watch/` | A real night replayed from its log, module by module |
+| `/gates/` | The six checks between a patch and main, each with a real refusal                          |
+| `/proof/` | The benchmark and the numbers behind how the crew was built                                |
+| `/built/` | Every pull request that built the crew, what the checks found and what it cost             |
+| `/run/`   | Install it, list your repositories, set a cap and clock out                                |
+| `/watch/` | A real night replayed from its log, module by module                                       |
 
 ## Run it
 
