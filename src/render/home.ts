@@ -250,7 +250,7 @@ export function home(data: SiteData): string {
     <div class="sec-split">
       <div>
         <h2 class="h1" id="carries-h" data-split>Five parts. Three can say no.</h2>
-        <p class="lead">Omega from Future AGI runs the crew: one durable run per module, a ledger for every outside write, a spend ledger for every model call. Tirion, Sonar's coding agent, writes the patches; SonarQube and Gitar check every pull request, and a person approves the first merge.</p>
+        <p class="lead">Omega from Future AGI runs the crew: one durable run per module, a ledger for every outside write, a spend ledger for every model call. Tirion, Sonar's coding agent, writes the patches; SonarQube and Gitar check every pull request, and a person approves the first merge. When the gate fails, its findings go back to Tirion for another try.</p>
         ${sonarLine(data)}
         <p><a class="btn primary" href="/stack/">What carries the night <span class="arrow" aria-hidden="true">→</span></a></p>
       </div>

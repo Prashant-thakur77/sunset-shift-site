@@ -4478,3 +4478,48 @@ pre.code[data-copy] code {
   display: inline-block;
   padding: 12px 0;
 }
+.loop {
+  list-style: none;
+  margin: var(--s7) 0 var(--s4);
+  padding: 0;
+  display: grid;
+  gap: var(--s4);
+}
+@media (min-width: 1000px) {
+  .loop {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.lp-step {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: var(--s5);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.lp-no {
+  font-size: 28px;
+  color: var(--amber);
+}
+.lp-tool {
+  color: var(--quiet);
+}
+.lp-does {
+  margin: 0;
+}
+.lp-at {
+  display: inline-block;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.lp-back {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: var(--s4) 0;
+}
+.lp-note {
+  max-width: 60ch;
+}

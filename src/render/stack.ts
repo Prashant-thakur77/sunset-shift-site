@@ -80,6 +80,48 @@ function sonarPanel(m: SonarMeasures | null): string {
 </div>`;
 }
 
+/** The loop where Omega's agents, Tirion and SonarQube hand work to each other, with the code behind each step. */
+export const LOOP = [
+  {
+    who: "Scout",
+    tool: "SonarQube",
+    does: "Reads the repository's quality gate and its open issues before the night plans anything.",
+    at: "packages/crew/src/agents/scout.ts#L213-L280",
+  },
+  {
+    who: "Characterizer",
+    tool: "SonarQube",
+    does: "Records the open issues in the module's manifest, which the Migrator and the Challenger compare against.",
+    at: "packages/crew/src/wiring.ts#L246-L260",
+  },
+  {
+    who: "Migrator",
+    tool: "Tirion",
+    does: "Hands the module's leftover changes to Tirion, headless, under Omega's supervisor.",
+    at: "packages/tools/src/tirion/worker.ts#L383",
+  },
+  {
+    who: "Gatekeeper",
+    tool: "SonarQube",
+    does: "Reads the gate on the exact commit of the pull request. A failed gate refuses the merge.",
+    at: "packages/crew/src/agents/gatekeeper.ts#L351",
+  },
+  {
+    who: "Triage",
+    tool: "Tirion",
+    does: "Sends the gate's findings, with file and line, back to Tirion for another attempt.",
+    at: "packages/crew/src/agents/triage.ts#L175-L185",
+  },
+] as const;
+
+function loopList(maxAttempts: number | null): string {
+  return `<ol class="loop">${LOOP.map(
+    (l, i) =>
+      `<li class="lp-step" data-reveal><span class="lp-no num">${i + 1}</span><span class="lp-who plate-t">${l.who}</span><span class="lp-tool label">${l.tool}</span><p class="lp-does">${l.does}</p><a class="link lp-at label" href="${REPO_URL}/blob/main/${l.at}">${esc(l.at.replace(/#L(\d+)(-L(\d+))?$/, ":$1"))}</a></li>`,
+  ).join("")}</ol>
+  <p class="lp-back label"><span aria-hidden="true">↺</span> Steps 3 to 5 repeat until the gate passes${maxAttempts === null ? "" : `, at most ${maxAttempts} attempts a module`}. Nothing merges before it does.</p>`;
+}
+
 export function stack(data: SiteData): string {
   const f = buildFacts(data);
   const g = gitarTally(data.journal);
@@ -92,6 +134,13 @@ ${pageHead(
   "Omega from Future AGI runs the crew. Tirion, Sonar's coding agent, writes the patches, and SonarQube and Gitar check every pull request before a person approves the first merge. Here is what each one does on a night, with a link to the code that calls it.",
   rack(),
 )}
+<section class="section" id="together"><div class="wrap">
+  ${sectionHead("How they work together")}
+  <h2 class="h2" data-split>Tirion writes. SonarQube judges. Omega keeps it going.</h2>
+  <p class="lead">Omega's agents hand every patch the recipes cannot make to Tirion, and nothing merges until SonarQube passes it. When the gate fails, its findings go back to Tirion.</p>
+  ${loopList(data.nightly?.maxAttempts ?? null)}
+  <p class="quiet lp-note">Known mechanical changes, such as the Java 17 recipes, are made without a model. They go through the same gate.</p>
+</div></section>
 <section class="section" id="omega"><div class="wrap">
   ${sectionHead("Omega · from Future AGI")}
   <h2 class="h2" data-split>Omega keeps the night alive.</h2>
