@@ -99,7 +99,8 @@
 }
 
 /* Dawn paper: the Proof page and the sunrise chapters. */
-[data-ground="dawn"] {
+[data-ground="dawn"],
+.paper {
   --ground: #efe7d6;
   --surface: #f7f2e8;
   --inset: #e2d8c3;
@@ -114,4 +115,10 @@
   --on-amber: #f7f2e8;
   --sun: #d58404;
   color-scheme: light;
+}
+
+/* A paper section carries its own ground, so night and paper can take turns down a page. */
+.paper {
+  background: var(--ground);
+  color: var(--text);
 }

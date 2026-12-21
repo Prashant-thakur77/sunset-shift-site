@@ -638,6 +638,9 @@
 :root:not([data-ground]) .stamp {
   mix-blend-mode: normal;
 }
+:root .paper .stamp {
+  mix-blend-mode: multiply;
+}
 .stamp-sub {
   font-family: var(--mono);
   font-size: 12.5px;

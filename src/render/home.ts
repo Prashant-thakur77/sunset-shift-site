@@ -134,7 +134,7 @@ export function home(data: SiteData): string {
   </div>
 </section>
 
-<section class="section sunrise" id="plug" data-ground-switch="dawn" aria-labelledby="plug-h">
+<section class="section" id="plug" aria-labelledby="plug-h">
   <div class="wrap">
     <h2 class="h1" id="plug-h" data-split>Kill it mid‑write. Nothing goes out twice.</h2>
     <div class="sec-split">

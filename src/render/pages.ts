@@ -233,7 +233,7 @@ ${pageHead("Watch a night", "No night has run yet.", "This page replays a real n
     .join("");
   return `<main id="main">
 ${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `Clocked out ${esc(n.clockOut.slice(11, 16))} UTC. ${n.counts.merged} merged, ${n.counts.refused} refused, ${n.counts.parked} parked. Replayed from runs/${esc(n.epoch)}/events.jsonl.`, stationClock("22:00", "05:00", "UTC"))}
-<section class="section watch"><div class="wrap watch-grid">
+<section class="section watch" data-night><div class="wrap watch-grid">
   <div class="watch-board">${board(sections, 720, { fontSize: 14, rowH: 40, cls: "board-d" })}${board(sections, 720, { fontSize: 27, rowH: 60, cls: "board-m" })}
     <div class="replay" role="group" aria-label="Replay"><button class="btn" type="button" data-replay="hold" aria-pressed="false">Hold</button><button class="btn" type="button" data-replay="step">Step</button><button class="btn primary" type="button" data-replay="run">Run</button></div>
   </div>

@@ -4,6 +4,7 @@ import { defineConfig, type Plugin } from "vite";
 import type { SiteData } from "./src/data/model.ts";
 import { home } from "./src/render/home.ts";
 import { built, gates, night, notFound, proof, run, watch } from "./src/render/pages.ts";
+import { alternate } from "./src/render/paper.ts";
 import { footer, header } from "./src/render/site.ts";
 
 const PAGES: Record<string, string> = {
@@ -47,7 +48,7 @@ function render(): Plugin {
           .replace(/<!--@render (\w+)-->/, (_m, name: string) => {
             const fn = RENDER[name];
             if (fn === undefined) throw new Error(`no renderer named ${name}`);
-            return fn(data);
+            return name === "proof" ? fn(data) : alternate(fn(data));
           });
       },
     },
