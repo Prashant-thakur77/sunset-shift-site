@@ -3927,3 +3927,89 @@ pre.code[data-copy] code {
     transition: none;
   }
 }
+
+/* Night into paper is a sunrise, paper back into night a sunset: each edge is a band of sky. */
+.paper {
+  --band: clamp(150px, 18vw, 300px);
+  position: relative;
+  isolation: isolate;
+  padding-top: calc(var(--band) + clamp(32px, 4vw, 72px));
+  padding-bottom: calc(var(--band) + clamp(32px, 4vw, 72px));
+}
+.paper::before,
+.paper::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--band);
+  z-index: -1;
+  pointer-events: none;
+}
+.paper::before {
+  top: 0;
+  background:
+    radial-gradient(55% 90% at 68% 100%, rgb(255 196 120 / 0.55), rgb(255 196 120 / 0) 70%),
+    linear-gradient(
+      to bottom,
+      #0b0d1a 0%,
+      #15132c 14%,
+      #2e1c3a 28%,
+      #6b3341 44%,
+      #c0653a 60%,
+      #eea65a 74%,
+      #f3cf9c 86%,
+      #efe7d6 100%
+    );
+}
+.paper::after {
+  bottom: 0;
+  background:
+    radial-gradient(55% 90% at 32% 0%, rgb(255 180 100 / 0.5), rgb(255 180 100 / 0) 70%),
+    linear-gradient(
+      to bottom,
+      #efe7d6 0%,
+      #f1c690 14%,
+      #e3914a 28%,
+      #a84a3a 44%,
+      #55283f 60%,
+      #241835 76%,
+      #110f24 90%,
+      #0b0d1a 100%
+    );
+}
+/* The sky warms up as the band comes into view, and cools as it leaves. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .paper::before {
+      animation: sunrise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    .paper::after {
+      animation: sunset linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes sunrise {
+  from {
+    filter: saturate(0.35) brightness(0.55);
+  }
+  to {
+    filter: none;
+  }
+}
+@keyframes sunset {
+  from {
+    filter: none;
+  }
+  to {
+    filter: saturate(0.35) brightness(0.55);
+  }
+}
+/* The hero's floor fades to the night ground, so the first sunrise starts from it. */
+.hero-built {
+  background: linear-gradient(to bottom, var(--inset), var(--ground));
+}
