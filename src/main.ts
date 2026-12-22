@@ -10,6 +10,7 @@ import { wireBlock, wireGauge, wireStationClock, wireToken } from "./art/instrum
 import { wireLever } from "./art/lever.ts";
 import { wirePlug } from "./art/plug.ts";
 import { wireKills } from "./art/tally.ts";
+import { wireTimeCard } from "./art/timecard.ts";
 import { wireReplay } from "./replay.ts";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -257,6 +258,7 @@ wireHeroFlaps(reduced);
 wireHorizon(reduced);
 wireBands(reduced);
 wireKills();
+wireTimeCard(reduced);
 for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="#home-lever"]')) {
   a.addEventListener("click", () => {
     const lever = document.querySelector("#home-lever");

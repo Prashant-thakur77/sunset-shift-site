@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Night, SiteData } from "../src/data/model.ts";
+import { parseMigration } from "./migration.ts";
 import {
   parseBench,
   parseChaos,
@@ -69,16 +70,21 @@ async function main(): Promise<void> {
   const journalText = await read("docs/build-journal.md");
   const epochs = (await dirs("runs")).toSorted();
   let night: Night | null = null;
+  let migration: SiteData["migration"] = null;
   for (const epoch of epochs.toReversed()) {
     const text = await read(`runs/${epoch}/events.jsonl`);
     night = text === null ? null : parseNight(epoch, text);
-    if (night !== null) break;
+    if (text !== null && night !== null) {
+      migration = parseMigration(epoch, text);
+      break;
+    }
   }
   const data: SiteData = {
     generatedAt: new Date().toISOString(),
     source: local === undefined ? `github.com/${REPO}` : "local checkout",
     journal: journalText === null ? [] : parseJournal(journalText),
     night,
+    migration,
     runs: parseRuns((await read("docs/tirion-runs.md")) ?? ""),
     soak: parseChaos((await read("results/chaos.csv")) ?? ""),
     control: parseChaos((await read("results/chaos-control.csv")) ?? ""),

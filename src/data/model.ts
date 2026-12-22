@@ -76,6 +76,27 @@ export interface Night {
   log: LogLine[];
 }
 
+/** One line of a module's time card: a station, when it was reached and what it found. */
+export interface Punch {
+  at: string;
+  station: string;
+  line: string;
+  /** Seconds the step took; null when the step is a moment. */
+  seconds: number | null;
+  tone: "live" | "merged" | "refused" | "parked";
+}
+
+/** One merged module's way to main, read from the night's event log. */
+export interface Migration {
+  epoch: string;
+  repo: string;
+  module: string;
+  pullRequest: number;
+  /** What Tirion cost on this module. */
+  usd: number;
+  punches: Punch[];
+}
+
 /** One headless Tirion run from `docs/tirion-runs.md`. */
 export interface TirionRun {
   /** Finish time, UTC, `YYYY-MM-DD HH:MM`. */
@@ -154,6 +175,8 @@ export interface SiteData {
   source: string;
   journal: JournalEntry[];
   night: Night | null;
+  /** The merged module shown on the home page; null until a published night has one. */
+  migration: Migration | null;
   runs: TirionRun[];
   soak: ChaosKill[];
   control: ChaosKill[];

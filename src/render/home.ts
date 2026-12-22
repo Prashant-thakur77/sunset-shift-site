@@ -3,6 +3,7 @@ import { LEADS, leverMarkup } from "../art/lever.ts";
 import { stamp } from "../art/stamp.ts";
 import { esc } from "../art/svg.ts";
 import { registerPlate, soakTally } from "../art/tally.ts";
+import { timeCard, totalSeconds } from "../art/timecard.ts";
 import type { SiteData } from "../data/model.ts";
 import { REHEARSAL } from "../data/rehearsal.ts";
 import { buildFacts } from "./facts.ts";
@@ -169,6 +170,33 @@ export function faqJsonLd(): string {
   );
 }
 
+/** One merged module of the newest published night, station by station; nothing until there is one. */
+export function oneModule(data: SiteData): string {
+  const m = data.migration;
+  if (m === null) return "";
+  const minutes = Math.max(1, Math.round(totalSeconds(m) / 60));
+  const back = m.punches.filter((p) => p.tone === "refused").length;
+  const name = m.repo.split("/").at(-1) ?? m.repo;
+  const said =
+    back === 0
+      ? "Nothing on this card was typed by hand."
+      : `It was turned back ${back === 1 ? "once" : `${back} times`} on the way, and the card keeps that too.`;
+  return `<section class="tc-sec" id="one-module" aria-labelledby="one-h">
+  <div class="wrap tc-grid">
+    <div class="tc-words">
+      <h2 class="h1" id="one-h" data-split>One module, ${minutes} minutes.</h2>
+      <p class="lead">This is how ${esc(name)} got from Java 8 to Java 17: what each station found, and when. ${said}</p>
+      <p class="tc-cost"><b class="num">$${m.usd.toFixed(2)}</b> <span>is what Tirion cost on it. The recipe and the checks run without a model.</span></p>
+      <p><a class="btn" href="/watch/">See the whole night <span class="arrow" aria-hidden="true">→</span></a></p>
+      <p class="label">Source: runs/${esc(m.epoch)}/events.jsonl</p>
+    </div>
+    ${timeCard(m)}
+  </div>
+</section>
+
+`;
+}
+
 export function home(data: SiteData): string {
   const f = buildFacts(data);
   const leads = LEADS.map(
@@ -203,7 +231,7 @@ export function home(data: SiteData): string {
   </div>
 </section>
 
-<section class="section" id="say-no" aria-labelledby="say-no-h">
+${oneModule(data)}<section class="section" id="say-no" aria-labelledby="say-no-h">
   <div class="wrap">
     <div class="split il-split">
       <div class="il-intro">

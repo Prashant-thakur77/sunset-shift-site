@@ -4738,3 +4738,267 @@ pre.code[data-copy] code {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* One module as a punched time card on the night ground. */
+.tc-sec {
+  position: relative;
+  padding-block: clamp(64px, 9vw, 144px);
+}
+.tc-grid {
+  display: grid;
+  gap: var(--s7);
+}
+.tc-words > * + * {
+  margin-top: var(--s5);
+}
+.tc-cost {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s4);
+  max-width: 46ch;
+}
+.tc-cost b {
+  font-weight: 400;
+  color: var(--amber);
+}
+.tc {
+  --ink: #2a1306;
+  --soft: #6b5644;
+  --rule: rgb(42 19 6 / 0.16);
+  --ok: #0a6650;
+  --no: #b51d39;
+  --wait: #7a5634;
+  position: relative;
+  margin: 0;
+  padding: var(--s6) clamp(16px, 2.4vw, 36px) var(--s6);
+  background: #f3ecdc;
+  color: var(--ink);
+  border-radius: 6px;
+  clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%);
+  color-scheme: light;
+}
+.tc-clip {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 54px;
+  height: 10px;
+  margin-left: -27px;
+  border-radius: 5px;
+  background: var(--ground);
+}
+.tc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) var(--s5);
+  padding: var(--s4) 0 var(--s4);
+  border-bottom: 2px solid var(--ink);
+}
+.tc-head .plate-t {
+  font-size: 20px;
+}
+.tc-head .link {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.tc-night {
+  font: 400 var(--fs-label) / 1.4 var(--mono);
+  color: var(--soft);
+  margin-left: auto;
+}
+.tc-rows {
+  position: relative;
+}
+.tc-rows ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tc-row {
+  display: grid;
+  grid-template-columns: 80px 22px minmax(0, 1fr) auto;
+  column-gap: clamp(10px, 1.2vw, 18px);
+  align-items: baseline;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+  --tone: var(--soft);
+}
+.tc-row[data-tone="merged"] {
+  --tone: var(--ok);
+}
+.tc-row[data-tone="refused"] {
+  --tone: var(--no);
+}
+.tc-row[data-tone="parked"] {
+  --tone: var(--wait);
+}
+.tc-at,
+.tc-took {
+  font: 400 14px / 1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.tc-took {
+  color: var(--soft);
+  white-space: nowrap;
+}
+.tc-rail {
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: calc(80px + clamp(10px, 1.2vw, 18px) + 10px);
+  width: 2px;
+  background: var(--rule);
+}
+.tc-rail i {
+  position: absolute;
+  inset: 0;
+  background: #d58404;
+  transform-origin: top;
+}
+/* The punch: a hole through the card to the night behind it, ringed in the outcome's colour. */
+.tc-hole {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  justify-self: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ground);
+  box-shadow:
+    0 0 0 3px #f3ecdc,
+    0 0 0 5px var(--tone);
+}
+.tc-say {
+  margin: 0;
+  max-width: none;
+  line-height: 1.45;
+}
+.tc-say b {
+  font-weight: 700;
+  color: var(--tone);
+}
+.tc-row[data-tone="live"] b {
+  color: var(--ink);
+}
+.tc-row.due .tc-hole {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+}
+.tc-row.due .tc-at {
+  opacity: 0;
+}
+.tc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s5) var(--s6);
+  padding-top: var(--s5);
+}
+.tc-foot .stamp {
+  --merged: var(--ok);
+  flex: none;
+  mix-blend-mode: normal;
+}
+.tc-sum {
+  flex: 1;
+  min-width: 0;
+}
+.tc-strip {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin: 0 0 var(--s4);
+  max-width: none;
+}
+.tc-leg {
+  flex-basis: 0;
+  min-width: 3px;
+}
+.tc-leg[data-who="crew"],
+.tc-key li[data-who="crew"]::before {
+  background: #d58404;
+}
+.tc-leg[data-who="gates"],
+.tc-key li[data-who="gates"]::before {
+  background: var(--ok);
+}
+.tc-leg[data-who="person"],
+.tc-key li[data-who="person"]::before {
+  background: repeating-linear-gradient(135deg, var(--soft) 0 2px, transparent 2px 5px);
+  outline: 1px solid var(--soft);
+  outline-offset: -1px;
+}
+.tc-key {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.tc-key li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+}
+.tc-key li::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  align-self: center;
+}
+.tc-key b {
+  font: 400 14px / 1.5 var(--mono);
+}
+@media (min-width: 1000px) {
+  .tc-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--s9);
+    align-items: start;
+  }
+  .tc-words {
+    position: sticky;
+    top: calc(var(--header) + 40px);
+  }
+}
+@media (max-width: 620px) {
+  .tc-row {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+  .tc-at {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--soft);
+  }
+  .tc-took {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .tc-hole {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .tc-say {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+  .tc-rail {
+    left: 10px;
+  }
+  .tc-night {
+    margin-left: 0;
+  }
+  .tc-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tc-foot .stamp {
+    align-self: flex-start;
+  }
+}
