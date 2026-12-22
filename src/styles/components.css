@@ -946,26 +946,230 @@ pre.code code {
   margin: 0;
 }
 
-/* Watch */
-.watch-grid {
+/* Watch: a line of nine stations, one lamp for each module, piled where it stopped. */
+.yl {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--quiet);
+  transition: background-color var(--t-ui) var(--e-ui);
+}
+.yl[data-state="merged"] {
+  background: var(--merged);
+}
+.yl[data-state="refused"] {
+  background: var(--refused);
+}
+.yl[data-state="parked"] {
+  background: var(--parked);
+}
+.yl[data-state="running"] {
+  background: var(--amber);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 30%, transparent);
+}
+.yl[data-state="skipped"] {
+  background: none;
+  border: 2px solid var(--quiet);
+}
+.yl[data-state="queued"] {
+  background: none;
+  border: 1.5px solid var(--line-strong);
+}
+.yd-line {
   display: grid;
-  gap: var(--s6);
+  grid-template-columns: 2.6fr repeat(8, 1fr);
 }
-@media (min-width: 1000px) {
-  .watch-grid {
-    grid-template-columns: 7fr 5fr;
-    align-items: start;
-  }
-  .watch-board {
-    position: sticky;
-    top: calc(var(--header) + var(--s5));
-  }
-}
-.replay {
+.yd-st {
   display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.yd-pile {
+  display: flex;
+  flex-flow: row wrap-reverse;
+  align-content: flex-start;
+  gap: 5px;
+  min-height: 212px;
+  padding: 0 var(--s3) 10px 2px;
+}
+.yd-foot {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: var(--s4) var(--s2) var(--s4) 0;
+  border-top: 3px solid var(--text);
+  transition: background-color var(--t-ui) var(--e-ui);
+}
+.yd-yard .yd-foot {
+  border-top-style: dashed;
+  border-top-color: var(--line-strong);
+}
+.yd-main .yd-foot {
+  border-top-width: 8px;
+  margin-top: -5px;
+}
+/* The tick where the station stands on the line. */
+.yd-foot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -9px;
+  width: 3px;
+  height: 15px;
+  background: var(--text);
+}
+.yd-yard .yd-foot::before {
+  display: none;
+}
+.yd-n {
+  font-family: var(--mono);
+  font-size: var(--fs-num);
+  font-weight: 400;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.yd-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--quiet);
+}
+.yd-st:hover .yd-name,
+.yd-st[aria-selected="true"] .yd-name {
+  color: var(--text);
+}
+.yd-st[aria-selected="true"] .yd-foot {
+  border-top-color: var(--amber);
+}
+.yd-st[aria-selected="true"] .yd-foot::before {
+  background: var(--amber);
+}
+.yd-st:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 4px;
+}
+.yd-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--s3);
   margin-top: var(--s5);
-  flex-wrap: wrap;
+}
+.yd-ctl .btn {
+  min-width: 9.5em;
+  justify-content: center;
+}
+.yd-ctl .btn:not(.primary) {
+  min-width: 0;
+}
+.yd-scrub {
+  flex: 1 1 220px;
+}
+.yd-scrub input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--amber);
+  cursor: pointer;
+}
+.yd-time {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.yd-under {
+  display: grid;
+  gap: var(--s6);
+  margin-top: var(--s7);
+}
+.yd-panel h2 {
+  margin: 0 0 var(--s2);
+}
+.yd-panel p {
+  margin: 0;
+  max-width: 62ch;
+}
+.yd-list {
+  list-style: none;
+  margin: var(--s4) 0 0;
+  padding: 0;
+  max-height: 460px;
+  overflow: auto;
+}
+.yd-list li {
+  display: grid;
+  grid-template-columns: 13px 1fr;
+  gap: var(--s3);
+  padding: 9px 2px;
+  border-top: 1px solid var(--line);
+  line-height: 1.35;
+}
+.yd-list .yl {
+  margin-top: 4px;
+}
+.yd-list b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.yd-src {
+  margin: var(--s6) 0 0;
+  line-height: 1.8;
+}
+@media (min-width: 1000px) {
+  .yd-under {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s8);
+    align-items: start;
+  }
+}
+@media (max-width: 767px) {
+  /* The yard gets a line of its own; the eight stations share the one below, their names on end. */
+  .yd-line {
+    grid-template-columns: repeat(8, 1fr);
+    row-gap: var(--s5);
+  }
+  .yd-yard {
+    grid-column: 1 / -1;
+  }
+  .yd-yard .yd-pile {
+    min-height: 90px;
+  }
+  .yd-yard .yd-foot {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: var(--s3);
+    padding-block: var(--s2) 0;
+  }
+  .yd-pile {
+    gap: 3px;
+    min-height: 150px;
+    padding: 0 2px 8px;
+  }
+  .yd-pile .yl {
+    width: 11px;
+    height: 11px;
+  }
+  .yd-st:not(.yd-yard) .yd-foot {
+    justify-items: center;
+    align-content: start;
+    height: 158px;
+    padding-inline: 0;
+  }
+  .yd-st:not(.yd-yard) .yd-name {
+    writing-mode: vertical-rl;
+  }
+  .yd-n {
+    font-size: 20px;
+  }
 }
 .register {
   list-style: none;
@@ -973,24 +1177,26 @@ pre.code code {
   padding: 0;
   font-family: var(--mono);
   font-size: 13px;
-  max-height: 70vh;
+  max-height: 540px;
   overflow: auto;
   border-top: 1px solid var(--line);
 }
 .register li {
+  display: grid;
+  grid-template-columns: 5.5ch 1fr;
+  gap: var(--s3);
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
-  color: var(--quiet);
-  transition: color var(--t-fast) var(--e-ui);
+  line-height: 1.5;
+  opacity: 0.45;
 }
 .register li b {
-  font-weight: 400;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
-.register li.seen {
-  color: var(--text);
-}
-.register li.seen b {
-  font-weight: 700;
+.register li.seen,
+.register:not(:has(.now)) li {
+  opacity: 1;
 }
 .register:focus-visible {
   outline: 2px solid var(--amber);
@@ -4522,4 +4728,13 @@ pre.code[data-copy] code {
 }
 .lp-note {
   max-width: 60ch;
+}
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

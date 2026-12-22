@@ -225,7 +225,7 @@ export function home(data: SiteData): string {
         <p class="lead">Every outside write is journaled first, and after a restart the crew asks the remote before it sends anything again. Kill the night at any point: it carries on where it stopped.</p>
         <pre class="code keep" data-copy><code>${esc(REHEARSAL.command)}</code></pre>
         <p class="label">Runs on the built-in fixtures: no key, no network.</p>
-        <p class="quiet cmd-note">That is one kill, seed ${REHEARSAL.seed}. The 20 kills in the tally came from <code>${esc(REHEARSAL.soakCommand)}</code>, and the control run from <code>${esc(REHEARSAL.controlCommand)}</code>. Both need no key either.</p>
+        <p class="quiet cmd-note">That is one kill, seed ${REHEARSAL.seed}. The ${data.soak.length} kills in the tally are one per seed, as from <code>${esc(REHEARSAL.soakCommand)}</code>, and the control run from <code>${esc(REHEARSAL.controlCommand)}</code>. Both need no key either.</p>
         <p><a class="btn primary" href="/watch/#plug">Watch one run of it <span class="arrow" aria-hidden="true">→</span></a></p>
       </div>
       ${soakTally(data.journal, data.soak, data.control)}

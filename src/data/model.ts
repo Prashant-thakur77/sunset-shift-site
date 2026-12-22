@@ -36,13 +36,34 @@ export interface NightModule {
   state: ModuleState;
   reason: string | null;
   pullRequest: string | null;
+  /** Why it stopped, in a few plain words; null while it runs or once it merged. */
+  cause: string | null;
+  /** The furthest station it reached, an index into `STATIONS`. */
+  station: number;
 }
 
+/** The stations of the line, in order. A module waits in the yard until its turn. */
+export const STATIONS = [
+  "Yard",
+  "Tests",
+  "Recipe",
+  "Tirion",
+  "Pull request",
+  "SonarQube",
+  "Gitar",
+  "Challenger",
+  "Main",
+] as const;
+
+/** One line of the replay: what happened, and where it leaves the module's lamp. */
 export interface LogLine {
   ts: string;
   agent: string;
-  kind: string;
-  where: string;
+  text: string;
+  /** Index into the night's modules; null for a line about the whole night. */
+  m: number | null;
+  station: number;
+  state: ModuleState;
 }
 
 export interface Night {

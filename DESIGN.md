@@ -137,6 +137,15 @@
 - **Touch:** tap.
 - **Reduced motion:** state changes only.
 
+## The station board (`/watch/`)
+
+- **What it shows:** one lamp for each module of the night, piled above the station where it stopped. Nine stations on one rail: Yard, Tests, Recipe, Tirion, Pull request, SonarQube, Gitar, Challenger, Main. Main is the thick rail.
+- **Lamps:** the state colours; a ring means skipped or not started; amber with a halo means working.
+- **Play:** each log line sends its module's lamp down to the rail, along it and up onto the next pile, 620 ms, one line every 130 ms. The slider goes to any moment.
+- **Stations are tabs:** a click or the arrow keys list the modules that stopped there, each with its reason.
+- **Phone:** the yard has its own line; the eight stations share the one below, with their names on end.
+- **Reduced motion:** lamps change place without travelling.
+
 ## Home page score
 
 1. **Hero (night, a sunset over the five gates):**

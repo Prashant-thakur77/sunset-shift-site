@@ -119,29 +119,105 @@ function field(data: unknown, key: string): unknown {
     : undefined;
 }
 
-/** Builds one night from its `events.jsonl`. Lines that are not JSON objects are skipped. */
-/** Kinds too frequent to replay line by line: connection chatter and the Scout's per-repository reads. */
-const QUIET_KINDS = new Set([
-  "controller.heartbeat",
-  "sonar_part_unavailable",
-  "sonar_mcp_connected",
-  "reactor_read",
-  "clone_refreshed",
-  "clone_done",
-  "scout_started",
-]);
+/** Plain words for why a module stopped, by the start of its reason. The first match wins. */
+const STOPPED: readonly (readonly [RegExp, string])[] = [
+  [/^dependency .* (parked|refused|waiting)/, "waits for a module it depends on"],
+  [/^test_keeper_failed: .*cost_cap/, "writing tests hit the cost cap"],
+  [/^test_keeper_failed: .*worker error/, "Tirion's session did not start"],
+  [/^test_keeper_failed/, "no new tests could be written"],
+  [/^tests_failed/, "the new tests fail on the old JDK"],
+  [/^attempt_limit/, "ran out of attempts"],
+  [/^capture_failed/, "does not build or test on the old JDK"],
+  [/^codemod step/, "the recipe failed"],
+  [/^the codemod changed/, "the recipe changed its tests"],
+  [/^unchanged/, "nothing to change"],
+  [/^awaiting merge of test pull request/, "a person has to merge its tests first"],
+  [/^approval/, "waits for a person's approval"],
+  [/^gitar_blocking/, "Gitar asked for changes"],
+  [/^sonar/, "SonarQube failed the gate"],
+  [/^error: the checks changed the patch/, "the patch changed under the checks"],
+  [/^error/, "a step failed with an error"],
+  [/^(time|night|window|stopped|not started|queued)/, "the night ended first"],
+];
 
-export function parseNight(epoch: string, jsonl: string, logLimit = 1500): Night | null {
+export function causeOf(reason: string | null): string | null {
+  if (reason === null) return null;
+  const found = STOPPED.find(([mark]) => mark.test(reason));
+  return (
+    found?.[1] ??
+    reason
+      .split(/[:;\n]/, 1)[0]
+      ?.replaceAll("_", " ")
+      .slice(0, 60) ??
+    null
+  );
+}
+
+/** The kinds a reader follows, in plain words. Every other kind stays out of the replay. */
+const SAID: Record<string, string> = {
+  module_started: "starts with its tests",
+  test_keeper_started: "has too few tests, so Tirion writes some",
+  codemod_started: "goes to the recipe",
+  attempt_started: "goes to Tirion",
+  challenge_refused: "is sent back by the Challenger",
+  "gatekeeper.pull_request": "has a pull request",
+  "gatekeeper.sonar.passed": "passes the SonarQube gate",
+  "gatekeeper.sonar.failed": "fails the SonarQube gate",
+  "gatekeeper.gitar.passed": "passes Gitar's review",
+  "gatekeeper.gitar.failed": "is stopped by Gitar's review",
+  "gatekeeper.reattempt_requested": "goes back for another attempt",
+  approval_requested: "asks a person to approve the merge",
+  "controller.resubmitted": "is picked up again after a restart",
+};
+
+const ENDED: Record<string, string> = {
+  module_merged: "is merged to main",
+  module_refused: "is refused",
+  module_parked: "is parked",
+  module_skipped: "is skipped",
+};
+
+/** What a module has shown so far, enough to say which station it stands at. */
+interface Progress {
+  station: number;
+  sonar: boolean;
+  gitar: boolean;
+}
+
+function advance(p: Progress, kind: string): void {
+  const reach = (station: number) => {
+    p.station = Math.max(p.station, station);
+  };
+  if (kind === "module_started") {
+    p.station = 1;
+    p.sonar = false;
+    p.gitar = false;
+  } else if (kind === "codemod_started") reach(2);
+  else if (kind === "attempt_started") reach(3);
+  else if (kind === "gatekeeper.pull_request") reach(4);
+  else if (kind.startsWith("gatekeeper.sonar.")) reach(5);
+  if (kind === "gatekeeper.sonar.passed") p.sonar = true;
+  if (kind === "gatekeeper.gitar.passed") p.gitar = true;
+  // SonarQube and Gitar read the pull request side by side; a module leaves SonarQube once it passed.
+  if (p.sonar && kind.startsWith("gatekeeper.")) reach(p.gitar ? 7 : 6);
+  if (kind === "module_merged") reach(8);
+}
+
+/** Builds one night from its `events.jsonl`. Lines that are not JSON objects are skipped. */
+export function parseNight(epoch: string, jsonl: string): Night | null {
   const modules = new Map<string, NightModule>();
   // Tool events can name a run key as their repository; only a module the controller handled is one.
   const handled = new Set<string>();
-  const log: LogLine[] = [];
+  const progress = new Map<string, Progress>();
+  const log: (Omit<LogLine, "m"> & { key: string | null })[] = [];
   let first: string | null = null;
   let clockOut: string | null = null;
   let sunrise: string | null = null;
   let spentUsd: number | null = null;
   // Before the plan the Scout reads the fleet; the replay shows that as one line, not thousands.
   const scouted = new Set<string>();
+  const say = (ts: string, agent: string, text: string) =>
+    log.push({ ts, agent, text, key: null, station: 0, state: "queued" });
   for (const raw of jsonl.split("\n")) {
     if (raw.trim() === "") continue;
     let event: RawEvent;
@@ -160,51 +236,67 @@ export function parseNight(epoch: string, jsonl: string, logLimit = 1500): Night
     const repo = str(event.repo);
     if (kind === "controller.planned" && clockOut === null) {
       clockOut = ts;
-      if (scouted.size > 0)
-        log.push({ ts, agent: "scout", kind: `read ${scouted.size} repositories`, where: "" });
+      if (scouted.size > 0) say(ts, "scout", `has read ${scouted.size} repositories`);
+      say(ts, "controller", "opens the night");
     }
     if (clockOut === null) {
       if (kind === "scout_done" && repo !== null) scouted.add(repo);
       continue;
     }
-    const module = str(event.module);
-    if (kind === "controller.night_ended") sunrise = ts;
-    if (kind === "controller.heartbeat") {
+    if (kind === "controller.night_ended") {
+      sunrise = ts;
+      say(ts, "controller", "ends the night");
+    }
+    if (kind === "controller.heartbeat" || kind === "controller.night_ended") {
       const spent = field(event.data, "spentUsd");
       if (typeof spent === "number") spentUsd = spent;
     }
-    if (repo !== null && module !== null) {
-      const key = `${repo}/${module}`;
-      const entry = modules.get(key) ?? {
-        repo,
-        module,
-        state: "queued",
-        reason: null,
-        pullRequest: null,
-      };
-      if (kind === "controller.submitted" || kind === "module_started" || END_STATES[kind])
-        handled.add(key);
-      if (kind === "module_started") entry.state = "running";
-      const end = END_STATES[kind];
-      if (end !== undefined) {
-        entry.state = end;
-        entry.reason = str(field(event.data, "reason"));
-        entry.pullRequest = str(field(event.data, "pullRequest")) ?? entry.pullRequest;
-      }
-      modules.set(key, entry);
+    const module = str(event.module);
+    if (repo === null || module === null) continue;
+    const key = `${repo}/${module}`;
+    const entry = modules.get(key) ?? {
+      repo,
+      module,
+      state: "queued",
+      reason: null,
+      pullRequest: null,
+      cause: null,
+      station: 0,
+    };
+    modules.set(key, entry);
+    const at = progress.get(key) ?? { station: 0, sonar: false, gitar: false };
+    progress.set(key, at);
+    if (kind === "controller.submitted" || kind === "module_started" || END_STATES[kind])
+      handled.add(key);
+    advance(at, kind);
+    entry.station = at.station;
+    if (kind === "module_started") entry.state = "running";
+    const end = END_STATES[kind];
+    if (end !== undefined) {
+      entry.state = end;
+      entry.reason = str(field(event.data, "reason"));
+      entry.cause = end === "merged" ? null : causeOf(entry.reason);
+      entry.pullRequest = str(field(event.data, "pullRequest")) ?? entry.pullRequest;
     }
-    if (log.length < logLimit && !QUIET_KINDS.has(kind)) {
-      log.push({
-        ts,
-        agent: str(event.agent) ?? "",
-        kind,
-        where: repo !== null && module !== null ? `${repo}/${module}` : "",
-      });
-    }
+    const said = ENDED[kind] ?? SAID[kind];
+    if (said === undefined) continue;
+    const text = end !== undefined && entry.cause !== null ? `${said}: ${entry.cause}` : said;
+    // An agent and the pipeline both record how a module ended; the replay says it once.
+    if (log.findLast((l) => l.key === key)?.text === text) continue;
+    log.push({
+      ts,
+      agent: str(event.agent) ?? "",
+      text,
+      key,
+      station: at.station,
+      state: entry.state,
+    });
   }
   if (first === null) return null;
   clockOut ??= first;
-  const list = [...modules.entries()].filter(([k]) => handled.has(k)).map(([, m]) => m);
+  const kept = [...modules.entries()].filter(([k]) => handled.has(k));
+  const indexOf = new Map(kept.map(([k], i) => [k, i]));
+  const list = kept.map(([, m]) => m);
   const counts: Record<ModuleState, number> = {
     merged: 0,
     refused: 0,
@@ -214,7 +306,18 @@ export function parseNight(epoch: string, jsonl: string, logLimit = 1500): Night
     queued: 0,
   };
   for (const m of list) counts[m.state] += 1;
-  return { epoch, clockOut, sunrise, modules: list, counts, spentUsd, log };
+  return {
+    epoch,
+    clockOut,
+    sunrise,
+    modules: list,
+    counts,
+    spentUsd,
+    log: log.flatMap(({ key, ...line }) => {
+      const m = key === null ? null : indexOf.get(key);
+      return m === undefined ? [] : [{ ...line, m }];
+    }),
+  };
 }
 
 const RUN_ROW =

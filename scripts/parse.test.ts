@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  causeOf,
   parseBench,
   parseChaos,
   parseJournal,
@@ -116,7 +117,14 @@ describe("parseNight", () => {
     expect(night?.modules.find((m) => m.module === "services/web")?.reason).toBe("OR");
     expect(night?.spentUsd).toBe(3.5);
     expect(night?.sunrise).toBe("2026-12-21T01:00:00Z");
-    expect(night?.log.some((l) => l.kind === "controller.heartbeat")).toBe(false);
+    expect(night?.log.map((l) => l.text)).toEqual([
+      "opens the night",
+      "starts with its tests",
+      "is refused: OR",
+      "starts with its tests",
+      "is merged to main",
+      "ends the night",
+    ]);
   });
 
   it("folds the Scout into one log line and keeps connection chatter out of the replay", () => {
@@ -138,11 +146,47 @@ describe("parseNight", () => {
         }),
       ].join("\n"),
     );
-    expect(night?.log.map((l) => l.kind)).toEqual([
-      "read 2 repositories",
-      "controller.planned",
-      "module_started",
+    expect(night?.log.map((l) => l.text)).toEqual([
+      "has read 2 repositories",
+      "opens the night",
+      "starts with its tests",
     ]);
+  });
+
+  it("stands each module at the furthest station it reached since it last started", () => {
+    const go = (module: string, ...kinds: string[]) =>
+      kinds.map((kind) => ev({ kind, repo: "acme/shop", module }));
+    const night = parseNight(
+      "e1",
+      [
+        ev({ kind: "controller.planned" }),
+        ...go("yard", "module_parked"),
+        ...go("tests", "module_started", "test_keeper_started", "tirion.received", "module_parked"),
+        ...go("tirion", "module_started", "codemod_started", "attempt_started", "module_parked"),
+        ...go("sonar", "module_started", "gatekeeper.pull_request", "gatekeeper.sonar.failed"),
+        ...go("gitar", "gatekeeper.sonar.passed", "gatekeeper.gitar.failed", "module_refused"),
+        ...go("last", "gatekeeper.gitar.passed", "gatekeeper.sonar.passed", "module_parked"),
+        ...go("again", "gatekeeper.pull_request", "module_started", "codemod_started"),
+        ...go("main", "module_started", "module_merged"),
+      ].join("\n"),
+    );
+    expect(Object.fromEntries(night?.modules.map((m) => [m.module, m.station]) ?? [])).toEqual({
+      yard: 0,
+      tests: 1,
+      tirion: 3,
+      sonar: 5,
+      gitar: 6,
+      last: 7,
+      again: 2,
+      main: 8,
+    });
+  });
+
+  it("says why a module stopped in plain words, and keeps no code", () => {
+    expect(causeOf("gitar_blocking")).toBe("Gitar asked for changes");
+    expect(causeOf("dependency a:b parked")).toBe("waits for a module it depends on");
+    expect(causeOf("some_new_reason: detail")).toBe("some new reason");
+    expect(causeOf(null)).toBeNull();
   });
 
   it("starts the night at its plan, not at the Scout's early reads, and skips run keys", () => {

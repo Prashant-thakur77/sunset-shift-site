@@ -9,7 +9,8 @@ import { stamp } from "../art/stamp.ts";
 import { nightStrip } from "../art/strip.ts";
 import { esc, prose } from "../art/svg.ts";
 import { benchArms, killLedger, soakTally } from "../art/tally.ts";
-import { board, type Section, sidingLabel } from "../art/track.ts";
+import { board, type Section } from "../art/track.ts";
+import { yard } from "../art/yard.ts";
 import type { JournalEntry, SiteData } from "../data/model.ts";
 import { REHEARSAL } from "../data/rehearsal.ts";
 import { buildFacts } from "./facts.ts";
@@ -234,25 +235,13 @@ ${pageHead("Watch a night", "No night has run yet.", "This page replays a real n
   </div>
 </div></section>
 </main>`;
-  const sections: Section[] = n.modules.map((m, i) => ({
-    id: pad2(i + 1),
-    label: sidingLabel(m.module),
-    state: m.state,
-    key: `${m.repo}/${m.module}`,
-  }));
-  const lines = n.log
-    .map(
-      (l, i) =>
-        `<li data-i="${i}" data-kind="${esc(l.kind)}" data-where="${esc(l.where)}"><span class="quiet">${esc(l.ts.slice(11, 19))}</span> <span>${esc(l.agent)}</span> <b class="${l.kind.startsWith("module_") ? `s-${esc(l.kind.slice(7))}` : ""}">${esc(l.kind)}</b> <span class="quiet">${esc(l.where)}</span></li>`,
-    )
-    .join("");
+  const report = `${REPO_URL}/blob/main/runs/${esc(n.epoch)}/report.md`;
+  const hours = n.sunrise === null ? "" : ` and ended at ${esc(n.sunrise.slice(11, 16))}`;
   return `<main id="main">
-${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `Clocked out ${esc(n.clockOut.slice(11, 16))} UTC. ${n.counts.merged} merged, ${n.counts.refused} refused, ${n.counts.parked} parked. Replayed from runs/${esc(n.epoch)}/events.jsonl.`, stationClock("22:00", "05:00", "UTC"))}
-<section class="section watch" data-night><div class="wrap watch-grid">
-  <div class="watch-board">${board(sections, 720, { fontSize: 14, rowH: 40, cls: "board-d" })}${board(sections, 720, { fontSize: 27, rowH: 60, cls: "board-m" })}
-    <div class="replay" role="group" aria-label="Replay"><button class="btn" type="button" data-replay="hold" aria-pressed="false">Hold</button><button class="btn" type="button" data-replay="step">Step</button><button class="btn primary" type="button" data-replay="run">Run</button></div>
-  </div>
-  <ol class="register mono" tabindex="0" aria-label="Log of night ${esc(n.epoch)}">${lines}</ol>
+${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `The crew opened at ${esc(n.clockOut.slice(11, 16))} UTC${hours}, with nobody at the desk. ${n.modules.length} modules set out: ${n.counts.merged} merged, ${n.counts.refused} refused, ${n.counts.parked} parked, ${n.counts.skipped} needed no change. Every lamp below is one module, standing where it stopped.`, stationClock("22:00", "05:00", "UTC"))}
+<section class="section watch" data-night><div class="wrap">
+  ${yard(n)}
+  <p class="yd-src label">Read from <a class="link" href="${REPO_URL}/blob/main/runs/${esc(n.epoch)}/events.jsonl">runs/${esc(n.epoch)}/events.jsonl</a> · <a class="link" href="${report}">The morning report the crew wrote</a></p>
 </div></section>
 <section class="section" id="plug"><div class="wrap">
   ${sectionHead("Pull the plug")}
