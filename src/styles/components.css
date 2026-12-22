@@ -3290,6 +3290,19 @@ h3.st-plate {
 .run-sec .code {
   margin: 0;
 }
+.scan-out {
+  margin: 0;
+  min-width: 0;
+}
+.scan-out .code {
+  max-height: 640px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.scan-out figcaption {
+  margin-top: var(--s3);
+}
 .run-steps {
   list-style: none;
   margin: var(--s6) 0 0;

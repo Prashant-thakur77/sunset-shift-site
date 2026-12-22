@@ -184,6 +184,17 @@ ${pageHead(
     <p><a class="btn" href="/built/">Every Tirion run <span class="arrow" aria-hidden="true">→</span></a></p>
   </div>
 </div></section>
+<section class="section" id="notes"><div class="wrap">
+  ${sectionHead("Notes for the teams behind the tools")}
+  <h2 class="h2" data-split>What whole nights taught us.</h2>
+  <p class="lead">These tools ran for whole nights with nobody watching. We wrote down what held, what surprised us and how to see it for yourself.</p>
+  <ul class="beyond">
+    <li data-reveal><h3 class="h3">For Omega</h3><p>The run store and the journal came back after every kill in our test. The memory gate takes about 1 random id in 580 for a credit card and blanks it, so we keep ids out of a memory's text.</p></li>
+    <li data-reveal><h3 class="h3">For Sonar</h3><p>The gate was never changed to let a night pass. A new project reads 0% coverage until its scan knows where the report is; a message saying so would point straight at the cause.</p></li>
+    <li data-reveal><h3 class="h3">For Gitar</h3><p>Its GitHub check is green once the review is done, also when the verdict asks for changes. The crew reads the verdict itself.</p></li>
+  </ul>
+  <p><a class="link" href="${REPO_URL}/blob/main/docs/tool-notes.md">Read all the notes</a></p>
+</div></section>
 <section class="section" id="beyond"><div class="wrap">
   ${sectionHead("Beyond this repository")}
   <h2 class="h2" data-split>Let agents work at night. Let your checks decide.</h2>

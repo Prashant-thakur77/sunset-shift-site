@@ -13,6 +13,7 @@ import { board, type Section } from "../art/track.ts";
 import { yard } from "../art/yard.ts";
 import type { JournalEntry, SiteData } from "../data/model.ts";
 import { REHEARSAL } from "../data/rehearsal.ts";
+import { SCAN_SAMPLE } from "../data/scan.ts";
 import { buildFacts } from "./facts.ts";
 import { GATE_ROWS, STATIONS } from "./home.ts";
 import { REPO_URL } from "./site.ts";
@@ -260,7 +261,7 @@ export function run(_data: SiteData): string {
 ${pageHead(
   "Run it",
   "Your repository, tonight.",
-  "Try the kill test first: four commands, no keys, no network, about two minutes. Then point the crew at your own repository and set a cap.",
+  "Try the kill test first: four commands, no keys, no network, about two minutes. Then scan your own repository to see what a night would do, and set a cap.",
   `<div class="run-hero"><pre class="code keep" data-copy><code>git clone ${REPO_URL}
 cd sunset-shift
 pnpm install --frozen-lockfile
@@ -277,8 +278,20 @@ scripts/judge-kill.sh --seed 12</code></pre></div>`,
   ${lineToken("scripts/judge-kill.sh --seed 12")}
   </div>
 </div></section>
+<section class="section run-sec" id="scan"><div class="wrap">
+  ${sectionHead("Section 02 · Look before you start")}
+  <h2 class="h2" data-split>See tonight's work order first.</h2>
+  <div class="sec-split">
+  <div class="prose">
+    <p>Give the scan a folder or a public GitHub repository. It reads the POM files and the sources and prints what a night would do: each module in the order it would be taken, which ones have tests to hold the new code to, and what is known to break on Java 17.</p>
+    <p>It needs no keys, no config and no model. It runs nothing from the repository, and it changes and sends nothing.</p>
+    <pre class="code" data-copy><code>pnpm sunset scan owner/name</code></pre>
+  </div>
+  <figure class="scan-out"><pre class="code" tabindex="0" aria-label="Output of the scan"><code>${esc(SCAN_SAMPLE.text)}</code></pre><figcaption class="label">Real output for <a class="link" href="https://github.com/${esc(SCAN_SAMPLE.repo)}">${esc(SCAN_SAMPLE.repo)}</a></figcaption></figure>
+  </div>
+</div></section>
 <section class="section run-sec"><div class="wrap">
-  ${sectionHead("Section 02 · On your own repository")}
+  ${sectionHead("Section 03 · On your own repository")}
   <h2 class="h2" data-split>Three steps, then clock out.</h2>
   <p class="lead">You need JDK 8 and 17, a GitHub token for the repositories you list, a SonarQube Cloud project, Gitar on the repository, and an Anthropic API key for Tirion.</p>
   <ol class="run-steps">
@@ -292,7 +305,7 @@ scripts/judge-kill.sh --seed 12</code></pre></div>`,
   </ol>
 </div></section>
 <section class="section"><div class="wrap">
-  ${sectionHead("Section 03 · What it will never do")}
+  ${sectionHead("Section 04 · What it will never do")}
   <h2 class="h2" data-split>The crew will never</h2>
   <ul class="never">
     ${plate("Change the quality gate", "The gate lives in SonarQube Cloud. The crew reads its verdict and has no way to set it.", "the gate's owner, in SonarQube Cloud")}
