@@ -3300,6 +3300,9 @@ h3.st-plate {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+#scan .prose pre + p {
+  margin-top: var(--s5);
+}
 .scan-out figcaption {
   margin-top: var(--s3);
 }
@@ -3392,6 +3395,9 @@ h3.st-plate {
 .run-sec .code code {
   display: block;
   padding-right: 64px;
+}
+.run-sec .scan-out .code code {
+  padding-right: 0;
 }
 .run-sec .code:not(.keep) code {
   white-space: pre-wrap;

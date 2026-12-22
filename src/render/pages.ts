@@ -286,6 +286,9 @@ scripts/judge-kill.sh --seed 12</code></pre></div>`,
     <p>Give the scan a folder or a public GitHub repository. It reads the POM files and the sources and prints what a night would do: each module in the order it would be taken, which ones have tests to hold the new code to, and what is known to break on Java 17.</p>
     <p>It needs no keys, no config and no model. It runs nothing from the repository, and it changes and sends nothing.</p>
     <pre class="code" data-copy><code>pnpm sunset scan owner/name</code></pre>
+    <p>On GitHub, two lines in a workflow put the same work order on the run's summary page. No secret needed.</p>
+    <pre class="code keep" data-copy><code>- uses: actions/checkout@v7
+- uses: Prashant-thakur77/sunset-shift@main</code></pre>
   </div>
   <figure class="scan-out"><pre class="code" tabindex="0" aria-label="Output of the scan"><code>${esc(SCAN_SAMPLE.text)}</code></pre><figcaption class="label">Real output for <a class="link" href="https://github.com/${esc(SCAN_SAMPLE.repo)}">${esc(SCAN_SAMPLE.repo)}</a></figcaption></figure>
   </div>
