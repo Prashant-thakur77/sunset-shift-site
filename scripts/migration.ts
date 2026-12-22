@@ -155,15 +155,15 @@ function punches(evs: readonly Ev[]): Punch[] {
       add(e, "Release gate", "the tests pass once more on that exact commit", "merged", null);
     else if (e.kind === "approval_requested") {
       askedAt = e.ts;
-      add(e, "A person", "is asked for a yes", "parked", null);
+      add(e, "Approval", "asks for a yes from outside the crew", "parked", null);
     } else if (e.kind === "controller.approval_seen" && d.decision === "approved")
-      add(e, "A person", "says yes", "merged", askedAt);
+      add(e, "Approval", "the yes arrives", "merged", askedAt);
     else if (e.kind === "merged_by_person")
-      add(e, "A person", "merges it on GitHub", "merged", askedAt);
+      add(e, "Approval", "merged on GitHub, outside the crew", "merged", askedAt);
     else if (e.kind === "module_merged") add(e, "Main", "merged", "merged", null);
   }
   // After a yes the gates are read again at the same commit: the card keeps their first punch.
-  const yes = out.findIndex((p) => p.line === "says yes");
+  const yes = out.findIndex((p) => p.line === "the yes arrives");
   return yes === -1
     ? out
     : [...out.slice(0, yes + 1), ...out.slice(yes + 1).filter((p) => p.station === "Main")];

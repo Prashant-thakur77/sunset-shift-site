@@ -49,8 +49,8 @@ describe("parseMigration", () => {
       "Gitar",
       "SonarQube",
       "Release gate",
-      "A person",
-      "A person",
+      "Approval",
+      "Approval",
       "Main",
     ]);
     expect(m?.punches[1]?.line).toBe("changes 2 files and leaves 3 failing tests");

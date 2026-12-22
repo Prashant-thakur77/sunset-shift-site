@@ -33,7 +33,7 @@ const WHO: Record<string, Leg["who"]> = {
   SonarQube: "gates",
   "Sent back": "gates",
   "Release gate": "gates",
-  "A person": "person",
+  Approval: "person",
 };
 
 /** The time between punches, given to the station that ended it and summed by who was at work. */
@@ -42,13 +42,13 @@ export function legs(punches: readonly Punch[]): Leg[] {
   for (const [i, p] of punches.entries()) {
     const before = punches[i - 1];
     if (before === undefined) continue;
-    const asked = p.station === "A person" && before.station !== "A person";
+    const asked = p.station === "Approval" && before.station !== "Approval";
     sum[asked ? "gates" : (WHO[p.station] ?? "crew")] += secondsBetween(before, p);
   }
   const all: Leg[] = [
     { label: "The crew works", seconds: sum.crew, who: "crew" },
     { label: "SonarQube, Gitar and the release gate", seconds: sum.gates, who: "gates" },
-    { label: "Waiting for a person", seconds: sum.person, who: "person" },
+    { label: "Waiting for the yes", seconds: sum.person, who: "person" },
   ];
   return all.filter((l) => l.seconds > 0);
 }
