@@ -159,7 +159,7 @@ export interface SonarMeasures {
   lines: number;
 }
 
-/** One arm of the benchmark, from `results/eval-heldout-1-ABD.csv`. `scored` leaves out checkouts that failed. */
+/** One arm of the benchmark, from `results/eval-fresh-3-ABD.csv`. `scored` leaves out checkouts that failed. */
 export interface BenchArm {
   arm: string;
   repos: number;

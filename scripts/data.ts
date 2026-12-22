@@ -94,7 +94,7 @@ async function main(): Promise<void> {
       `https://github.com/${REPO}/blob/main`,
     ),
     sonar: await sonar(),
-    bench: parseBench((await read("results/eval-heldout-1-ABD.csv")) ?? ""),
+    bench: parseBench((await read("results/eval-fresh-3-ABD.csv")) ?? ""),
   };
   mkdirSync("src/data/generated", { recursive: true });
   writeFileSync("src/data/generated/site-data.json", `${JSON.stringify(data, null, 1)}\n`);

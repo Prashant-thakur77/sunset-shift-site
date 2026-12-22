@@ -400,12 +400,13 @@ describe("parseBench", () => {
 o/a,A,1,0,0,0,0,,,0.0000,0,0,1.78,0,,false
 o/a,B,1,1,0,0,0,,,0.0998,,,0.60,0,,false
 o/b,A,1,1,1,0,0,,,0.0000,0,0,1.78,0,,false
-o/c,A,1,,,0,0,,,0.0000,0,0,0,0,clone failed: no tree,false`;
+o/c,A,1,,,0,0,,,0.0000,0,0,0,0,clone failed: no tree,false
+o/d,B,1,,,0,0,,,0.0000,0,0,35,0,"stopped at the time limit, 30 minutes",false`;
   it("counts passes per arm and leaves out unscorable checkouts", () => {
     const [a, b, d] = parseBench(CSV);
     expect(a).toMatchObject({ arm: "A", repos: 3, scored: 2, passed: 1, passedMaximal: 1 });
     expect(a?.unscorable).toEqual(["o/c"]);
-    expect(b).toMatchObject({ arm: "B", repos: 1, scored: 1, passed: 1 });
+    expect(b).toMatchObject({ arm: "B", repos: 2, scored: 2, passed: 1 });
     expect(b?.usd).toBeCloseTo(0.0998);
     expect(d).toMatchObject({ arm: "D", repos: 0 });
   });

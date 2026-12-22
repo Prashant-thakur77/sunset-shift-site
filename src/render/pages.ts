@@ -181,7 +181,7 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
 </div></section>
 <section class="section"><div class="wrap">
   ${sectionHead("Section 03 · The benchmark")}
-  <h2 class="h2" data-split>Thirty repositories, drawn by a seed.</h2>
+  <h2 class="h2" data-split>Twenty repositories, drawn by a seed.</h2>
   <div class="sec-split">
   <div>
   <div class="prose">
@@ -189,7 +189,7 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
   </div>
   ${benchNote(data, read)}
   </div>
-  ${benchArms(30, data.bench)}
+  ${benchArms(20, data.bench)}
   </div>
 </div></section>
 </main>`;
@@ -204,9 +204,9 @@ function benchNote(data: SiteData, read: string): string {
   const dDone = d !== undefined && d.repos > 0;
   const maxNone = a.passedMaximal + b.passedMaximal + (dDone ? (d?.passedMaximal ?? 0) : 0) === 0;
   return `<div class="prose bench-now" data-reveal>
-    <p>First results, scored by MigrationBench's evaluator: the recipes alone pass minimal migration on ${a.passed} of ${a.scored} repositories, and one Tirion run on ${b.passed} of ${b.scored}, for $${b.usd.toFixed(2)}. ${dDone ? `Sunset Shift passes ${d?.passed} of ${d?.scored}.` : "Sunset Shift's own arm has not run yet; its row fills in when it does."}${maxNone ? " No arm passes maximal migration, which also asks for every dependency at the versions MigrationBench lists, on any repository." : ""}</p>
-    ${lost.length > 0 ? `<p class="quiet">${lost.map((r) => `<code>${esc(r)}</code>`).join(", ")} could not be scored: its base commit could not be checked out.</p>` : ""}
-    <p class="label">Source: results/eval-heldout-1-ABD.csv · read ${read}</p>
+    <p>Scored by MigrationBench's evaluator: the recipes alone pass minimal migration on ${a.passed} of ${a.scored} repositories, and one Tirion run on ${b.passed} of ${b.scored}, for $${b.usd.toFixed(2)}. ${dDone ? `Sunset Shift finishes the fewest: ${d?.passed} of ${d?.scored}. It hands over a migration only after its own checks pass, and on this sample it had ${d?.passed} ready. The README says where the others stopped.` : "Sunset Shift's own arm has not run yet; its row fills in when it does."}${maxNone ? " No arm passes maximal migration, which also asks for every dependency at the versions MigrationBench lists, on any repository." : ""}</p>
+    ${lost.length > 0 ? `<p class="quiet">${lost.map((r) => `<code>${esc(r)}</code>`).join(", ")} could not be scored in every setup: a base commit that is no longer on GitHub, or a run that could not start.</p>` : ""}
+    <p class="label">Source: results/eval-fresh-3-ABD.csv · read ${read}</p>
   </div>`;
 }
 
@@ -416,7 +416,7 @@ ${pageHead("How it was built", "Built the same way it works.", `Every code chang
   ${runStrip(data.runs)}
   ${coverageStrip(data.journal)}
   <div class="prose">
-    <p><strong>What we don't know yet.</strong> Whether the crew does better than one Tirion run on repositories it has never seen. The benchmark on the Proof page answers that, and its worst measure will be published either way.</p>
+    <p><strong>Where it does worse.</strong> On twenty benchmark repositories drawn before any setup ran on them, the crew finishes fewer migrations than one Tirion run alone. The Proof page has the scores.</p>
   </div>
   <div class="entries">${entries}</div>
 </div></section>

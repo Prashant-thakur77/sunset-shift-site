@@ -486,7 +486,9 @@ export function parseBench(text: string): BenchArm[] {
     if (a === undefined) continue;
     a.repos += 1;
     a.usd += Number(c[cUsd] ?? 0) || 0;
-    if ((c[cInfra] ?? "") !== "") {
+    // A run stopped at the time limit was judged: it did not finish, so it did not pass.
+    const infra = (c[cInfra] ?? "").replace(/^"/, "");
+    if (infra !== "" && !infra.startsWith("stopped at the time limit")) {
       a.unscorable.push(c[cRepo] ?? "");
       continue;
     }
