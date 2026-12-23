@@ -24,6 +24,11 @@ describe("documents as pages", () => {
       '<a class="link" href="/stack/omega/"><code>a.ts</code></a>',
     );
   });
+  it("shows a picture of the repository from this site's own copy", () => {
+    expect(inline("![A <report>](../img/discord-report.png)", link)).toBe(
+      '<img class="shot" src="/img/discord-report.png" alt="A &lt;report&gt;" loading="lazy">',
+    );
+  });
   it("reads headings, tables, lists and wrapped lines", () => {
     const d = parseDoc(
       "# T\n\nintro\nmore\n\n## One, two\n\n| a | b |\n| --- | --- |\n| 1 | x \\| y |\n\n- i\n  j\n- k\n\n### Sub\n\n```sh\nrun\n```\n",

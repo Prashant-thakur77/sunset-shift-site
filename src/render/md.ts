@@ -30,7 +30,7 @@ export function resolver(from: string, pages: ReadonlyMap<string, string>, repo:
   };
 }
 
-/** Inline marks: code, bold, links. Everything else is escaped. */
+/** Inline marks: code, bold, links, and pictures from the repository's docs/img folder. Everything else is escaped. */
 export function inline(text: string, link: Resolve): string {
   const code: string[] = [];
   const held = text.replace(/`([^`]+)`/g, (_m, c: string) => {
@@ -38,6 +38,10 @@ export function inline(text: string, link: Resolve): string {
     return `\u0001${code.length - 1}\u0001`;
   });
   return esc(held)
+    .replace(
+      /!\[([^\]]+)\]\((?:[^)\s]*\/)?img\/([\w-]+\.png)\)/g,
+      '<img class="shot" src="/img/$2" alt="$1" loading="lazy">',
+    )
     .replace(
       /\[([^\]]+)\]\(([^)\s]+)\)/g,
       (_m, t: string, h: string) => `<a class="link" href="${esc(link(h))}">${t}</a>`,

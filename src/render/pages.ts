@@ -131,8 +131,21 @@ function refusalFor(code: string, journal: JournalEntry[]): string {
   return `<div class="refusal">${stamp("REFUSED", `pull request #${hit.e.pr}`)}<p><strong>${esc(hit.f.source)}:</strong> ${prose(hit.f.finding)}</p><p class="quiet">What happened next: ${prose(hit.f.result || "see the journal")}</p><a class="link label" href="${esc(hit.e.url)}">Pull request #${hit.e.pr} · ${esc(hit.e.title)}</a></div>`;
 }
 
+/** The report of the long night, as it arrived in the channel. */
+function discordReport(): string {
+  return `<section class="section" id="morning"><div class="wrap">
+  ${sectionHead("In the morning")}
+  <div class="sec-split">
+  <div><h2 class="h2" data-split>The report comes to you.</h2>
+  <p class="lead">When the night ended at 05:10 UTC, the crew posted this to Discord. The first sentence says how much went wrong, and the message says what needs a person.</p>
+  <p><a class="link" href="https://github.com/sunset-shift-fleet/night-reports/issues/4">Read the full report</a></p></div>
+  <img class="shot" src="/img/discord-report.png" alt="Discord message: 23 of 600 modules moved to Java 17, 65 things went wrong, 142 things need a person" width="1113" height="720" loading="lazy">
+  </div>
+</div></section>`;
+}
+
 export function gates(data: SiteData): string {
-  const person = `<div class="refusal docket-ap"><p class="label">How the person is asked</p><p>The crew earns the right to merge a kind of change alone after five clean passes, and loses it at the first refusal. Until then it asks in Slack or Discord, with the evidence, and waits. A press counts only from someone on the approver list.</p><p class="quiet">On the lever above, that person is you: press the five check plates, then pull.</p></div>`;
+  const person = `<div class="refusal docket-ap"><p class="label">How the person is asked</p><p>The crew earns the right to merge a kind of change alone after five clean passes, and loses it at the first refusal. Until then it asks on Discord, with the pull request and the commit, and waits. This is the request for para, after SonarQube had refused its first two patches.</p><img class="shot" src="/img/discord-approval.png" alt="Discord message: approval needed to merge para, pull request 1, with the commands to approve or reject it" width="1330" height="347" loading="lazy"><p class="quiet">The answer is given on the dashboard with a token, or with the command in the message.</p><p class="quiet">On the lever above, that person is you: press the five check plates, then pull.</p></div>`;
   const blocks = GATE_ROWS.map((g, i) => {
     const card =
       g.code === "AP"
@@ -291,6 +304,7 @@ ${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `The crew 
   ${yard(n)}
   <p class="yd-src label">Read from <a class="link" href="${REPO_URL}/blob/main/runs/${esc(n.epoch)}/events.jsonl">runs/${esc(n.epoch)}/events.jsonl</a> · <a class="link" href="${report}">The morning report the crew wrote</a></p>
 </div></section>
+${esc(n.epoch) === "2026-12-22" ? discordReport() : ""}
 <section class="section" id="plug"><div class="wrap">
   ${sectionHead("Pull the plug")}
   <h2 class="h2" data-split>One kill, replayed from its log.</h2>
