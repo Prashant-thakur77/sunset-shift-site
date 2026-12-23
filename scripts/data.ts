@@ -76,7 +76,8 @@ async function main(): Promise<void> {
   for (const epoch of epochs.toReversed()) {
     const text = await read(`runs/${epoch}/events.jsonl`);
     night = text === null ? null : parseNight(epoch, text);
-    if (text !== null && night !== null) {
+    // A day run is stored beside the nights; the site shows the last run that began in the evening.
+    if (text !== null && night !== null && Number(night.clockOut.slice(11, 13)) >= 20) {
       migration = parseMigration(epoch, text);
       break;
     }

@@ -86,31 +86,31 @@ export const LOOP = [
     who: "Scout",
     tool: "SonarQube",
     does: "Reads the repository's quality gate and its open issues before the night plans anything.",
-    at: "packages/crew/src/agents/scout.ts#L213-L280",
+    at: "packages/crew/src/agents/scout.ts#L213-L281",
   },
   {
     who: "Characterizer",
     tool: "SonarQube",
     does: "Records the open issues in the module's manifest, which the Migrator and the Challenger compare against.",
-    at: "packages/crew/src/wiring.ts#L246-L260",
+    at: "packages/crew/src/wiring.ts#L279-L306",
   },
   {
     who: "Migrator",
     tool: "Tirion",
     does: "Hands the module's leftover changes to Tirion, headless, under Omega's supervisor.",
-    at: "packages/tools/src/tirion/worker.ts#L383",
+    at: "packages/tools/src/tirion/worker.ts#L625-L640",
   },
   {
     who: "Gatekeeper",
     tool: "SonarQube",
     does: "Reads the gate on the exact commit of the pull request. A failed gate refuses the merge.",
-    at: "packages/crew/src/agents/gatekeeper.ts#L351",
+    at: "packages/crew/src/agents/gatekeeper.ts#L455",
   },
   {
     who: "Triage",
     tool: "Tirion",
     does: "Sends the gate's findings, with file and line, back to Tirion for another attempt.",
-    at: "packages/crew/src/agents/triage.ts#L175-L185",
+    at: "packages/crew/src/agents/triage.ts#L176-L185",
   },
 ] as const;
 

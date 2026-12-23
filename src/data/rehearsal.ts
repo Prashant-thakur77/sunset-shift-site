@@ -14,8 +14,9 @@ export interface RehearsalStop {
 
 export const REHEARSAL = {
   command: "scripts/judge-kill.sh --seed 12",
-  /** The soak behind results/chaos.csv: one kill per seed, 7 to 126, run in three sets. */
+  /** The soak behind results/chaos.csv: one kill per seed, 7 to 126 and 200 to 279. */
   soakCommand: "scripts/chaos-soak.sh --kills 120 --seed 7",
+  soakMore: "scripts/chaos-soak.sh --kills 80 --seed 200",
   controlCommand: "scripts/chaos-soak.sh --kills 5 --seed 7 --without-reconcile",
   ranAt: "2026-12-18 18:53 UTC",
   seed: 12,

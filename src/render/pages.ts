@@ -89,6 +89,24 @@ ${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The cre
 }
 
 /* ---------- The gates ---------- */
+/** Refusals of the last two levers on the crew's own fleet; each is on the pull request it names. */
+const FLEET_REFUSALS: Record<string, { repo: string; pr: number; found: string; next: string }> = {
+  BH: {
+    repo: "simulator-google-sheets",
+    pr: 5,
+    found:
+      "The build was green and no test was lost, but the finished program starts on Java 8 and stops on Java 17.",
+    next: "The evidence went back to Tirion, and the next patch starts on Java 17.",
+  },
+  RG: {
+    repo: "tool",
+    pr: 1,
+    found:
+      "The last run of the tests on the exact commit never finished: one of them calls a cloud service and waits without a limit.",
+    next: "The module was refused after 30 minutes and stays unmerged.",
+  },
+};
+
 function refusalFor(code: string, journal: JournalEntry[]): string {
   const pick = (test: (source: string, finding: string) => boolean) => {
     for (const e of journal) {
@@ -105,6 +123,10 @@ function refusalFor(code: string, journal: JournalEntry[]): string {
         : code === "OR"
           ? pick((s, f) => /frozen/i.test(f) && !s.startsWith("SonarQube"))
           : null;
+  const fleet = FLEET_REFUSALS[code];
+  if (hit === null && fleet !== undefined) {
+    return `<div class="refusal">${stamp("REFUSED", `${fleet.repo} #${fleet.pr}`)}<p>${esc(fleet.found)}</p><p class="quiet">What happened next: ${esc(fleet.next)}</p><a class="link label" href="https://github.com/sunset-shift-fleet/${fleet.repo}/pull/${fleet.pr}">${esc(fleet.repo)} · pull request #${fleet.pr}</a></div>`;
+  }
   if (hit === null) return "";
   return `<div class="refusal">${stamp("REFUSED", `pull request #${hit.e.pr}`)}<p><strong>${esc(hit.f.source)}:</strong> ${prose(hit.f.finding)}</p><p class="quiet">What happened next: ${prose(hit.f.result || "see the journal")}</p><a class="link label" href="${esc(hit.e.url)}">Pull request #${hit.e.pr} · ${esc(hit.e.title)}</a></div>`;
 }
@@ -155,7 +177,7 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
   <pre class="code keep" data-copy><code>${esc(REHEARSAL.command)}</code></pre>
   <dl class="kill-key" aria-label="The kill tests on this site">
     <div><dt>Single kill</dt><dd>One kill, seed ${REHEARSAL.seed}: the command above, and the replay on the home page. ${REHEARSAL.repeated} writes sent twice.</dd></div>
-    <div><dt>Soak</dt><dd>${kills} kills, one per seed from 7: <code>${esc(REHEARSAL.soakCommand)}</code>. ${data.soak.filter((k) => k.moment === "during").length} landed during a write and ${data.soak.filter((k) => k.moment === "after").length} just after one; the rest before any write. ${twice} writes sent twice.</dd></div>
+    <div><dt>Soak</dt><dd>${kills} kills, one per seed: <code>${esc(REHEARSAL.soakCommand)}</code>, then <code>${esc(REHEARSAL.soakMore)}</code>. ${data.soak.filter((k) => k.moment === "during").length} landed during a write and ${data.soak.filter((k) => k.moment === "after").length} just after one; the rest before any write. ${twice} writes sent twice.</dd></div>
     <div><dt>Control</dt><dd>${data.control.length} kills with the reconcile step off: <code>${esc(REHEARSAL.controlCommand)}</code>. ${controlTwice} writes sent twice.</dd></div>
     <div><dt>Kill points</dt><dd>7 kills at fixed points of a write, in the test suite: <code>packages/crew/src/night.kill.test.ts</code>. Every module ends once.</dd></div>
   </dl>

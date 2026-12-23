@@ -98,7 +98,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Will it merge something broken?",
-    a: "A module merges only when SonarQube, Gitar, the frozen tests, the behaviour checks and the release gate all accept the same commit. The first merge into a repository also waits for a person. Everything else is refused, and the reason goes into the morning report. When a person refuses a patch, the crew reads why and comes back with another one.",
+    a: "A module merges only when SonarQube, Gitar, the frozen tests, the behaviour checks and the release gate all accept the same commit. The first merge into a repository also waits for a person. Everything else is refused, and the reason goes into the morning report. Those checks are not enough yet: on the night of 22 December they accepted 11 patches that turned out broken when the programs were run. All 11 were refused before the merge, and most of what was missed is a check now. On this fleet the owner gave the first of those yeses and the project's coding assistant gave the rest for the owner; the journal lists every one with its reason. When a person refuses a patch, the crew reads why and comes back with another one.",
   },
   {
     q: "What does it cost?",
