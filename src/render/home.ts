@@ -98,7 +98,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Will it merge something broken?",
-    a: "A module merges only when SonarQube, Gitar, the frozen tests, the behaviour checks and the release gate all accept the same commit. The first merge into a repository also waits for a person. Everything else is refused, and the reason goes into the morning report.",
+    a: "A module merges only when SonarQube, Gitar, the frozen tests, the behaviour checks and the release gate all accept the same commit. The first merge into a repository also waits for a person. Everything else is refused, and the reason goes into the morning report. When a person refuses a patch, the crew reads why and comes back with another one.",
   },
   {
     q: "What does it cost?",

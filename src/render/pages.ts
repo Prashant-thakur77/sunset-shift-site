@@ -68,6 +68,7 @@ ${pageHead("How a night runs", "Clock out at 22:00. Sunrise at 05:00.", "The cre
     <p>Budget caps come from <code>config/budget.json</code> and the <code>NIGHT_BUDGET_USD</code> and <code>REPO_BUDGET_USD</code> variables. When both set a cap, the lower one wins. When neither does, the crew refuses to start. There is no default cap.</p>
     <p>At 80% of the cap no new module starts. At 100% the module in flight stops at its next checkpoint. A module that runs out of attempts is parked with its reason and tried again on a later night, up to three nights, then retired.</p>
     <p>The first merge into any repository waits for a person. After five clean passes the crew earns the right to merge that kind of change on its own, and loses it again at the first refusal.</p>
+    <p>A person's no is not the end. The crew reads the written reason in the same run and brings a new patch, marked as an answer to it. One pizza shop was refused four times before its fifth patch was merged: <a class="link" href="https://github.com/sunset-shift-fleet/pizzeria/pull/1">pizzeria#1</a>.</p>
   </div>
   ${capPlay()}
   </div>
