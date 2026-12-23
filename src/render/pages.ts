@@ -138,9 +138,8 @@ function discordReport(): string {
   <div class="sec-split">
   <div><h2 class="h2" data-split>The report comes to you.</h2>
   <p class="lead">When the night ended at 05:10 UTC, the crew posted this to Discord. The first sentence says how much went wrong, and the message says what needs a person.</p>
-  <p class="btns"><a class="btn primary" href="/reports/2026-12-22/">Read the full report</a><a class="btn" href="/reports/">Every run</a></p></div>
+  <p class="btns"><a class="btn primary" href="/reports/2026-12-22/">Read the full report</a><a class="btn" href="/reports/2026-12-22/#strip">In six pictures, or read aloud</a><a class="btn" href="/reports/">Every run</a></p></div>
   <img class="shot" src="/img/discord-report.png" alt="Discord message: 23 of 600 modules moved to Java 17, 65 things went wrong, 142 things need a person" width="1113" height="720" loading="lazy">
-  <p class="btns"><a class="btn primary" href="/reports/2026-12-22/#strip">See the night in six pictures, or hear it</a></p>
   </div>
 </div></section>`;
 }
