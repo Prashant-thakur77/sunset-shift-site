@@ -3,6 +3,7 @@ import {
   causeOf,
   parseBench,
   parseChaos,
+  parseEvidence,
   parseJournal,
   parseNight,
   parseNightly,
@@ -434,5 +435,16 @@ describe("the study and the recheck", () => {
       ),
     ).toEqual({ calls: 110, repos: 3, same: 1, different: ["b"] });
     expect(parseRecheck("")).toBeNull();
+  });
+});
+
+describe("parseEvidence", () => {
+  it("reads the two counts of the first sentence", () => {
+    const text =
+      "Of 144 pull requests, SonarQube's gate failed 15 before they merged, CI failed 15.";
+    expect(parseEvidence(text)).toEqual({ prs: 144, gateFailed: 15 });
+  });
+  it("gives null when the sentence is missing", () => {
+    expect(parseEvidence("# Evidence")).toBeNull();
   });
 });

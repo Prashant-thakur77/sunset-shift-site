@@ -534,3 +534,9 @@ export function parseRecheck(text: string): Recheck | null {
   const same = [...repos].filter(([, r]) => r.has("same") && !r.has("different")).length;
   return { calls, repos: repos.size, same, different };
 }
+
+/** Reads the counts in the first sentence of `docs/EVIDENCE.md`; null when it is not there. */
+export function parseEvidence(text: string): { prs: number; gateFailed: number } | null {
+  const m = /Of (\d+) pull requests, SonarQube's gate failed (\d+)/.exec(text);
+  return m === null ? null : { prs: Number(m[1]), gateFailed: Number(m[2]) };
+}

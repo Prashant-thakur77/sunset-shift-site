@@ -202,6 +202,8 @@ export interface SiteData {
   bench: BenchArm[];
   passing: PassingPatch[];
   recheck: Recheck | null;
+  /** Every merged pull request and how many the gate failed first, from docs/EVIDENCE.md. */
+  evidence: { prs: number; gateFailed: number } | null;
   /** The documents shown as pages, by their path in the repository. */
   docs: Record<string, string>;
 }

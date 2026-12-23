@@ -10,6 +10,7 @@ import { parseMigration } from "./migration.ts";
 import {
   parseBench,
   parseChaos,
+  parseEvidence,
   parseJournal,
   parseNight,
   parseNightly,
@@ -103,6 +104,7 @@ async function main(): Promise<void> {
     bench: parseBench((await read("results/eval-fresh-3-ABD.csv")) ?? ""),
     passing: parsePassing((await read("results/passing-patches-fresh-3-ABD.csv")) ?? ""),
     recheck: parseRecheck((await read("results/recheck.csv")) ?? ""),
+    evidence: parseEvidence((await read("docs/EVIDENCE.md")) ?? ""),
     docs,
   };
   mkdirSync("src/data/generated", { recursive: true });
