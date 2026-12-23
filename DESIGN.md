@@ -181,6 +181,16 @@
 | `/built/`        | How it was built    | The build journal as a dated register: each PR with its gate, review findings and Tirion cost, plus "What we don't know"                                                                       |
 | `/404`           | Recover             | "This section is not on the board." A parked clock that holds                                                                                                                                  |
 
+Documents of the repository that are also pages here. `src/render/docs.ts` lists them, `src/render/md.ts` reads their Markdown, and `pnpm stubs` writes the entry files and the sitemap when the list changes. The words come from the repository, so they are corrected there.
+
+| Path                                                                    | Document                                                                               |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `/stack/tirion/`, `/stack/sonarqube/`, `/stack/omega/`, `/stack/gitar/` | `docs/sponsors/`, one page per tool. The head shows three figures from the first table |
+| `/why/`, `/different/`, `/tests/`, `/six-days/`                         | `docs/why-it-matters.md`, `how-it-differs.md`, `tests.md`, `six-days.md`               |
+| `/scoring/` and six pages below it                                      | `docs/scoring/`, one page per criterion                                                |
+
+On these pages a ground changes only after about 1,500 characters of text, so short chapters share one. Table columns get their width from the longest word and the amount of text in them. Below 700 px each row becomes a labelled card.
+
 ## Components
 
 - **Header (64 px):** the plate mark and wordmark; a live clock in the centre; five links.
