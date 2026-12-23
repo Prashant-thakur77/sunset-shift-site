@@ -6,6 +6,7 @@ import { registerPlate, soakTally } from "../art/tally.ts";
 import { timeCard, totalSeconds } from "../art/timecard.ts";
 import type { SiteData } from "../data/model.ts";
 import { REHEARSAL } from "../data/rehearsal.ts";
+import { siblings } from "./docs.ts";
 import { buildFacts } from "./facts.ts";
 import { rack, SONAR_URL } from "./stack.ts";
 
@@ -227,7 +228,7 @@ export function home(data: SiteData): string {
     </figcaption>
   </figure>
   <div class="wrap hero-built">
-    <p class="hero-foot label"><a class="link" href="/stack/#omega">Crew built on Omega from Future AGI</a><a class="link" href="/stack/#tirion">Migrations written by Tirion from Sonar</a><a class="link" href="/stack/#sonarqube">Checked by SonarQube and Gitar review</a></p>
+    <p class="hero-foot label"><a class="link" href="/stack/omega/">Crew built on Omega from Future AGI</a><a class="link" href="/stack/tirion/">Migrations written by Tirion from Sonar</a><a class="link" href="/stack/sonarqube/">Checked by SonarQube and Gitar review</a></p>
   </div>
 </section>
 
@@ -287,6 +288,26 @@ ${oneModule(data)}<section class="section" id="say-no" aria-labelledby="say-no-h
       </div>
       ${rack()}
     </div>
+  </div>
+</section>
+<section class="section" id="film" data-night aria-labelledby="film-h">
+  <div class="wrap film">
+    <h2 class="h1" id="film-h" data-split>The night in three minutes.</h2>
+    <video class="film-v" controls preload="none" playsinline width="1920" height="1080" poster="/film/poster.jpg"><source src="/film/sunset-shift.mp4" type="video/mp4"></video>
+    <p class="label">Captions are part of the picture. Every figure comes from a file in the repository.</p>
+  </div>
+</section>
+<section class="section" id="tools" aria-labelledby="tools-h">
+  <div class="wrap doc-g">
+    <div class="doc-h"><h2 class="h2" id="tools-h" data-split>Take one away, and nothing merges.</h2></div>
+    <div class="doc-b"><p class="lead">Each tool has a page of its own: how much we used it, how deeply, the best things it did, and what would break without it.</p>${siblings("tool", "/")}</div>
+  </div>
+</section>
+<section class="section" id="case" aria-labelledby="case-h">
+  <div class="wrap doc-g">
+    <div class="doc-h"><h2 class="h2" id="case-h" data-split>Old code runs until the day it can't.</h2></div>
+    <div class="doc-b"><p class="lead">Upgrades wait because nobody has a free week for them. See what a night would do with a repository of yours. The scan needs no key and changes nothing.</p>
+    <pre class="code" data-copy tabindex="0"><code>npx sunset-shift scan owner/name</code></pre>${siblings("read", "/")}</div>
   </div>
 </section>
 ${faqSection()}

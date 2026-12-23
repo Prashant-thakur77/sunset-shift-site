@@ -103,7 +103,7 @@ const FLEET_REFUSALS: Record<string, { repo: string; pr: number; found: string; 
     pr: 1,
     found:
       "The last run of the tests on the exact commit never finished: one of them calls a cloud service and waits without a limit.",
-    next: "The module was refused after 30 minutes and stays unmerged.",
+    next: "The module was refused after 30 minutes. Asked again the same day, the test finished, every check passed and it was merged.",
   },
 };
 
@@ -332,7 +332,7 @@ scripts/judge-kill.sh --seed 12</code></pre></div>`,
   <div class="prose">
     <p>Give the scan a folder or a public GitHub repository. It reads the POM files and the sources and prints what a night would do: each module in the order it would be taken, which ones have tests to hold the new code to, and what is known to break on Java 17.</p>
     <p>It needs no keys, no config and no model. It runs nothing from the repository, and it changes and sends nothing.</p>
-    <pre class="code" data-copy><code>pnpm sunset scan owner/name</code></pre>
+    <pre class="code" data-copy><code>npx sunset-shift scan owner/name</code></pre>
     <p>On GitHub, two lines in a workflow put the same work order on the run's summary page. No secret needed.</p>
     <pre class="code keep" data-copy><code>- uses: actions/checkout@v7
 - uses: Prashant-thakur77/sunset-shift@main</code></pre>
