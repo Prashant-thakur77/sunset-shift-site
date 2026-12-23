@@ -202,4 +202,6 @@ export interface SiteData {
   bench: BenchArm[];
   passing: PassingPatch[];
   recheck: Recheck | null;
+  /** The documents shown as pages, by their path in the repository. */
+  docs: Record<string, string>;
 }

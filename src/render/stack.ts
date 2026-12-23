@@ -1,5 +1,6 @@
 import { esc } from "../art/svg.ts";
 import type { JournalEntry, OmegaGroup, SiteData, SonarMeasures } from "../data/model.ts";
+import { siblings } from "./docs.ts";
 import { buildFacts } from "./facts.ts";
 import { pageHead, sectionHead } from "./pages.ts";
 import { REPO_URL } from "./site.ts";
@@ -134,6 +135,10 @@ ${pageHead(
   "Omega from Future AGI runs the crew. Tirion, Sonar's coding agent, writes the patches, and SonarQube and Gitar check every pull request before a person approves the first merge. Here is what each one does on a night, with a link to the code that calls it.",
   rack(),
 )}
+<section class="section" id="pages"><div class="wrap doc-g">
+  <div class="doc-h">${sectionHead("One page for each tool")}<h2 class="h2" data-split>How much, how deep, and what would break.</h2></div>
+  <div class="doc-b">${siblings("tool", "/stack/")}</div>
+</div></section>
 <section class="section" id="together"><div class="wrap">
   ${sectionHead("How they work together")}
   <h2 class="h2" data-split>Tirion writes. SonarQube judges. Omega keeps it going.</h2>

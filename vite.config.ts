@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import type { SiteData } from "./src/data/model.ts";
+import { DOC_PAGES, docPage } from "./src/render/docs.ts";
 import { home } from "./src/render/home.ts";
 import { built, gates, night, notFound, proof, run, watch } from "./src/render/pages.ts";
 import { alternate } from "./src/render/paper.ts";
@@ -18,6 +19,7 @@ const PAGES: Record<string, string> = {
   run: "run/index.html",
   built: "built/index.html",
   notFound: "404.html",
+  ...Object.fromEntries(DOC_PAGES.map((p) => [p.key, `${p.path.slice(1)}index.html`])),
 };
 
 const RENDER: Record<string, (data: SiteData) => string> = {
@@ -30,6 +32,7 @@ const RENDER: Record<string, (data: SiteData) => string> = {
   run,
   built,
   notFound,
+  ...Object.fromEntries(DOC_PAGES.map((p) => [p.key, (data: SiteData) => docPage(p, data)])),
 };
 
 function loadData(): SiteData {

@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Night, SiteData } from "../src/data/model.ts";
+import { DOC_PAGES } from "../src/render/docs.ts";
 import { parseMigration } from "./migration.ts";
 import {
   parseBench,
@@ -82,6 +83,8 @@ async function main(): Promise<void> {
       break;
     }
   }
+  const docs: Record<string, string> = {};
+  for (const p of DOC_PAGES) docs[p.file] = (await read(p.file)) ?? "";
   const data: SiteData = {
     generatedAt: new Date().toISOString(),
     source: local === undefined ? `github.com/${REPO}` : "local checkout",
@@ -100,6 +103,7 @@ async function main(): Promise<void> {
     bench: parseBench((await read("results/eval-fresh-3-ABD.csv")) ?? ""),
     passing: parsePassing((await read("results/passing-patches-fresh-3-ABD.csv")) ?? ""),
     recheck: parseRecheck((await read("results/recheck.csv")) ?? ""),
+    docs,
   };
   mkdirSync("src/data/generated", { recursive: true });
   writeFileSync("src/data/generated/site-data.json", `${JSON.stringify(data, null, 1)}\n`);

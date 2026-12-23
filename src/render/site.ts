@@ -15,6 +15,11 @@ export const PAGES = [
 
 export const BUILT = { path: "/built/", title: "How it was built", short: "Built" } as const;
 
+/** The page of the main menu that a deeper page belongs to. */
+function inMenu(path: string): string {
+  return [...PAGES, BUILT].find((p) => path.startsWith(p.path))?.path ?? path;
+}
+
 function navLinks(current: string): string {
   return [...PAGES, BUILT]
     .map(
@@ -36,7 +41,7 @@ export function header(current: string): string {
   <div class="wrap hdr-in">
     <a class="brand" href="/" aria-label="Sunset Shift, home">${mark("thrown", "")}<span class="plate-t">Sunset Shift</span></a>
     <span class="clock label" data-clock aria-hidden="true"><span class="lamp s-idle"></span><span data-clock-t>--:--:--</span> UTC</span>
-    <nav class="nav" aria-label="Main">${navLinks(current)}<a class="link nav-a nav-gh" href="${REPO_URL}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Source</span></a></nav>
+    <nav class="nav" aria-label="Main">${navLinks(inMenu(current))}<a class="link nav-a nav-gh" href="${REPO_URL}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Source</span></a></nav>
     <button class="menu-btn label" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>Menu</button>
   </div>
   <div class="menu" id="menu" hidden data-menu>
@@ -55,6 +60,36 @@ const ROUTE: [string, string][] = [
   ["Watch a night", "/watch/"],
   ["Run it", "/run/"],
   ["How it was built", "/built/"],
+];
+
+/** The longer pages, listed by group in the footer. */
+const READ: [string, [string, string][]][] = [
+  [
+    "The four tools",
+    [
+      ["Tirion", "/stack/tirion/"],
+      ["SonarQube", "/stack/sonarqube/"],
+      ["Omega", "/stack/omega/"],
+      ["Gitar", "/stack/gitar/"],
+    ],
+  ],
+  [
+    "The case",
+    [
+      ["Why it matters", "/why/"],
+      ["How it differs", "/different/"],
+      ["What we tested", "/tests/"],
+      ["Six days of work", "/six-days/"],
+    ],
+  ],
+  [
+    "For judges",
+    [
+      ["All criteria", "/scoring/"],
+      ["Kill it yourself", `${REPO_URL}/blob/main/JUDGES.md`],
+      ["The scan on npm", "https://www.npmjs.com/package/sunset-shift"],
+    ],
+  ],
 ];
 
 /** The next page in reading order, shown as the footer board's next departure. Dest fits 15 cells, via 18. */
@@ -85,7 +120,7 @@ const NEXT: Record<string, { dest: string; via: string; href: string; cta: strin
 };
 
 export function footer(data: SiteData, path = "/"): string {
-  const next = NEXT[path] ?? NEXT["/"];
+  const next = NEXT[path] ?? NEXT["/stack/"];
   const night = data.night;
   const live =
     night === null
@@ -136,6 +171,7 @@ export function footer(data: SiteData, path = "/"): string {
       <p class="label f-h">The line, in reading order</p>
       <ol class="rt">${ROUTE.map(([t, h]) => `<li class="rt-stop${h === path ? " here" : ""}"><a href="${h}"${h === path ? ` aria-current="page"` : ""}><span class="rt-dot" aria-hidden="true"></span><span class="rt-name">${t}</span>${h === path ? `<span class="rt-here label">You are here</span>` : ""}</a></li>`).join("")}</ol>
     </nav>
+    <nav class="ftr-read" aria-label="Read more">${READ.map(([t, links]) => `<div><p class="label f-h">${t}</p><ul>${links.map(([n, h]) => `<li><a class="link" href="${h}"${h === path ? ' aria-current="page"' : ""}>${n}</a></li>`).join("")}</ul></div>`).join("")}</nav>
     <ul class="ftr-ext">
       <li><a class="link" href="${REPO_URL}">Source on GitHub</a></li>
       <li><a class="link" href="${REPO_URL}/blob/main/docs/build-journal.md">Build journal</a></li>
