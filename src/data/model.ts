@@ -170,6 +170,22 @@ export interface BenchArm {
   unscorable: string[];
 }
 
+/** A patch the benchmark accepts, put through the crew's checks: `results/passing-patches-fresh-3-ABD.csv`. */
+export interface PassingPatch {
+  repo: string;
+  arm: string;
+  outcome: "accepted" | "refused" | "not_judged";
+  reason: string;
+}
+
+/** The merged migrations called again on both Java versions: `results/recheck.csv`. */
+export interface Recheck {
+  calls: number;
+  repos: number;
+  same: number;
+  different: string[];
+}
+
 export interface SiteData {
   generatedAt: string;
   source: string;
@@ -184,4 +200,6 @@ export interface SiteData {
   omega: OmegaGroup[];
   sonar: SonarMeasures | null;
   bench: BenchArm[];
+  passing: PassingPatch[];
+  recheck: Recheck | null;
 }

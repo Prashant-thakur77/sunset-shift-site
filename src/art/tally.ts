@@ -2,7 +2,7 @@
  * Small drawn tallies made from the build journal: the kill soak against its control run, the
  * benchmark's empty grid and the register plate on the build page.
  */
-import type { BenchArm, ChaosKill, JournalEntry } from "../data/model.ts";
+import type { BenchArm, ChaosKill, JournalEntry, PassingPatch } from "../data/model.ts";
 import { esc } from "./svg.ts";
 
 export interface SoakRun {
@@ -150,6 +150,60 @@ export function benchArms(repos: number, results: readonly BenchArm[] = []): str
   return `<figure class="bench-arms" data-reveal>
   <ol class="ba">${rows}</ol>
   <figcaption class="label">${BENCH_ARMS.length} setups × ${repos} repositories, same checkouts, same time and cost limits. Score: minimal migration, passed.</figcaption>
+</figure>`;
+}
+
+/** What reading a refused patch by hand showed; a repository without an entry is listed on its own. */
+const BY_HAND: Record<string, { name: string; does: string }> = {
+  "christophd/simulator-google-sheets": {
+    name: "Refused, and right",
+    does: "The build is green and no test is lost. On Java 17 the application stops while it starts.",
+  },
+  "phax/ph-css": {
+    name: "Refused, a false alarm",
+    does: "Java 17 itself writes a number that is not a number in another way. The refusal says so.",
+  },
+};
+
+const OUTCOMES = {
+  accepted: { name: "Accepted", does: "The checks found nothing against them." },
+  not_judged: {
+    name: "Not judged",
+    does: "Past the 45 minute limit, or the old tests do not run on Java 8.",
+  },
+} as const;
+
+/** One lamp per patch the benchmark accepts, then a ledger row per result. */
+export function passingLedger(patches: readonly PassingPatch[]): string {
+  const groups: { key: string; name: string; does: string; list: PassingPatch[] }[] = [];
+  const order = { refused: 0, accepted: 1, not_judged: 2 };
+  const sorted = patches.toSorted(
+    (a, b) => order[a.outcome] - order[b.outcome] || b.repo.localeCompare(a.repo) * -1,
+  );
+  for (const p of sorted) {
+    const key = p.outcome === "refused" ? p.repo : p.outcome;
+    const found = groups.find((g) => g.key === key);
+    if (found !== undefined) {
+      found.list.push(p);
+      continue;
+    }
+    const text =
+      p.outcome === "refused"
+        ? (BY_HAND[p.repo] ?? { name: "Refused", does: p.reason })
+        : OUTCOMES[p.outcome];
+    groups.push({ key, ...text, list: [p] });
+  }
+  const lamps = sorted.map((p) => `<i class="pp-lamp" data-o="${p.outcome}"></i>`).join("");
+  const rows = groups
+    .map((g) => {
+      const repos = [...new Set(g.list.map((p) => p.repo.split("/").at(-1) ?? p.repo))];
+      return `<li class="ba-row"><span class="pp-lamp" data-o="${g.list[0]?.outcome ?? ""}" aria-hidden="true"></span><span class="ba-name">${esc(g.name)}</span><span class="ba-does">${esc(g.does)}<span class="pp-repos">${repos.map((r) => `<code>${esc(r)}</code>`).join(" ")}</span></span><span class="ba-score"><span class="num">${g.list.length}</span></span></li>`;
+    })
+    .join("");
+  return `<figure class="bench-arms pp" data-reveal>
+  <p class="pp-row" aria-hidden="true">${lamps}</p>
+  <ol class="ba">${rows}</ol>
+  <figcaption class="label">${patches.length} patches the benchmark counts as passed, from the recipes alone and from one Tirion run. Each lamp is one patch.</figcaption>
 </figure>`;
 }
 

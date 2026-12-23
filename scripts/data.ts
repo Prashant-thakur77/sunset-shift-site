@@ -13,6 +13,8 @@ import {
   parseNight,
   parseNightly,
   parseOmegaMap,
+  parsePassing,
+  parseRecheck,
   parseRuns,
   parseSonar,
 } from "./parse.ts";
@@ -95,6 +97,8 @@ async function main(): Promise<void> {
     ),
     sonar: await sonar(),
     bench: parseBench((await read("results/eval-fresh-3-ABD.csv")) ?? ""),
+    passing: parsePassing((await read("results/passing-patches-fresh-3-ABD.csv")) ?? ""),
+    recheck: parseRecheck((await read("results/recheck.csv")) ?? ""),
   };
   mkdirSync("src/data/generated", { recursive: true });
   writeFileSync("src/data/generated/site-data.json", `${JSON.stringify(data, null, 1)}\n`);

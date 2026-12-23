@@ -7,6 +7,8 @@ import {
   parseNight,
   parseNightly,
   parseOmegaMap,
+  parsePassing,
+  parseRecheck,
   parseRuns,
   parseSonar,
   parseTirion,
@@ -412,5 +414,25 @@ o/d,B,1,,,0,0,,,0.0000,0,0,35,0,"stopped at the time limit, 30 minutes",false`;
   });
   it("returns three empty arms for a missing file", () => {
     expect(parseBench("").map((x) => x.repos)).toEqual([0, 0, 0]);
+  });
+});
+
+describe("the study and the recheck", () => {
+  it("reads what the checks said to each accepted patch", () => {
+    const rows = parsePassing(
+      "repo,arm,modules,accepted,refused,not_judged,reasons\na/x,A,1,1,0,0,\nb/y,B,1,0,1,0,framework_too_old\nc/z,B,,,,,not judged: timed out",
+    );
+    expect(rows.map((r) => r.outcome)).toEqual(["accepted", "refused", "not_judged"]);
+    expect(rows[1]?.reason).toBe("framework_too_old");
+  });
+
+  it("counts a repository as different when one of its modules differs", () => {
+    const head = "repository,base,merged,module,result,calls,entry_points";
+    expect(
+      parseRecheck(
+        `${head}\na,1,2,.,not_run,0,0\na,1,2,m,same,95,20\nb,1,2,m,same,5,1\nb,1,2,n,different,10,1\nc,1,2,.,not_run,0,0`,
+      ),
+    ).toEqual({ calls: 110, repos: 3, same: 1, different: ["b"] });
+    expect(parseRecheck("")).toBeNull();
   });
 });

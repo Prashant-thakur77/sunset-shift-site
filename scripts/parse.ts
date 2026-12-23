@@ -10,6 +10,8 @@ import type {
   NightModule,
   OmegaGroup,
   OmegaRow,
+  PassingPatch,
+  Recheck,
   SonarMeasures,
   TirionRun,
   TirionUse,
@@ -497,4 +499,38 @@ export function parseBench(text: string): BenchArm[] {
     if (c[cMax] === "1") a.passedMaximal += 1;
   }
   return [...arms.values()];
+}
+
+/** The patches the benchmark accepts and what the crew's checks said to each. */
+export function parsePassing(text: string): PassingPatch[] {
+  return text
+    .trim()
+    .split("\n")
+    .slice(1)
+    .map((line) => {
+      const [repo = "", arm = "", , accepted, refused, , ...reason] = line.split(",");
+      const outcome =
+        Number(refused) > 0 ? "refused" : Number(accepted) > 0 ? "accepted" : "not_judged";
+      return { repo, arm, outcome, reason: reason.join(",") } satisfies PassingPatch;
+    });
+}
+
+/** The recheck by repository: one module that differs makes the repository differ. */
+export function parseRecheck(text: string): Recheck | null {
+  const rows = text
+    .trim()
+    .split("\n")
+    .slice(1)
+    .map((line) => line.split(","));
+  if (rows.length === 0) return null;
+  const repos = new Map<string, Set<string>>();
+  let calls = 0;
+  for (const c of rows) {
+    const repo = c[0] ?? "";
+    repos.set(repo, (repos.get(repo) ?? new Set()).add(c[4] ?? ""));
+    calls += Number(c[5] ?? 0) || 0;
+  }
+  const different = [...repos].filter(([, r]) => r.has("different")).map(([repo]) => repo);
+  const same = [...repos].filter(([, r]) => r.has("same") && !r.has("different")).length;
+  return { calls, repos: repos.size, same, different };
 }

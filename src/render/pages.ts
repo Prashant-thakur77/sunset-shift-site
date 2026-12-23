@@ -8,7 +8,7 @@ import { runStrip } from "../art/runs.ts";
 import { stamp } from "../art/stamp.ts";
 import { nightStrip } from "../art/strip.ts";
 import { esc, prose } from "../art/svg.ts";
-import { benchArms, killLedger, soakTally } from "../art/tally.ts";
+import { benchArms, killLedger, passingLedger, soakTally } from "../art/tally.ts";
 import { board, type Section } from "../art/track.ts";
 import { yard } from "../art/yard.ts";
 import type { JournalEntry, SiteData } from "../data/model.ts";
@@ -192,7 +192,31 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
   ${benchArms(20, data.bench)}
   </div>
 </div></section>
+${afterGreen(data, read)}
 </main>`;
+}
+
+/** What the crew's own checks add to a green benchmark, and what a second look at the merges showed. */
+function afterGreen(data: SiteData, read: string): string {
+  if (data.passing.length === 0) return "";
+  const judged = data.passing.filter((p) => p.outcome !== "not_judged");
+  const broken = judged.filter((p) => p.reason.startsWith("framework_too_old"));
+  const again = data.recheck;
+  return `<section class="section"><div class="wrap">
+  ${sectionHead("Section 04 · After the green build")}
+  <h2 class="h2" data-split>Green, and it does not start.</h2>
+  <div class="sec-split">
+  <div>
+  <div class="prose">
+    <p>A benchmark counts a migration as passed when it builds and keeps its tests. The patches it accepted went through the crew's checks too, by a plan written before the first result. Of the ${judged.length} that could be judged, ${broken.length} have a green build and an application that no longer starts on Java 17.</p>
+    ${again === null ? "" : `<p>The crew's own merges get the same look. The old code on Java 8 and the merged code on Java 17 were called ${again.calls.toLocaleString("en")} times with the same arguments, in the ${again.repos} repositories merged on the night of 22 December. ${again.same} answer the same, ${again.different.length} differ and ${again.repos - again.same - again.different.length} have nothing the check can call. The README says how the ${again.different.length} differ.</p>`}
+  </div>
+  <pre class="code keep" data-copy><code>pnpm sunset recheck owner/name --base SHA --head SHA</code></pre>
+  <p class="label">Source: results/passing-patches-fresh-3-ABD.csv, results/recheck.csv · read ${read}</p>
+  </div>
+  ${passingLedger(data.passing)}
+  </div>
+</div></section>`;
 }
 
 /** What the benchmark has shown so far, in words, from the results file. */
