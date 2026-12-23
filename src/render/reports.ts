@@ -118,7 +118,27 @@ function links(r: RunRecord, here: "report" | "log"): string {
         : `<a class="btn" href="/reports/${r.epoch}/">The report</a>`
       : `<a class="btn" href="/reports/${r.epoch}/log/">The full log</a>`;
   const issue = r.issue === null ? "" : `<a class="btn" href="${r.issue}">GitHub issue</a>`;
-  return `<p class="btns"><a class="btn" href="/reports/">All runs</a>${other}${issue}<a class="btn" href="${files(r.epoch)}">Files on GitHub</a></p>`;
+  const chat =
+    r.epoch === ON_DISCORD
+      ? `<a class="btn" href="/reports/${r.epoch}/#discord">See it on Discord</a>`
+      : "";
+  return `<p class="btns"><a class="btn" href="/reports/">All runs</a>${other}${chat}${issue}<a class="btn" href="${files(r.epoch)}">Files on GitHub</a></p>`;
+}
+
+/** The run whose Discord messages were photographed. */
+const ON_DISCORD = "2026-12-22";
+
+function discord(r: RunRecord): string {
+  if (r.epoch !== ON_DISCORD) return "";
+  return `<section class="section chat" id="discord"><div class="wrap">
+  ${sectionHead("The same report on Discord")}
+  <h2 class="h2" data-split>It was waiting in the chat.</h2>
+  <p class="lead">The crew posts a short version of this report to its Discord channel when the run ends. What went wrong is in the first sentence, and a count of what needs a person comes right after it.</p>
+  <img class="shot" src="/img/discord-report.png" alt="Discord message: 23 of 600 modules moved to Java 17, 65 things went wrong, 142 things need a person" width="1113" height="720">
+  <h3 class="h3">During the night it asked first</h3>
+  <p>Before its first merge into a repository the crew asks for a yes in the same channel. This is the request for para, after SonarQube had refused its first two patches.</p>
+  <img class="shot" src="/img/discord-approval.png" alt="Discord message: approval needed to merge para, pull request 1, with the commands to approve or reject it" width="1330" height="347" loading="lazy">
+</div></section>`;
 }
 
 export function reportPage(r: RunRecord): string {
@@ -128,6 +148,7 @@ ${pageHead(`Report of run ${r.epoch}`, "The morning report.", `${span(r)}. This 
   ${links(r, "report")}
   <article class="rep">${r.report ?? ""}</article>
 </div></section>
+${discord(r)}
 </main>`;
 }
 
