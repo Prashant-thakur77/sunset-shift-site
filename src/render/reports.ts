@@ -89,6 +89,7 @@ ${pageHead("Reports and logs", "Read every night.", `Every stored run of the cre
   ${sectionHead("Pull requests in the fleet")}
   <h2 class="h2" data-split>What the crew changed.</h2>
   <p class="lead">${d.fleet.length} pull requests in our forks of public Java repositories: ${count(d.fleet, "merged")} merged, ${count(d.fleet, "open")} still open. ${migrated.length} of the merged ones are migrations; the others add missing tests or repair a container image. Open one to see the patch, the SonarQube result and Gitar's review.</p>
+  <p>The crew works on a branch named <code>sunset-base</code>, which holds each project at a commit from its Java 8 days. Some of the original projects have moved on by themselves since: para's own main branch is on Java 21 today. Its pull request here starts from 1.8 and ends at 17.</p>
   ${find("Find a repository or a title", d.fleet.length, "pull requests")}
   <ul class="prs" data-rows tabindex="0" aria-label="Pull requests in the fleet">${rows(d.fleet, true)}</ul>
 </div></section>

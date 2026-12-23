@@ -18,7 +18,7 @@ interface Panel {
 const PANELS: readonly Panel[] = [
   {
     at: "22:02",
-    told: "The shift starts: 156 projects that still run on Java 8.",
+    told: "The shift starts: 156 projects, each at a commit that still uses Java 8.",
     lines: [
       { who: "Omega", lamp: "amber", says: "156 projects. I'll write everything down.", mood: 1 },
     ],
