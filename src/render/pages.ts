@@ -334,7 +334,7 @@ scripts/judge-kill.sh --seed 12</code></pre></div>`,
   <div class="sec-split">
   <div class="prose">
     <p>This runs one night on the built-in fixtures against a local stand-in for GitHub and for Tirion, kills the whole crew at a moment drawn from the seed, starts the same night again, and prints what happened. It exits with 1 if a write went out twice, a finished step ran again, or a module was lost.</p>
-    <p class="label">Needs Node 22.18 or later and pnpm 12</p>
+    <p class="label">Needs Node 22.18 or later and pnpm 12. No pnpm yet? <code>npm install -g pnpm@12</code></p>
   </div>
   ${lineToken("scripts/judge-kill.sh --seed 12")}
   </div>
