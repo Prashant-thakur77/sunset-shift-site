@@ -31,7 +31,7 @@ function run(r: RunRecord): string {
   const main =
     r.report === null
       ? `<a class="btn primary" href="/reports/${r.epoch}/log/">Read the log</a>`
-      : `<a class="btn primary" href="/reports/${r.epoch}/">Read the report</a><a class="btn" href="/reports/${r.epoch}/log/">Read the log</a>`;
+      : `<a class="btn primary" href="/reports/${r.epoch}/">Read the report</a><a class="btn" href="/reports/${r.epoch}/log/">Read the log</a>${r.epoch === ON_DISCORD ? `<a class="btn" href="/reports/${r.epoch}/#strip">In six pictures, or read aloud</a>` : ""}`;
   return `<li class="rn" id="run-${r.epoch}"><div><p class="label">Run ${r.epoch}</p><h3 class="h3">${span(r)}</h3></div>
   <div>${tally}<p>${r.greeting === null ? "This run is stored without a report. Its log and events are complete." : esc(r.greeting)}</p>
   <p class="btns">${main}</p>
