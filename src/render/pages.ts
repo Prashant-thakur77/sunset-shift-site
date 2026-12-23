@@ -138,7 +138,7 @@ function discordReport(): string {
   <div class="sec-split">
   <div><h2 class="h2" data-split>The report comes to you.</h2>
   <p class="lead">When the night ended at 05:10 UTC, the crew posted this to Discord. The first sentence says how much went wrong, and the message says what needs a person.</p>
-  <p><a class="link" href="https://github.com/sunset-shift-fleet/night-reports/issues/4">Read the full report</a></p></div>
+  <p class="btns"><a class="btn primary" href="/reports/2026-12-22/">Read the full report</a><a class="btn" href="/reports/">Every run</a></p></div>
   <img class="shot" src="/img/discord-report.png" alt="Discord message: 23 of 600 modules moved to Java 17, 65 things went wrong, 142 things need a person" width="1113" height="720" loading="lazy">
   </div>
 </div></section>`;
@@ -296,13 +296,12 @@ ${pageHead("Watch a night", "No night has run yet.", "This page replays a real n
   </div>
 </div></section>
 </main>`;
-  const report = `${REPO_URL}/blob/main/runs/${esc(n.epoch)}/report.md`;
   const hours = n.sunrise === null ? "" : ` and ended at ${esc(n.sunrise.slice(11, 16))}`;
   return `<main id="main">
 ${pageHead("Watch a night", `Night ${esc(n.epoch)}, as it happened.`, `The crew opened at ${esc(n.clockOut.slice(11, 16))} UTC${hours}, with nobody at the desk. ${n.modules.length} modules set out: ${n.counts.merged} merged, ${n.counts.refused} refused, ${n.counts.parked} parked, ${n.counts.skipped} needed no change. Every lamp below is one module, standing where it stopped.`, stationClock("22:00", "05:00", "UTC"))}
 <section class="section watch" data-night><div class="wrap">
   ${yard(n)}
-  <p class="yd-src label">Read from <a class="link" href="${REPO_URL}/blob/main/runs/${esc(n.epoch)}/events.jsonl">runs/${esc(n.epoch)}/events.jsonl</a> · <a class="link" href="${report}">The morning report the crew wrote</a></p>
+  <p class="yd-src label">Read from <a class="link" href="${REPO_URL}/blob/main/runs/${esc(n.epoch)}/events.jsonl">runs/${esc(n.epoch)}/events.jsonl</a> · <a class="link" href="/reports/${esc(n.epoch)}/">The morning report the crew wrote</a> · <a class="link" href="/reports/${esc(n.epoch)}/log/">The full log</a></p>
 </div></section>
 ${esc(n.epoch) === "2026-12-22" ? discordReport() : ""}
 <section class="section" id="plug"><div class="wrap">

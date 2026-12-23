@@ -11,7 +11,10 @@ import { wireLever } from "./art/lever.ts";
 import { wirePlug } from "./art/plug.ts";
 import { wireKills } from "./art/tally.ts";
 import { wireTimeCard } from "./art/timecard.ts";
+import { wireFind } from "./find.ts";
 import { wireReplay } from "./replay.ts";
+
+wireFind();
 
 gsap.registerPlugin(ScrollTrigger);
 

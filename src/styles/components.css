@@ -5365,3 +5365,238 @@ pre.code[data-copy] code {
   border-radius: 8px;
   border: 1px solid var(--line-strong);
 }
+
+/* ---------- Reports and logs ---------- */
+.rns,
+.prs,
+.lgs,
+.recs,
+.rn-c {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rn {
+  display: grid;
+  gap: var(--s5);
+  padding: var(--s6) 0;
+  border-top: 1px solid var(--line-strong);
+}
+.rn p {
+  max-width: 68ch;
+}
+.rn-c {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+}
+.rn-c b {
+  font-size: var(--fs-num);
+  font-variant-numeric: tabular-nums;
+}
+.rn-l {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+}
+.find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s4);
+  margin: var(--s6) 0 var(--s4);
+}
+.find label {
+  display: grid;
+  gap: var(--s2);
+  flex: 1 1 280px;
+  max-width: 520px;
+}
+.find input {
+  font: 500 17px/1.3 var(--font);
+  min-height: 48px;
+  padding: 0 var(--s4);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+}
+.prs,
+.lgs {
+  max-height: 70vh;
+  overflow: auto;
+  overscroll-behavior: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.prs li {
+  display: grid;
+  grid-template-columns: 84px minmax(150px, 300px) 1fr auto;
+  gap: var(--s2) var(--s4);
+  padding: var(--s3) var(--s4);
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.prs [hidden],
+.lgs [hidden] {
+  display: none;
+}
+.prs time,
+.pr-s {
+  font: 500 13px/1.7 var(--mono);
+}
+.pr-merged,
+.rn-merged b {
+  color: var(--merged);
+}
+.rn-refused b {
+  color: var(--refused);
+}
+.pr-open,
+.rn-parked b {
+  color: var(--parked);
+}
+.paper .pr-merged,
+.paper .rn-merged b {
+  color: var(--plate-green);
+}
+.paper .rn-refused b {
+  color: var(--plate-red);
+}
+.paper .pr-open,
+.paper .rn-parked b {
+  color: var(--amber);
+}
+.lgs {
+  font: 400 14px/1.6 var(--mono);
+  padding: var(--s3) 0;
+}
+.lg {
+  display: grid;
+  grid-template-columns: 52px 128px 1fr;
+  gap: var(--s3);
+  padding: 2px var(--s4);
+  overflow-wrap: anywhere;
+}
+.lg time {
+  color: var(--quiet);
+}
+.lg b {
+  font-weight: 500;
+  color: var(--amber);
+}
+.lg-ok span {
+  color: var(--merged);
+}
+.lg-no span {
+  color: var(--refused);
+}
+.recs li {
+  display: grid;
+  gap: 2px;
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--line);
+}
+.rep {
+  max-width: 860px;
+  margin-top: var(--s7);
+  overflow-wrap: anywhere;
+}
+.rep h2 {
+  font-size: var(--fs-h3);
+  margin: var(--s7) 0 var(--s3);
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--line-strong);
+}
+.rep ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rep li {
+  margin: var(--s4) 0;
+}
+.rep a {
+  text-decoration: underline;
+}
+.rep .greeting {
+  font-size: var(--fs-lead);
+  font-weight: 650;
+}
+.rep code,
+.rep pre,
+.rep .log {
+  font-family: var(--mono);
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+.rep .chip {
+  display: inline-block;
+  padding: 2px 10px;
+  margin-right: 6px;
+  border-radius: 4px;
+  font: 500 13px/1.6 var(--mono);
+  color: #fff;
+  background: #5a4a3c;
+}
+.rep .pass {
+  background: var(--plate-green);
+}
+.rep .fail {
+  background: var(--plate-red);
+}
+.rep .wait {
+  background: #7a4a00;
+}
+.rep .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rep .card {
+  border-left: 4px solid var(--line-strong);
+  padding-left: var(--s4);
+}
+.rep .merged {
+  border-color: var(--plate-green);
+}
+.rep .caught {
+  border-color: var(--plate-red);
+}
+.rep .need {
+  border-color: #7a4a00;
+}
+.rep .bar {
+  display: inline-block;
+  width: 160px;
+  height: 12px;
+  background: var(--inset);
+}
+.rep .bar > span {
+  display: block;
+  height: 100%;
+  background: var(--plate-green);
+}
+@media (min-width: 900px) {
+  .rn {
+    grid-template-columns: minmax(260px, 1fr) 2fr;
+  }
+}
+@media (max-width: 700px) {
+  .prs li {
+    grid-template-columns: 84px 1fr;
+  }
+  .prs li span:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .lg {
+    grid-template-columns: 60px 1fr;
+  }
+  .lg span {
+    grid-column: 1 / -1;
+  }
+}

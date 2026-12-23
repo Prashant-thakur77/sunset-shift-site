@@ -10,7 +10,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "data": "tsx scripts/data.ts",
+    "data": "tsx scripts/data.ts && tsx scripts/reports.ts",
     "stubs": "tsx scripts/stubs.ts",
     "dev": "pnpm data && vite",
     "build": "pnpm data && tsc -p tsconfig.json && vite build",

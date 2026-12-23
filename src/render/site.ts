@@ -10,6 +10,7 @@ export const PAGES = [
   { path: "/stack/", title: "What carries it", short: "Stack" },
   { path: "/proof/", title: "Proof", short: "Proof" },
   { path: "/watch/", title: "Watch a night", short: "Watch" },
+  { path: "/reports/", title: "Reports", short: "Reports" },
   { path: "/run/", title: "Run it", short: "Run it" },
 ] as const;
 
@@ -58,6 +59,7 @@ const ROUTE: [string, string][] = [
   ["What carries it", "/stack/"],
   ["Proof", "/proof/"],
   ["Watch a night", "/watch/"],
+  ["Reports and logs", "/reports/"],
   ["Run it", "/run/"],
   ["How it was built", "/built/"],
 ];
@@ -109,7 +111,13 @@ const NEXT: Record<string, { dest: string; via: string; href: string; cta: strin
     href: "/watch/",
     cta: "Watch a run",
   },
-  "/watch/": { dest: "Run it", via: "No keys needed", href: "/run/", cta: "How to run it" },
+  "/watch/": {
+    dest: "The reports",
+    via: "Every run",
+    href: "/reports/",
+    cta: "Read the reports",
+  },
+  "/reports/": { dest: "Run it", via: "No keys needed", href: "/run/", cta: "How to run it" },
   "/run/": {
     dest: "The build",
     via: "Every pull request",
