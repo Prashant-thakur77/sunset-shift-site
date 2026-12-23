@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { block, inline, parseDoc, resolver, slug } from "./md.ts";
+import { grounds } from "./docs.ts";
+import { block, columns, inline, parseDoc, resolver, slug } from "./md.ts";
 
 const link = resolver(
   "docs/sponsors/tirion.md",
@@ -41,5 +42,33 @@ describe("documents as pages", () => {
     const html = block({ kind: "table", head: ["a", "b"], rows: [["1", "2"]] }, link);
     expect(html).toContain('<td data-l="b">2</td>');
     expect(slug("It's `x`, done")).toBe("its-x-done");
+  });
+});
+
+describe("grounds", () => {
+  const chapter = (title: string, size: number) => ({
+    title,
+    id: title,
+    blocks: [{ kind: "p" as const, text: "x".repeat(size) }],
+  });
+  const shape = (sizes: number[]) =>
+    grounds(sizes.map((s, i) => chapter(`c${i}`, s))).map((g) => g.length);
+
+  it("lets short chapters share a ground and keeps long ones apart", () => {
+    expect(shape([400, 400, 900, 2000, 1600])).toEqual([3, 1, 1]);
+  });
+  it("puts a short last chapter with the one before", () => {
+    expect(shape([2000, 1800, 200])).toEqual([1, 2]);
+    expect(shape([])).toEqual([0]);
+  });
+});
+
+describe("columns", () => {
+  it("gives room to the longest word and to the longer text", () => {
+    const [a, b] = columns([["SqliteDurableRunStore", "night.ts"]]);
+    expect(a).toBeGreaterThan(b ?? 100);
+    const [c, d] = columns([["short", "a text ".repeat(20)]]);
+    expect(d).toBeGreaterThan((c ?? 100) * 2);
+    expect(columns([])).toEqual([]);
   });
 });

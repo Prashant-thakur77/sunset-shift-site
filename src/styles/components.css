@@ -5136,6 +5136,10 @@ pre.code[data-copy] code {
 .doc-g {
   display: grid;
   gap: var(--s6) var(--s8);
+  scroll-margin-top: calc(var(--header) + var(--s5));
+}
+.doc-g + .doc-g {
+  margin-top: clamp(56px, 6vw, 96px);
 }
 .doc-h .h2 {
   max-width: 14ch;
@@ -5209,7 +5213,6 @@ pre.code[data-copy] code {
 }
 .dt tbody th {
   font-weight: 600;
-  width: 26%;
 }
 .dt td:last-child,
 .dt th:last-child {
@@ -5233,10 +5236,6 @@ pre.code[data-copy] code {
   .dt th,
   .dt td {
     overflow-wrap: break-word;
-  }
-  .dt[data-cols="3"] td:nth-child(2),
-  .dt[data-cols="3"] th:nth-child(2) {
-    width: 27%;
   }
 }
 .doc-sib {

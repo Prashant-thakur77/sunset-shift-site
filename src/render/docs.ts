@@ -213,11 +213,43 @@ function chapter(c: Chapter, page: DocPage, link: (h: string) => string): string
   // Short stories stand side by side; a story that holds a table needs the full width.
   const wide = cases.some((k) => k.some((b) => b.kind === "table"));
   const draw = (b: Block) => block(b, link);
-  return `<section class="section doc-s" id="${c.id}"><div class="wrap doc-g">
+  return `<div class="wrap doc-g" id="${c.id}">
   <div class="doc-h">${sectionHead(page.short)}<h2 class="h2" data-split>${inline(c.title, link)}</h2></div>
   <div class="doc-b prose">${before.map(draw).join("\n")}</div>
   ${cases.length === 0 ? "" : `<div class="doc-c${wide ? " wide" : ""}">${cases.map((k) => `<article class="prose" data-reveal>${k.map(draw).join("\n")}</article>`).join("")}</div>`}
-</div></section>`;
+</div>`;
+}
+
+/** How much a chapter holds, in characters of its text. */
+function weight(blocks: readonly Block[]): number {
+  let n = 0;
+  for (const b of blocks) {
+    if (b.kind === "table") n += b.rows.flat().join(" ").length;
+    else if (b.kind === "list") n += b.items.join(" ").length;
+    else n += b.text.length;
+  }
+  return n;
+}
+
+/** A ground changes only when the one before has carried enough to read, so short chapters share one. */
+export function grounds(chapters: readonly Chapter[], enough = 1500): Chapter[][] {
+  const out: Chapter[][] = [];
+  let held = enough;
+  for (const c of chapters) {
+    if (held >= enough) {
+      out.push([]);
+      held = 0;
+    }
+    out.at(-1)?.push(c);
+    held += weight(c.blocks);
+  }
+  if (out.length === 0) return [[]];
+  const last = out.at(-1);
+  if (out.length > 1 && last !== undefined && held < enough / 2) {
+    out.pop();
+    out.at(-1)?.push(...last);
+  }
+  return out;
 }
 
 /** Links to the other pages of the same group. */
@@ -250,11 +282,19 @@ export function docPage(page: DocPage, data: SiteData): string {
       : `<nav class="doc-nav" aria-label="On this page"><div class="wrap"><ol>${doc.chapters
           .map((c) => `<li><a class="link" href="#${c.id}">${inline(c.title, link)}</a></li>`)
           .join("")}</ol></div></nav>`;
+  const intro =
+    rest.length === 0
+      ? ""
+      : `<div class="wrap doc-g"><div class="doc-b prose">${rest.map((b) => block(b, link)).join("\n")}</div></div>`;
   return `<main id="main" class="doc">
 ${pageHead(page.label, page.title, leadText, page.group === "tool" ? plates(doc) : "")}
 ${jump}
-${rest.length === 0 ? "" : `<section class="section doc-s"><div class="wrap doc-g"><div class="doc-b prose">${rest.map((b) => block(b, link)).join("\n")}</div></div></section>`}
-${doc.chapters.map((c) => chapter(c, page, link)).join("\n")}
+${grounds(doc.chapters)
+  .map(
+    (group, i) =>
+      `<section class="section doc-s">${i === 0 ? intro : ""}${group.map((c) => chapter(c, page, link)).join("\n")}</section>`,
+  )
+  .join("\n")}
 <section class="section doc-more"><div class="wrap">
   ${sectionHead(GROUP_TITLE[page.group])}
   ${siblings(page.group, page.path)}

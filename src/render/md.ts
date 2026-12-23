@@ -127,6 +127,21 @@ export function parseDoc(source: string): Doc {
   return doc;
 }
 
+/** Column widths in percent: room for the longest word, then for the amount of text. */
+export function columns(rows: readonly string[][]): number[] {
+  const count = Math.max(0, ...rows.map((r) => r.length));
+  const wants = Array.from({ length: count }, (_x, n) => {
+    const texts = rows.map((r) =>
+      (r[n] ?? "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[`*]/g, ""),
+    );
+    const longest = Math.max(4, ...texts.flatMap((t) => t.split(/[\s/-]+/)).map((w) => w.length));
+    const mean = texts.reduce((sum, t) => sum + t.length, 0) / Math.max(1, texts.length);
+    return Math.max(Math.min(longest, 34) * 1.15 + 3, Math.sqrt(mean) * 3.4);
+  });
+  const all = wants.reduce((sum, w) => sum + w, 0);
+  return wants.map((w) => Math.round((w / all) * 100));
+}
+
 function table(b: { head: string[]; rows: string[][] }, link: Resolve): string {
   const head = b.head.some((c) => c !== "")
     ? `<thead><tr>${b.head.map((c) => `<th scope="col">${inline(c, link)}</th>`).join("")}</tr></thead>`
@@ -144,7 +159,10 @@ function table(b: { head: string[]; rows: string[][] }, link: Resolve): string {
           .join("")}</tr>`,
     )
     .join("");
-  return `<div class="dt" data-cols="${b.head.length}"><table>${head}<tbody>${body}</tbody></table></div>`;
+  const widths = columns(b.rows)
+    .map((w) => `<col style="width:${w}%">`)
+    .join("");
+  return `<div class="dt" data-cols="${b.head.length}"><table><colgroup>${widths}</colgroup>${head}<tbody>${body}</tbody></table></div>`;
 }
 
 export function block(b: Block, link: Resolve): string {
