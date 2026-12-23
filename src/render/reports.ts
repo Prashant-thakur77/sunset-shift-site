@@ -136,7 +136,7 @@ function handover(r: RunRecord): string {
   <h2 class="h2" data-split>One night in six pictures.</h2>
   <p class="lead">Drawn for this page. The times, files and figures are from the night's log and the SonarQube results. The speech is ours.</p>
   ${nightStrip()}
-  <div class="note"><h3 class="h3">Or listen to it</h3><p>The figures the crew sent to Discord, read aloud by a computer voice. It takes 31 seconds.</p><audio controls preload="none" src="/audio/morning-report.mp3" aria-label="The morning report, read aloud"></audio></div>
+  <div class="note"><h3 class="h3">Or listen to it</h3><p>The figures the crew sent to Discord, read aloud by a computer voice. It takes 31 seconds. It was made for this page after the night. Next, the crew will send one to Discord with every report.</p><audio controls preload="none" src="/audio/morning-report.mp3" aria-label="The morning report, read aloud"></audio></div>
 </div></section>`;
 }
 
