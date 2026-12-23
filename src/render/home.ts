@@ -294,7 +294,7 @@ ${oneModule(data)}<section class="section" id="say-no" aria-labelledby="say-no-h
   <div class="wrap film">
     <h2 class="h1" id="film-h" data-split>The night in three minutes.</h2>
     <video class="film-v" controls preload="none" playsinline width="1920" height="1080" poster="/film/poster.jpg"><source src="/film/sunset-shift.mp4" type="video/mp4"></video>
-    <p class="label">Captions are part of the picture. Every figure comes from a file in the repository.</p>
+    <p class="label">Captions are part of the picture. Every figure about the crew comes from a file in the repository; outside figures name their source on screen.</p>
   </div>
 </section>
 <section class="section" id="tools" aria-labelledby="tools-h">
