@@ -2,6 +2,7 @@ import { esc } from "../art/svg.ts";
 import type { PullRequest, ReportsData, RunRecord } from "../data/reports.ts";
 import { pageHead, sectionHead } from "./pages.ts";
 import { REPO_URL } from "./site.ts";
+import { nightStrip } from "./strip.ts";
 
 const MONTHS =
   "January February March April May June July August September October November December";
@@ -128,6 +129,17 @@ function links(r: RunRecord, here: "report" | "log"): string {
 /** The run whose Discord messages were photographed. */
 const ON_DISCORD = "2026-12-22";
 
+function handover(r: RunRecord): string {
+  if (r.epoch !== ON_DISCORD) return "";
+  return `<section class="section" id="strip"><div class="wrap">
+  ${sectionHead("The short version")}
+  <h2 class="h2" data-split>One night in six pictures.</h2>
+  <p class="lead">Drawn for this page. The times, files and figures are from the night's log and the SonarQube results. The speech is ours.</p>
+  ${nightStrip()}
+  <div class="note"><h3 class="h3">Or listen to it</h3><p>The figures the crew sent to Discord, read aloud by a computer voice. It takes 31 seconds.</p><audio controls preload="none" src="/audio/morning-report.mp3" aria-label="The morning report, read aloud"></audio></div>
+</div></section>`;
+}
+
 function discord(r: RunRecord): string {
   if (r.epoch !== ON_DISCORD) return "";
   return `<section class="section chat" id="discord"><div class="wrap">
@@ -143,7 +155,8 @@ function discord(r: RunRecord): string {
 
 export function reportPage(r: RunRecord): string {
   return `<main id="main">
-${pageHead(`Report of run ${r.epoch}`, "The morning report.", `${span(r)}. This is the page the crew wrote, word for word.`)}
+${pageHead(`Report of run ${r.epoch}`, "The morning report.", `${span(r)}. ${r.epoch === ON_DISCORD ? "First the short version, then the page the crew wrote, word for word." : "This is the page the crew wrote, word for word."}`)}
+${handover(r)}
 <section class="section paper"><div class="wrap">
   ${links(r, "report")}
   <article class="rep">${r.report ?? ""}</article>

@@ -192,6 +192,7 @@ ${pageHead("Proof", "Numbers, with where they came from.", "Every number on this
     <div><dt>Single kill</dt><dd>One kill, seed ${REHEARSAL.seed}: the command above, and the replay on the home page. ${REHEARSAL.repeated} writes sent twice.</dd></div>
     <div><dt>Soak</dt><dd>${kills} kills, one per seed: <code>${esc(REHEARSAL.soakCommand)}</code>, then <code>${esc(REHEARSAL.soakMore)}</code>. ${data.soak.filter((k) => k.moment === "during").length} landed during a write and ${data.soak.filter((k) => k.moment === "after").length} just after one; the rest before any write. ${twice} writes sent twice.</dd></div>
     <div><dt>Control</dt><dd>${data.control.length} kills with the reconcile step off: <code>${esc(REHEARSAL.controlCommand)}</code>. ${controlTwice} writes sent twice.</dd></div>
+    <div><dt>In real use</dt><dd>On real GitHub with real Tirion, the crew's process ended twice in the middle of one day run. Five modules went on from their checkpoints, and each of the 142 outside writes is recorded once. A small sample, with a person at hand: <a class="link" href="${REPO_URL}/blob/main/docs/chaos.md#two-real-restarts">how to check it</a>.</dd></div>
     <div><dt>Kill points</dt><dd>7 kills at fixed points of a write, in the test suite: <code>packages/crew/src/night.kill.test.ts</code>. Every module ends once.</dd></div>
   </dl>
   <p class="label">Source: results/chaos.csv, results/chaos-control.csv · read ${read}</p>
